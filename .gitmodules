@@ -1,0 +1,3 @@
+[submodule "vendor/USTC-DGP"]
+	path = vendor/USTC-DGP
+	url = https://github.com/QingFang1208/USTC-DGP.git

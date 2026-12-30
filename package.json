@@ -1,0 +1,13 @@
+{
+  "name": "dgp-figs",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node --test tests/book.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "type": "module"
+}

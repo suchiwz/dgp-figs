@@ -1,0 +1,32 @@
+const materialFields=['color','ink','rough','metal','spec','coat'];
+const lightFields=['bg','environment','ambient','exposure','intensity','softness','fill','rim','direction','elevation','keyColor','fillColor','rimColor'];
+const pick=(o,keys)=>Object.fromEntries(keys.map(k=>[k,o[k]]));
+export function toneDefaults(s,tone){
+ if(tone==='satin'){
+  const light={bg:'#ffffff',environment:'#a29889',ambient:.39,exposure:-.22,
+   intensity:1.47,softness:.59,fill:.26,rim:.46,direction:12,elevation:56,
+   keyColor:'#fafcff',fillColor:'#fff8ec',rimColor:'#fff6dd'};
+  const enamel={color:'#f8db88',ink:'#39280e',rough:.37,metal:.015,spec:.86,coat:.48};
+  const stand={color:'#958368',ink:'#453b30',rough:.51,metal:.12,spec:.34,coat:.045};
+  return {light,materials:s.objects.map(o=>o.kind==='platform'?stand:enamel)};
+ }
+ const amber=tone==='gold';
+ const light={bg:amber?'#aeafaa':'#d8d9d4',environment:amber?'#aaaaa3':'#bcbcb8',
+  ambient:amber?.91:1.03,exposure:amber?-.23:-.34,intensity:amber?1.22:1.09,
+  softness:amber?.078:.11,fill:amber?.58:.83,rim:amber?.79:.92,direction:-54,elevation:54,
+  keyColor:'#fff9e7',fillColor:'#fafbff',rimColor:'#fff9ee'};
+ const metal={color:amber?'#f8ce68':'#ffe298',ink:amber?'#42321b':'#534937',
+  rough:amber?.305:.36,metal:amber?.84:.69,spec:.48,coat:amber?.075:.05};
+ const stand={color:amber?'#363634':'#99734f',ink:'#352e25',rough:.44,metal:.32,spec:.38,coat:.065};
+ return {light,materials:s.objects.map(o=>o.kind==='platform'?stand:metal)};
+}
+export function switchTone(s,tone){
+ const prev=s.tone||'original';
+ if(prev===tone)return;
+ s.tones??={};
+ s.tones[prev]={light:pick(s.global,lightFields),materials:s.objects.map(o=>pick(o,materialFields))};
+ const next=s.tones[tone]||toneDefaults(s,tone);
+ Object.assign(s.global,next.light);
+ s.objects.forEach((o,j)=>Object.assign(o,next.materials[j]));
+ s.tone=tone;
+}
