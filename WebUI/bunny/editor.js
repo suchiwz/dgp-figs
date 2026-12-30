@@ -13,7 +13,7 @@ const paths={mesh:'M2 5L10 1L18 5L18 15L10 19L2 15Z M2 5L10 10L18 5M10 10V19M2 1
 const icon=k=>'<svg viewBox="0 0 20 20"><path d="'+paths[k]+'"/></svg>';
 const state=await (await fetch('/api/book')).json();
 const book=state.projects?state:newBook();
-const saveBook=storage(book,text=>$('sync').textContent=text);
+const saveBook=storage(book,error=>{$('warning').hidden=!error;$('warning').textContent=error||''});
 const projects=book.projects;
 let syncBook=()=>{},nativeDraw,s,draw,tab='object',timer,request,version=0,busy=false,ready=false;
 let active=0,gpu=null,lamp=0,paintBall=()=>{},syncLights=()=>{};
@@ -218,6 +218,7 @@ function cameraPanel(root){
 
 
 function inspect(){
+ for(const el of document.querySelectorAll('[data-panel]'))el.hidden=el.dataset.panel!==tab;
  const global=tab==='global',o=global?s.global:current(),platform=o.kind==='platform';
  for(const id of ['camera','object','global'])$(id).classList.toggle('active',tab===id);
  syncCamera=()=>{};syncLights=()=>{};
@@ -453,8 +454,8 @@ async function init(){
   return result;
  }
  ready=true;install();
- syncBook=bookUI({book,get:()=>s,save:saveBook,open:project,refresh:()=>{tree();inspect();persist();update()},backup:snapshot,preview});
- $('sync').textContent='已保存';
+ syncBook=bookUI({book,get:()=>s,save:saveBook,open:project,refresh:()=>{restoreCamera(s.camera);tree();inspect();persist();update()},backup:snapshot,preview});
+
  project(active);
 }
 init().catch(e=>{console.error(e);$('status').textContent=e.message});

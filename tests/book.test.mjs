@@ -40,3 +40,23 @@ test('Navigation and review do not invalidate the picture, edits do',()=>{
  switchTone(s,'original');assert.equal(picture(s),a);
  s.objects[0].visible=false;assert.notEqual(picture(s),a);
 });
+
+test('Camera templates keep lighting, material and individual pan edits independent',()=>{
+ const {projects:[a,b,c]}=newBook();
+ const t=capture(c,'camera','View','v');
+ const before=structuredClone([a.global,a.objects]);
+ applyTemplate(a,t);
+ applyTemplate(b,t);
+ assert.deepEqual([a.global,a.objects],before);
+ assert.deepEqual(a.camera,c.camera);
+ a.camera.pan[0]+=2;
+ assert.notDeepEqual(a.camera.pan,b.camera.pan);
+ const next=structuredClone(t);
+ next.view.camera.pan[0]+=1;
+ next.view.camera.pitch+=0.1;
+ updateTemplate(a,t,next);
+ updateTemplate(b,t,next);
+ assert.equal(a.camera.pan[0],c.camera.pan[0]+2);
+ assert.deepEqual(b.camera,next.view.camera);
+ assert.equal(a.camera.pitch,b.camera.pitch);
+});

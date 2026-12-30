@@ -1,15 +1,11 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DGP Figures · 教材插图</title>
+<title>DGP 教材图片</title>
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="bunny/studio.css"><link rel="stylesheet" href="book.css">
-<body><header>
-<div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke-linejoin="round" stroke-width="1.7"><path fill="#436ffc" stroke="#436ffc" d="M16 1 30 9v15l-14 7-14-7V9Z"/><path stroke="white" d="M2 9l14 8 14-8M16 17v14M9 13l14-8M9 13v8l7 4 8-4v-8"/></svg>DGP Figures</div><span class="divider"></span><b>几何处理</b><span id="sync" role="status">载入中</span>
-<div class="space"></div>
-<button id="library">预设库</button><button id="review">统一验收</button>
-<button id="save" disabled>导出 PNG</button></header>
+<body><div id="warning" role="alert" hidden></div>
 <main>
-<aside id="catalog"><h3>插图项目 <small>03</small></h3><div class="chapter">第十章</div><div id="figures"></div>
-<div id="progress"><div><span>验收进度</span><b id="count"></b></div><progress max="3" value="0"></progress></div></aside>
-<aside id="left"><h3>模型结构 <small id="total"></small></h3><div id="tree"></div><div id="stats"></div></aside>
+<aside id="catalog"><h3><span>DGP 教材图片</span><button class="fold" aria-controls="catalog" aria-label="折叠项目栏"></button></h3><div class="chapter">第十章</div><div id="figures"></div>
+<div id="progress"><div><span>验收进度</span><b id="count"></b></div><progress max="3" value="0"></progress><button id="review">统一验收</button></div></aside>
+<aside id="left"><h3><span>模型结构 <small id="total"></small></span><button class="fold" aria-controls="left" aria-label="折叠模型栏"></button></h3><div id="tree"></div><div id="stats"></div></aside>
 <article><div id="tools">
 <div id="modes"><button data-mode="gpu">WebGPU</button><button data-mode="mesh">Mesh Viewer</button></div>
 <select id="engine" hidden><option value="gpu">WebGPU</option><option value="mesh">Mesh Viewer</option></select>
@@ -20,11 +16,15 @@
 <div id="lightWidget"><canvas width="192" height="192" id="lightBall" tabindex="0" aria-label="主光方向" title="左右调整方位，上下调整仰角，按住 Shift 微调"></canvas><button id="resetLight" title="重置主光方向" aria-label="重置主光方向">↺</button><output id="angles"></output></div>
 <div class="foot"><span id="status" role="status">载入中…</span><span id="elapsed"></span><button id="render" hidden>取消</button></div></article>
 <aside id="right"><section id="settings"><h3>渲染控制 <button id="pass">标记通过</button></h3>
-<label>配色<select id="tone"><option value="original">暖灰陶瓷</option><option value="gold">亮金 · 深灰底</option><option value="champagne">香槟金 · 浅灰底</option><option value="satin">缎金 · 白底</option></select></label>
-<label>环境模板<select id="preset"></select></label><label>材质模板<select id="materialPreset"></select></label></section><div id="tabs"><button class="active" id="object">材质</button><button id="global">环境与灯光</button><button id="camera">相机</button></div><div id="inspector"></div></aside>
+</section><div id="tabs"><button class="active" id="object">材质</button><button id="global">环境与灯光</button><button id="camera">相机</button></div><div id="panelPresets">
+<label data-panel="global">配色<select id="tone"><option value="original">暖灰陶瓷</option><option value="gold">亮金 · 深灰底</option><option value="champagne">香槟金 · 浅灰底</option><option value="satin">缎金 · 白底</option></select></label>
+<div class="presetRow"><select aria-label="环境模板" data-panel="global" id="preset"></select>
+<select aria-label="材质模板" data-panel="object" id="materialPreset"></select>
+<select aria-label="相机模板" data-panel="camera" id="cameraPreset"></select>
+<button id="library">预设库</button></div></div><div id="inspector"></div><div class="exportAction"><button id="save" disabled>导出 PNG</button></div></aside>
 </main>
-<dialog id="presets"><div class="dialogHead"><h2>预设库</h2><button data-close>关闭</button></div>
-<label>模板类型<select id="scope"><option value="both">环境与各档 Bunny 材质</option><option value="light">环境与灯光</option><option value="surface">所选物体材质</option></select></label>
+<dialog id="presets"><div class="dialogHead"><h2 id="libraryTitle">预设库</h2><button data-close>关闭</button></div>
+<label>模板类型<select id="scope"><option value="camera">相机</option><option value="both">环境与各档 Bunny 材质</option><option value="light">环境与灯光</option><option value="surface">所选物体材质</option></select></label>
 <label>模板名称<input id="presetName" maxlength="28" placeholder="保存当前设置"></label><button id="createPreset">保存为新模板</button>
 <div id="templates"></div><p id="hint" role="status"></p>
 </dialog>

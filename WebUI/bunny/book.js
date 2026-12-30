@@ -5,12 +5,16 @@ const mat='color ink rough spec metal coat opacity width'.split(' ');
 const extract=(obj,keys)=>Object.fromEntries(keys.map(key=>[key,obj[key]]));
 export function capture(s,scope,name,id=crypto.randomUUID()){
  const item={id,name,scope};
+ if(scope==='camera')return {...item,view:structuredClone(extract(s,['camera','ortho','fov','roll']))};
  if(scope!=='surface')item.light=extract(s.global,env);
  if(scope==='surface')item.material=extract(s.objects[s.selected],mat);
  if(scope==='both')item.byKind=Object.fromEntries(s.objects.filter(o=>o.kind!=='platform').map(o=>[o.kind,extract(o,mat)]));
  return item;
 }
 export function applyTemplate(s,item,allObjects=false){
+ if(item.view){
+  Object.assign(s,structuredClone(item.view));s.cameraId=item.id;return;
+ }
  if(s.tone&&s.tone!=='original')switchTone(s,'original');
  if(item.light){
   Object.assign(s.global,item.light);
@@ -27,6 +31,11 @@ export function updateTemplate(s,old,next){
   if(!base||!values)return;
   for(const key of Object.keys(values))if(target[key]===base[key])target[key]=values[key];
  };
+ if(old.view&&s.cameraId===old.id){
+  merge(s,old.view,next.view);
+  merge(s.camera,old.view.camera,next.view.camera);
+  merge(s.camera.pan,old.view.camera.pan,next.view.camera.pan);
+ }
  if(s.envId===old.id)merge(s.global,old.light,next.light);
  for(const o of s.objects)if(o.matId===old.id)merge(o,old.material||old.byKind?.[o.kind],next.material||next.byKind?.[o.kind]);
 }
@@ -35,7 +44,7 @@ export function newBook(){
  return {projects,library:structuredClone(libraryDefaults),revision:0};
 }
 export function picture(s){
- const {selected,closed,approved,tones,exportRatio,exportTransparent,exportShadow,envId,...scene}=s;
+ const {selected,closed,approved,tones,exportRatio,exportTransparent,exportShadow,cameraId,envId,...scene}=s;
  scene.objects=s.objects.map(({matId,...o})=>o);
  return JSON.stringify(scene);
 }
@@ -50,14 +59,14 @@ export function storage(book,notify){
    const res=await fetch('/api/book',{method:'PUT',headers:{'Content-Type':'application/json'},keepalive:json.length<48000,body:JSON.stringify({projects,library,revision:book.revision})});
    if(!res.ok)throw Error(res.status===409?'版本冲突，请刷新':'保存失败');
    book.revision=(await res.json()).revision;
-   saved=json;notify('已保存');
+   saved=json;notify();
   }catch(err){notify(err.message);pending=null}
   finally{writing=false;if(pending)flush()}
  }
  window.addEventListener('pagehide',flush);
  return ()=>{
   const json=JSON.stringify([book.projects,book.library]);
-  if(json===saved&&!writing){pending=null;notify('已保存');return}
-  pending=json;notify('保存中…');clearTimeout(timer);timer=setTimeout(flush,180);
+  if(json===saved&&!writing){pending=null;notify();return}
+  pending=json;clearTimeout(timer);timer=setTimeout(flush,180);
  };
 }

@@ -1,4 +1,4 @@
-import {names,formats,keys,faces} from './projects.js';
+import {defaults,names,formats,keys,faces} from './projects.js';
 import {capture,applyTemplate,updateTemplate,picture} from './book.js';
 import {switchTone} from './tones.js';
 const $=id=>document.getElementById(id);
@@ -6,6 +6,23 @@ const icons={save:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',review:'M9 12l2 2 5-5M5 4
 export function bookUI({book,get,save,open,refresh,backup,preview}){
  const {projects,library}=book;
  for(const [id,d] of Object.entries(icons))$(id).insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>');
+ for(const button of document.querySelectorAll('.fold')){
+  const id=button.getAttribute('aria-controls'),key='dgp-collapsed-'+id;
+  const name=id==='left'?'模型栏':'项目栏';
+  button.innerHTML='<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>';
+  function set(folded){
+   document.querySelector('main').classList.toggle(id+'-closed',folded);
+   button.setAttribute('aria-expanded',String(!folded));
+   button.title=(folded?'展开':'折叠')+name;
+   button.setAttribute('aria-label',button.title);
+  }
+  set(localStorage.getItem(key)==='1');
+  button.onclick=()=>{
+   const folded=button.getAttribute('aria-expanded')==='true';
+   set(folded);localStorage.setItem(key,folded?'1':'0');
+  };
+ }
+ const cameras=projects.map(p=>capture(defaults(p.id),'camera','图 '+formats[p.id]+' 原始机位','view-'+p.id));
  const cards=[],proofs=[],stamps=[];
  let timer,rendering=false;
  const queue=new Set();
@@ -37,26 +54,40 @@ export function bookUI({book,get,save,open,refresh,backup,preview}){
  $('pass').onclick=()=>pass(get());
  $('review').onclick=()=>{$('proof').showModal();renderQueue()};
  document.querySelectorAll('[data-close]').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
- $('library').onclick=()=>{templates();$('presets').showModal()};
+ let scope='surface';
+ $('library').onclick=()=>{
+  scope=$('camera').classList.contains('active')?'camera':$('global').classList.contains('active')?'light':'surface';
+  $('libraryTitle').textContent={surface:'材质',camera:'相机',light:'环境与灯光'}[scope]+'预设库';
+  for(const opt of $('scope').options)opt.hidden=opt.value!==scope&&!(scope!=='camera'&&opt.value==='both');
+  $('scope').value=scope;$('scope').parentElement.hidden=scope==='camera';
+  $('hint').textContent='';templates();sync();$('presets').showModal();
+ };
+ $('scope').onchange=()=>{templates();sync()};
  function apply(t,all){
   for(const p of all?projects:[get()]){backup(p);applyTemplate(p,t,all)}
   $('presets').close();refresh();
  }
  function templates(){
   $('templates').replaceChildren();
-  for(const id of ['preset','materialPreset'])$(id).replaceChildren(new Option('自定义',''));
-  for(const t of library){
+  for(const id of ['preset','materialPreset','cameraPreset'])$(id).replaceChildren(new Option('自定义',''));
+  for(const t of [...cameras,...library]){
+   if(t.view)$('cameraPreset').add(new Option(t.name,t.id));
    if(t.light)$('preset').add(new Option(t.name,t.id));
    if(t.material||t.byKind)$('materialPreset').add(new Option(t.name,t.id));
+   const type=$('scope').value||scope;
+   if(t.scope!==type&&!(t.scope==='both'&&['surface','light'].includes(type)))continue;
+   const scoped=t.scope!=='both'||type==='both'?t:type==='light'?{id:t.id,light:t.light}:{id:t.id,byKind:t.byKind};
    const row=document.createElement('div');
    const title=document.createElement('b');title.textContent=t.name;
-   const sub=document.createElement('small');sub.textContent={light:'环境与灯光',surface:'材质',both:'环境与材质'}[t.scope];
+   const sub=document.createElement('small');sub.textContent={camera:'相机',light:'环境与灯光',surface:'材质',both:'环境与材质'}[type];
    row.append(title,sub);
    const btn=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;row.append(b)};
-   btn(t.scope==='surface'?'选中物体':'当前图',()=>apply(t,false));
-   btn(t.scope==='surface'?'所有兔子':'全部项目',()=>apply(t,true));
-   btn('更新模板',()=>{
+   btn(t.scope==='surface'?'选中物体':'当前图',()=>apply(scoped,false));
+   btn(t.scope==='surface'?'所有兔子':'全部项目',()=>apply(scoped,true));
+   if(!cameras.includes(t))btn('更新模板',()=>{
     const next=capture(get(),t.scope,t.name,t.id);
+    if(t.scope==='both'&&type==='surface')next.light=t.light;
+    if(t.scope==='both'&&type==='light')next.byKind=t.byKind;
     for(const p of projects){backup(p);updateTemplate(p,t,next)}
     Object.assign(t,next);refresh();$('hint').textContent='已同步关联项目，保留单独调过的参数。';
    });
@@ -65,18 +96,19 @@ export function bookUI({book,get,save,open,refresh,backup,preview}){
  }
  $('createPreset').onclick=()=>{
   const name=$('presetName').value.trim();
-  if(!name||library.some(t=>t.name===name)){$('hint').textContent='请输入未使用的名称';return}
+  if(!name||[...library,...cameras].some(t=>t.name===name)){$('hint').textContent='请输入未使用的名称';return}
   const t=capture(get(),$('scope').value,name);
   library.push(t);templates();sync();$('presetName').value='';$('hint').textContent='模板已保存，可应用到当前图或全部项目。';save();
  };
- for(const id of ['preset','materialPreset'])$(id).onchange=()=>{
-  const t=library.find(t=>t.id===$(id).value),s=get();
+ for(const id of ['preset','materialPreset','cameraPreset'])$(id).onchange=()=>{
+  const t=[...cameras,...library].find(t=>t.id===$(id).value),s=get();
   backup(s);
   if(!t){
-   if(id==='preset')delete s.envId;else delete s.objects[s.selected].matId;
+   if(id==='cameraPreset')delete s.cameraId;else if(id==='preset')delete s.envId;else delete s.objects[s.selected].matId;
    refresh();return;
   }
-  if(id==='preset')apply({id:t.id,light:t.light},false);
+  if(t.view)apply(t,false);
+  else if(id==='preset')apply({id:t.id,light:t.light},false);
   else{
    const material=t.material||t.byKind?.[s.objects[s.selected].kind];
    if(material)apply({id:t.id,material},false);else sync();
@@ -104,6 +136,11 @@ export function bookUI({book,get,save,open,refresh,backup,preview}){
   $('pass').textContent=s.approved?'✓ 已通过':'标记通过';$('pass').classList.toggle('done',!!s.approved);
   const o=s.objects[s.selected];
   const custom=s.tone&&s.tone!=='original';
+  const views=[...cameras,...library.filter(t=>t.view)];
+  const values=({camera:c,ortho,fov,roll})=>[ortho,fov,roll,c.yaw,c.pitch,c.distance,...c.pan];
+  const current=values(s);
+  const same=t=>values(t.view).every((v,i)=>v===current[i]);
+  $('cameraPreset').value=(views.find(t=>t.id===s.cameraId&&same(t))||cameras.find(same))?.id||'';
   $('preset').value=custom?'':s.envId||'';
   $('materialPreset').value=custom?'':o.matId||'';
   for(const option of $('materialPreset').options){
