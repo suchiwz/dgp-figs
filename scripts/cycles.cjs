@@ -24,8 +24,7 @@ module.exports=async(req,res)=>{
      !range(c.ground,-10,10)||typeof c.ortho!=='boolean'||c.objects.length>5||
      !c.objects.every(valid))return res.sendStatus(400);
  }
- if(!project||!c||(!project&&(!['100','010','001','0001'].includes(c.level)||![0,1,2,3].includes(c.finish)||
-    !Number.isFinite(c.intensity)||c.intensity<0||c.intensity>2||typeof c.wire!=='boolean'))||
+ if(!project||!range(c.global.cyclesSamples,32,256)||![1600,2400,3600].includes(c.size)||
     ![c.eye,c.back,c.up].every(vector)||
     !Number.isFinite(c.aspect)||c.aspect<.1||c.aspect>12)return res.sendStatus(400);
  const requested=c.device??'CUDA';
@@ -36,12 +35,12 @@ module.exports=async(req,res)=>{
  const stop=()=>{if(child&&child.exitCode===null)child.kill()};
  res.on('close',stop);
  try {
-  const [size,samples]=c.hd===true?[project&&[1600,2400,3600].includes(c.size)?c.size:2400,40]:[project?1440:1100,10];
+  const size=c.size;
   tmp=await fs.mkdtemp(path.join(os.tmpdir(),'dgp-cycles-'));
   const cfg=path.join(tmp,'view.json');
   const view={...c,width:Math.round(size*Math.min(1,c.aspect)),height:Math.round(size/Math.max(1,c.aspect))};
   const file=path.join(tmp,'bunny');
-  const args=['-b','--factory-startup','--disable-autoexec','-t','18','--python-exit-code','1','-P',path.join(__dirname,project?'studio/project.py':'studio/studio.py'),'--',path.join(web,'bunny/bunny_'+(project?'010':c.level)+'.json'),file,c.wire?'wire':'solid',String(size),String(samples),'--viewer',cfg];
+  const args=['-b','--factory-startup','--disable-autoexec','-t','18','--python-exit-code','1','-P',path.join(__dirname,'studio/project.py'),'--',path.join(web,'bunny'),file,cfg];
   async function run(device){
   await fs.writeFile(cfg,JSON.stringify({...view,device}));
   if(res.destroyed)return;

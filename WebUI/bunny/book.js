@@ -45,6 +45,8 @@ export function newBook(){
 }
 export function picture(s){
  const {selected,closed,approved,tones,exportRatio,exportTransparent,exportShadow,cameraId,envId,...scene}=s;
+ const {size,cyclesSamples,...lighting}=s.global;
+ scene.global=lighting;
  scene.objects=s.objects.map(({matId,...o})=>o);
  return JSON.stringify(scene);
 }

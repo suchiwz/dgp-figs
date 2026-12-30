@@ -9,10 +9,10 @@
 <article><div id="tools">
 <div id="modes"><button data-mode="gpu">WebGPU</button><button data-mode="mesh">Mesh Viewer</button></div>
 <select id="engine" hidden><option value="gpu">WebGPU</option><option value="mesh">Mesh Viewer</option></select>
-<select id="projects" hidden></select><div class="space"></div><button id="check">Cycles 校验</button></div>
+<select id="projects" hidden></select></div>
 <div id="meshTools" hidden><label><input id="points" type="checkbox">顶点</label><label><input id="edges" type="checkbox">边线</label><label><input id="faces" type="checkbox" checked>面</label></div>
 <nav><button id="fit" title="重置视角" aria-label="重置视角"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button><button id="focus" title="聚焦所选 (F)" aria-label="聚焦所选"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg></button></nav>
-<div id="workspace"><div id="frame"><canvas id="gpuCanvas" hidden></canvas><img id="result" hidden alt="Cycles"></div></div>
+<div id="workspace"><div id="frame"><canvas id="gpuCanvas" hidden></canvas></div></div>
 <div id="lightWidget"><canvas width="192" height="192" id="lightBall" tabindex="0" aria-label="主光方向" title="左右调整方位，上下调整仰角，按住 Shift 微调"></canvas><button id="resetLight" title="重置主光方向" aria-label="重置主光方向">↺</button><output id="angles"></output></div>
 <div class="foot"><span id="status" role="status">载入中…</span><span id="elapsed"></span><button id="render" hidden>取消</button></div></article>
 <aside id="right"><section id="settings"><h3>渲染控制 <button id="pass">标记通过</button></h3>
@@ -31,7 +31,7 @@
 <dialog id="proof"><div class="dialogHead"><h2>第十章 · 插图验收</h2><button data-close>返回编辑</button></div><div id="proofs"></div></dialog>
 <dialog id="exportDialog"><form id="exportForm"><h2>导出 PNG</h2>
 <label>渲染内核<select id="exportEngine"><option value="gpu">WebGPU</option><option value="cycles">Cycles</option><option value="gl">WebGL 快照</option></select></label>
-<label id="deviceRow">Cycles 设备<select id="device"><option value="CUDA">CUDA</option><option value="OPTIX">OptiX</option><option value="CPU">CPU</option></select></label><label>画幅<select id="ratio"><option value="view">当前视窗</option><option value="original">原图比例</option><option value="1.7777777778">16∶9</option><option value="1.3333333333">4∶3</option><option value="1">1∶1</option><option value="0.5625">9∶16</option></select></label>
+<div id="offline" hidden><label>Cycles 设备<select id="device"><option value="CUDA">CUDA</option><option value="OPTIX">OptiX</option><option value="CPU">CPU</option></select></label><label>最大采样<input type="number" id="cyclesSamples" min="32" max="256" step="1" required></label></div><label>画幅<select id="ratio"><option value="view">当前视窗</option><option value="original">原图比例</option><option value="1.7777777778">16∶9</option><option value="1.3333333333">4∶3</option><option value="1">1∶1</option><option value="0.5625">9∶16</option></select></label>
 <label>长边<select id="quality"><option>1600</option><option>2400</option><option>3600</option></select></label>
 <label>透明背景<input type="checkbox" id="transparent"></label>
 <label id="shadowOption" hidden>保留地面投影<input type="checkbox" id="keepShadow"></label>

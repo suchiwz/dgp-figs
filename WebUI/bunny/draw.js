@@ -45,17 +45,11 @@ export async function renderer(v,geometry={},indexed={}){
  function build(key,pts,indices){
   indexed[key]={pts,indices};
   const norms=pts.map(()=>[0,0,0]);
-  for(let i=0;i<indices.length;i+=3){
-   const [a,b,c]=indices.slice(i,i+3),p=pts[a],q=pts[b].map((x,j)=>x-p[j]),r=pts[c].map((x,j)=>x-p[j]);
-   for(const k of [a,b,c])for(let j=0;j<3;j++)norms[k][j]+=q[(j+1)%3]*r[(j+2)%3]-q[(j+2)%3]*r[(j+1)%3];
-  }
-  for(const n of norms){const l=Math.hypot(...n)||1;for(let j=0;j<3;j++)n[j]/=l}
-  // Blender weights smooth vertex normals by the corner angle. Use the same
-  // construction on the two coarse meshes to keep the studio highlight aligned.
-  if(key==='001'||key==='0001'){
-   norms.forEach(n=>n.fill(0));
+  // Angle-weighted normals, followed by Blender's one-ring, fold-aware filter.
+  const adjacent=pts.map(()=>new Set());
    for(let i=0;i<indices.length;i+=3)for(let t=0;t<3;t++){
     const k=indices[i+t],p=pts[k];
+    adjacent[k].add(indices[i+(t+1)%3]);adjacent[k].add(indices[i+(t+2)%3]);
     const edge=m=>pts[indices[i+(t+m)%3]].map((x,j)=>x-p[j]);
     const a=edge(1),b=edge(2);
     const n=a.map((_,j)=>a[(j+1)%3]*b[(j+2)%3]-a[(j+2)%3]*b[(j+1)%3]);
@@ -63,10 +57,22 @@ export async function renderer(v,geometry={},indexed={}){
     n.forEach((x,j)=>norms[k][j]+=x*weight);
    }
    for(const n of norms){const len=Math.hypot(...n)||1;for(let j=0;j<3;j++)n[j]/=len}
-  }
+  const filtered=norms.map((n,i)=>{
+   const avg=[0,0,0];
+   for(const k of adjacent[i]){
+    const m=norms[k],weight=Math.max(0,n[0]*m[0]+n[1]*m[1]+n[2]*m[2])**3;
+    for(let j=0;j<3;j++)avg[j]+=weight*m[j];
+   }
+   const length=Math.hypot(...avg);
+   return length>1e-6?avg.map(x=>x/length):n;
+  });
   const data=new Float32Array(indices.length*6);
   indices.forEach((k,i)=>{data.set(pts[k],6*i);data.set(norms[k],6*i+3)});
-  geometry[key]=data;
+  const gpuData=new Float32Array(indices.length*9);
+  indices.forEach((k,i)=>{
+   gpuData.set(pts[k],9*i);gpuData.set(norms[k],9*i+3);gpuData.set(filtered[k],9*i+6);
+  });
+  geometry[key]=gpuData;
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
   for(let i=0;i<2;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,i*12)}
   gl.bindVertexArray(null);meshes[key]={vao,count:indices.length};

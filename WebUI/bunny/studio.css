@@ -32,7 +32,7 @@ nav svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.6}
 #workspace,#frame{position:absolute;inset:0;overflow:hidden}
 #frame .mesh-viewer-panel{position:absolute!important;inset:0!important;display:block!important;border:0;border-radius:0;min-height:0;min-width:0;width:100%!important;height:100%!important;z-index:0;box-shadow:none}
 .mesh-viewer-panel>:not(canvas){display:none!important}.mesh-viewer-canvas{width:100%;height:100%;min-height:0;cursor:grab}.mesh-viewer-canvas:active{cursor:grabbing}
-#gpuCanvas,#result{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#gpuCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 #right{border-left:1px solid var(--line)}#tabs{gap:4px;position:sticky;top:0;background:white;padding:13px 0;z-index:3}
 #tabs button{flex:1;border:0;border-radius:5px}#inspector h2{font-size:16px;margin:7px 0 2px}#inspector h3{margin:16px 0 9px;padding-top:14px;border-top:1px solid var(--line)}
 .prop{gap:8px;min-height:37px;font-size:13px;justify-content:space-between}.prop span{width:63px;flex-shrink:0}
@@ -59,8 +59,8 @@ dialog label,.actions{justify-content:space-between;margin-top:12px}dialog selec
 .lampTabs button{font-size:13px;flex:1;padding:6px 0;background:transparent;border:0}
 .lampTabs .active{background:white;box-shadow:0 1px 4px #10294425}
 @media(max-width:1050px){header{padding:6px;flex-wrap:wrap}.lightRow{gap:3px}.lightRow span{width:54px}.lightRow input[type=number]{width:58px}}
-.foot.cycles,.foot.working{left:16px;bottom:16px;max-width:calc(100% - 144px);background:#182d45f2;color:white;box-shadow:0 3px 14px #10223626;padding:10px 13px;gap:10px;border-radius:9px;font-size:13px;font-weight:500}
-.foot.cycles::before,.foot.working::before{content:"";flex:none;width:9px;height:9px;background:#5edab5;border-radius:50%}
+.foot.working{left:16px;bottom:16px;max-width:calc(100% - 144px);background:#182d45f2;color:white;box-shadow:0 3px 14px #10223626;padding:10px 13px;gap:10px;border-radius:9px;font-size:13px;font-weight:500}
+.foot.working::before,.foot.working::before{content:"";flex:none;width:9px;height:9px;background:#5edab5;border-radius:50%}
 .foot.working::before{background:none;width:13px;height:13px;border:2px solid #7492ab;border-top-color:white;animation:traceSpin .8s linear infinite}
 @keyframes traceSpin{to{transform:rotate(360deg)}}
 #elapsed:empty{display:none}

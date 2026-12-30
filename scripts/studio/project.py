@@ -3,7 +3,7 @@ import bpy,json,math,sys,time
 from pathlib import Path
 from mathutils import Vector, Matrix
 args=sys.argv[sys.argv.index('--')+1:]
-root=Path(args[0]).parent
+root=Path(args[0])
 cfg=json.loads(Path(args[-1]).read_text())
 g=cfg['global']
 studio=g.get('studio',False)
@@ -22,16 +22,15 @@ if backend!='CPU':
  if not any(d.use for d in devices):raise RuntimeError('GPU unavailable')
  s.cycles.device='GPU'
 print('DGP_DEVICE',backend,flush=True)
-hd=cfg.get('hd',False)
-s.cycles.samples=max(32,min(256,int(g.get('cyclesSamples',128)))) if hd else 24
+s.cycles.samples=max(32,min(256,int(g.get('cyclesSamples',128))))
 s.cycles.use_adaptive_sampling=True
-s.cycles.adaptive_min_samples=32 if hd else 12
-s.cycles.adaptive_threshold=.003 if hd else .012
+s.cycles.adaptive_min_samples=32
+s.cycles.adaptive_threshold=.003
 s.cycles.sample_clamp_indirect=12
-s.render.image_settings.color_depth='16' if hd else '8'
+s.render.image_settings.color_depth='16'
 s.render.film_transparent=True
 s.cycles.use_denoising=True
-s.cycles.max_bounces=8 if hd else 5
+s.cycles.max_bounces=8
 s.cycles.diffuse_bounces=4
 s.cycles.glossy_bounces=4
 s.cycles.diffuse_bounces=2

@@ -39,7 +39,8 @@ fn slope(a:f32,b:f32)->f32{return select(-a,b,abs(b)<abs(a));}
 @fragment fn present(@builtin(position) p:vec4f)->@location(0) vec4f{
  let v=textureLoad(src,vec2i(p.xy),0);
  let alpha=clamp(v.a/lens.w,0.,1.);
- let color=pow(clamp(v.rgb/max(v.a,.00001),vec3f(0),vec3f(1)),vec3f(1./2.2));
+ let rgb=clamp(v.rgb/max(v.a,.00001),vec3f(0),vec3f(1));
+ let color=select(1.055*pow(rgb,vec3f(1./2.4))-.055,12.92*rgb,rgb<=vec3f(.0031308));
  return vec4f(color*alpha,alpha);
 }`;
 function halton(i,b){
@@ -47,6 +48,7 @@ function halton(i,b){
  while(i){k/=b;x+=(i%b)*k;i=Math.floor(i/b)}
  return x;
 }
+const background=hex=>rgb(hex).map(q=>q<=.04045?q/12.92:((q+.055)/1.055)**2.4);
 const linear=hex=>rgb(hex).map(q=>q**2.2);
 const rad=Math.PI/180;
 export async function createStudio(v,data,canvas,failed){
@@ -64,7 +66,7 @@ export async function createStudio(v,data,canvas,failed){
  }
  device.addEventListener('uncapturederror',e=>failed(e.error));
  device.lost.then(info=>failed(Error(info.message||'设备已断开')));
- const layout=[{arrayStride:24,attributes:[0,1].map(i=>({shaderLocation:i,format:'float32x3',offset:i*12}))}];
+ const layout=[{arrayStride:36,attributes:[0,1,2].map(i=>({shaderLocation:i,format:'float32x3',offset:i*12}))}];
  const depthStencil={format:'depth32float',depthWriteEnabled:true,depthCompare:'less'};
  const hdr='rgba16float';
  const add={operation:'add',srcFactor:'one',dstFactor:'one'};
@@ -76,12 +78,12 @@ export async function createStudio(v,data,canvas,failed){
  const [sun,sky,light,sum,show,fill,rim]=await Promise.all([pipeline('sunDepth'),pipeline('skyDepth'),pipeline('surface',true),
   screen('copy',{format:hdr,blend:{color:add,alpha:add}}),screen('present',{format}),pipeline('fillDepth'),pipeline('rimDepth')]);
  const meshes={};
- data.floor=new Float32Array([-60,-60,60,-60,60,60,-60,-60,60,60,-60,60].reduce((a,x,i,t)=>i%2?a.concat([t[i-1],0,x,0,1,0]):a,[]));
+ data.floor=new Float32Array([-60,-60,60,-60,60,60,-60,-60,60,60,-60,60].reduce((a,x,i,t)=>i%2?a.concat([t[i-1],0,x,0,1,0,0,1,0]):a,[]));
  for(const [key,arr] of Object.entries(data)){
   const buf=device.createBuffer({size:arr.byteLength,usage:GPUBufferUsage.VERTEX|GPUBufferUsage.COPY_DST});
-  queue.writeBuffer(buf,0,arr);meshes[key]={buf,count:arr.length/6};
+  queue.writeBuffer(buf,0,arr);meshes[key]={buf,count:arr.length/9};
  }
- const values=new Float32Array(52+20*6+28);
+ const values=new Float32Array(52+20*6+28+8);
  const uniform=device.createBuffer({size:values.byteLength,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
  const texture=(w,h,format)=>device.createTexture({size:[w,h],format,usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.TEXTURE_BINDING});
  const lens=device.createBuffer({size:16,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
@@ -121,14 +123,15 @@ export async function createStudio(v,data,canvas,failed){
   values.set([...linear(key.color),key.size,...ray(fill,1),fill.size,...linear(fill.color),fill.energy,
    ...ray(rim,2),rim.size,...linear(rim.color),rim.energy,...linear(g.environment),g.ambient],172);
   const y=i===1?.95:2*halton(i,3)-1,rr=Math.sqrt(1-y*y),az=i*1.324717957*6.283185;
-  values.set([...dir,key.energy/2.05,rr*Math.sin(az),y,rr*Math.cos(az),g.ambient,...linear(g.bg),s.transparent?0:1,
+  values.set([...dir,key.energy/2.05,rr*Math.sin(az),y,rr*Math.cos(az),g.ambient,...background(g.bg),s.transparent?0:1,
    g.rim,g.fill,g.exposure,0,+g.shadow,g.ao,g.softness,+(s.objects[4]?.visible||false),
    i===1?0:(2*halton(i,5)-1)/w,i===1?0:(2*halton(i,7)-1)/h,i,+(s.tone==='gold'||s.tone==='champagne')],24);
   const lo=[Infinity,Infinity,Infinity],hi=lo.map(()=>-Infinity);
   objects.forEach((o,j)=>{
+   values[200+j]=o.coatRough??.23;
    const scale=o.scale*(o.kind==='platform'?1:o.height);
    values.set([...o.position,scale,...linear(o.color),o.rough,...linear(o.ink),o.wire?o.opacity:0,
-    o.yaw*rad,o.spec,o.width*w/2400*.57*(g.studio?o.fraction:1),o.smooth?1:(o.normalBlend||0),o.metal,o.coat,0,0],52+j*20);
+    o.yaw*rad,o.spec,o.width*w/2400*.57*(g.studio?o.fraction:1),o.smooth?1:(o.normalBlend||0),o.metal,o.coat,o.smooth?o.normalFilter||0:0,o.smooth?o.shadowReach||0:0],52+j*20);
    if(o.visible)o.position.forEach((x,k)=>{
     const radius=o.kind==='platform'?6.7*scale:scale;
     lo[k]=Math.min(lo[k],x-radius);hi[k]=Math.max(hi[k],x+radius);
@@ -147,7 +150,7 @@ export async function createStudio(v,data,canvas,failed){
   const floor=uniforms(s,w,h,i),enc=device.createCommandEncoder();
   [sun,sky,fill,rim,light].forEach((pipe,k)=>{
    const lit=k===4;
-   const pass=enc.beginRenderPass({colorAttachments:lit?[attachment(frame,'clear',s.transparent?undefined:[...linear(s.global.bg),1])]:[],
+   const pass=enc.beginRenderPass({colorAttachments:lit?[attachment(frame,'clear',s.transparent?undefined:[...background(s.global.bg),1])]:[],
     depthStencilAttachment:{view:lit?depth:maps[k],depthClearValue:1,depthLoadOp:'clear',depthStoreOp:'store'}});
    pass.setPipeline(pipe);pass.setBindGroup(0,groups[k]);
    const mesh=(key,j)=>{const m=meshes[key];pass.setVertexBuffer(0,m.buf);pass.draw(m.count,1,0,j)};

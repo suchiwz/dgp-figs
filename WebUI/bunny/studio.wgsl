@@ -5,7 +5,7 @@ struct Scene {
  vp:mat4x4f, eye:vec4f, back:vec4f,
  key:vec4f, sky:vec4f, bg:vec4f, lamps:vec4f, shade:vec4f, jitter:vec4f, center:vec4f,
  objects:array<ObjectData,6>,
- keyTint:vec4f,fillDir:vec4f,fillTint:vec4f,rimDir:vec4f,rimTint:vec4f,environment:vec4f,studio:vec4f
+ keyTint:vec4f,fillDir:vec4f,fillTint:vec4f,rimDir:vec4f,rimTint:vec4f,environment:vec4f,studio:vec4f,coatRough:array<vec4f,2>
 }
 @group(0) @binding(0) var<uniform> s:Scene;
 @group(0) @binding(1) var sunMap:texture_depth_2d;
@@ -14,7 +14,7 @@ struct Scene {
 @group(0) @binding(4) var fillMap:texture_depth_2d;
 @group(0) @binding(5) var rimMap:texture_depth_2d;
 struct Input {
- @location(0) p:vec3f, @location(1) n:vec3f,
+ @location(0) p:vec3f, @location(1) n:vec3f, @location(2) filtered:vec3f,
  @builtin(vertex_index) index:u32, @builtin(instance_index) id:u32
 }
 fn turn(p:vec3f,a:f32)->vec3f{
@@ -41,17 +41,25 @@ struct Surface {
 @vertex fn surface(i:Input)->Surface{
  var o:Surface;
  o.p=world(i);o.id=i.id;
- o.n=turn(i.n,s.objects[i.id].params.x);
+ o.n=turn(normalize(mix(i.n,i.filtered,s.objects[i.id].finish.z)),s.objects[i.id].params.x);
  o.bary=vec3f(0);o.bary[i.index%3u]=1.;
  let c=s.vp*vec4f(o.p,1.);
  o.clip=vec4f(c.xy+c.w*s.jitter.xy,(c.z+c.w)*.5,c.w);
  return o;
 }
-fn visibility(tex:texture_depth_2d,p:vec3f,n:vec3f,d:vec3f,r:f32)->f32{
+fn visibility(tex:texture_depth_2d,p:vec3f,n:vec3f,d:vec3f,r:f32,reach:f32)->f32{
  let q=lightSpace(p+n*(.0014*s.center.w),d);
  let uv=q.xy*vec2f(.5,-.5)+.5;
  if(any(uv<vec2f(0))||any(uv>vec2f(1))||s.shade.x<.5){return 1.;}
  let z=q.z-.000035;
+ if(reach>0.){
+  let depth=textureLoad(tex,vec2i(uv*vec2f(textureDimensions(tex))),0);
+  let gap=max(0.,(q.z-depth)*80.);
+  if(gap<reach){
+   let vis=textureSampleCompareLevel(tex,cmp,uv,z);
+   return mix(1.,vis,smoothstep(reach*2./7.,reach,gap));
+  }
+ }
  if(r<.001){return textureSampleCompareLevel(tex,cmp,uv,z);}
  var total=0.;
  for(var j=0;j<12;j++){
@@ -62,19 +70,20 @@ fn visibility(tex:texture_depth_2d,p:vec3f,n:vec3f,d:vec3f,r:f32)->f32{
  return total/12.;
 }
 const PI=3.14159265;
-fn brdf(n:vec3f,v:vec3f,l:vec3f,base:vec3f,o:ObjectData,blur:f32)->vec3f{
+fn brdf(n:vec3f,v:vec3f,l:vec3f,base:vec3f,o:ObjectData,coatRough:f32,blur:f32)->vec3f{
  let h=normalize(v+l);
  let nl=max(dot(n,l),0.);
  let nv=max(dot(n,v),.001);
  let nh=max(dot(n,h),0.);
  let a=max(.012,o.base.w*o.base.w+blur);
- let k=a*.5;
+
  let den=1.+(a*a-1.)*nh*nh;
  let D=a*a/(PI*den*den);
- let G=.25/((nv*(1.-k)+k)*(nl*(1.-k)+k));
+ // Smith height-correlated GGX masking and shadowing.
+ let G=.5/max(1e-5,nl*sqrt(a*a+(1.-a*a)*nv*nv)+nv*sqrt(a*a+(1.-a*a)*nl*nl));
  let f0=mix(vec3f(.08*o.params.y),base,o.finish.x);
  let F=f0+(1.-f0)*pow(1.-clamp(dot(v,h),0.,1.),5.);
- let ac=select(.01,.0529,s.studio.z>.5)+blur;
+ let ac=max(.012,coatRough*coatRough+blur);
  let coat=ac*ac/(PI*pow(1.+(ac*ac-1.)*nh*nh,2.))*o.finish.y*.01;
  return nl*((1.-F)*base*(1.-o.finish.x)/PI+F*min(D*G,80.)+coat);
 }
@@ -92,9 +101,10 @@ fn brdf(n:vec3f,v:vec3f,l:vec3f,base:vec3f,o:ObjectData,blur:f32)->vec3f{
  if(floorPlane){n=vec3f(0,1,0);}
  let first=s.jitter.z<1.5;
  let spread=select(0.,s.shade.z*.014,first);
- let keyVis=visibility(sunMap,i.p,n,s.key.xyz,spread);
- let fillVis=visibility(fillMap,i.p,n,s.fillDir.xyz,select(0.,s.fillDir.w*.009,first));
- let rimVis=visibility(rimMap,i.p,n,s.rimDir.xyz,select(0.,s.rimDir.w*.009,first));
+ let reach=select(0.,o.finish.w*o.offset.w,!floorPlane&&i.p.y>o.offset.y+.001*o.offset.w);
+ let keyVis=visibility(sunMap,i.p,n,s.key.xyz,spread,reach);
+ let fillVis=visibility(fillMap,i.p,n,s.fillDir.xyz,select(0.,s.fillDir.w*.009,first),reach);
+ let rimVis=visibility(rimMap,i.p,n,s.rimDir.xyz,select(0.,s.rimDir.w*.009,first),reach);
  let dp=vec3f(0,1,0)-i.p;
  let df=s.fillDir.xyz*s.studio.x+dp;
  let dr=s.rimDir.xyz*s.studio.y+dp;
@@ -102,7 +112,7 @@ fn brdf(n:vec3f,v:vec3f,l:vec3f,base:vec3f,o:ObjectData,blur:f32)->vec3f{
  let r=select(s.rimDir.xyz,normalize(dr),s.studio.y>0.);
  let fp=select(1.,s.studio.x*s.studio.x*max(dot(f,s.fillDir.xyz),0.)/max(.01,dot(df,df)),s.studio.x>0.);
  let rp=select(1.,s.studio.y*s.studio.y*max(dot(r,s.rimDir.xyz),0.)/max(.01,dot(dr,dr)),s.studio.y>0.);
- let skyVis=visibility(skyMap,i.p,n,s.sky.xyz,.0009);
+ let skyVis=visibility(skyMap,i.p,n,s.sky.xyz,.0009,0.);
  let skyQ=lightSpace(i.p,s.sky.xyz);
  let uv=skyQ.xy*vec2f(.5,-.5)+.5;
  let gap=80.*(skyQ.z-textureLoad(skyMap,vec2i(uv*vec2f(textureDimensions(skyMap))),0));
@@ -131,7 +141,9 @@ fn brdf(n:vec3f,v:vec3f,l:vec3f,base:vec3f,o:ObjectData,blur:f32)->vec3f{
   return vec4f(s.bg.rgb*(1.-shadow),1.);
  }
  let width=o.params.z*select(1.19,1.05,s.studio.x>0.);
- let coverage=select(select(0.,1.,dist<.5*width),clamp(.5+.5*width-dist,0.,1.)*min(1.,width),first);
+ // Integrate the edge band over a pixel footprint to suppress subpixel shimmer.
+ let kernel=select(.64,.85,first);
+ let coverage=smoothstep(-kernel,kernel,dist+.5*width)-smoothstep(-kernel,kernel,dist-.5*width);
  let base=mix(o.base.rgb,o.ink.rgb,o.ink.w*coverage);
  let env=s.environment.rgb*s.environment.w;
  let refl=reflect(-v,n);
@@ -146,14 +158,18 @@ fn brdf(n:vec3f,v:vec3f,l:vec3f,base:vec3f,o:ObjectData,blur:f32)->vec3f{
   indirect+=env*specEnv*softbox*2.3;
  }
  var col=indirect*(1.-min(.95,occlusion*2.9));
- col+=brdf(n,v,s.key.xyz,base,o,select(.0,.25*s.shade.z,first))*s.keyTint.rgb*s.key.w*2.05*keyVis;
- col+=rp*brdf(n,v,r,base,o,select(.015,.23*s.rimDir.w,first))*s.rimTint.rgb*s.rimTint.w*rimVis;
- col+=fp*brdf(n,v,f,base,o,select(.015,.23*s.fillDir.w,first))*s.fillTint.rgb*s.fillTint.w*fillVis;
+ let coatRough=s.coatRough[i.id/4u][i.id%4u];
+ col+=brdf(n,v,s.key.xyz,base,o,coatRough,select(.0,.25*s.shade.z,first))*s.keyTint.rgb*s.key.w*2.05*keyVis;
+ col+=rp*brdf(n,v,r,base,o,coatRough,select(.015,.23*s.rimDir.w,first))*s.rimTint.rgb*s.rimTint.w*rimVis;
+ col+=fp*brdf(n,v,f,base,o,coatRough,select(.015,.23*s.fillDir.w,first))*s.fillTint.rgb*s.fillTint.w*fillVis;
  // Half-space integral of diffuse radiance returning from the white shadow catcher.
  if(s.eye.w>.5 && s.shade.x>.5){
   let sunlight=s.keyTint.rgb*s.key.w*2.05*max(0.,s.key.y)+s.rimTint.rgb*s.rimTint.w*max(0.,s.rimDir.y)+s.fillTint.rgb*s.fillTint.w*max(0.,s.fillDir.y);
   let open=smoothstep(.0,.26,i.p.y-s.objects[5].offset.y);
-  let reflected=select(sunlight*(.47/PI)*(.34+.66*open),(.067+(.49/PI)*sunlight)*(.46+.54*open),s.studio.z>.5);
+  // The sweep replaces the lower hemisphere of the environment.
+  // Subtract the ambient already counted there before adding reflected light.
+  let sweep=(.067+(.49/PI)*sunlight)*(.46+.54*open)-.51*env;
+  let reflected=select(sunlight*(.47/PI)*(.34+.66*open),sweep,s.studio.z>.5);
   col+=select(reflected,reflected*s.bg.rgb,s.jitter.w>.5)*(base*(1.-o.finish.x)*(.5-.5*n.y)+specEnv*smoothstep(-.2,.3,-refl.y))*(1.-min(.85,occlusion*2.));
  }
  if(s.shade.w>.5&&i.id!=4u){

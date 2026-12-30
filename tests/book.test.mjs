@@ -60,3 +60,11 @@ test('Camera templates keep lighting, material and individual pan edits independ
  assert.deepEqual(b.camera,next.view.camera);
  assert.equal(a.camera.pitch,b.camera.pitch);
 });
+
+test('Offline output parameters do not invalidate the live proof',()=>{
+ const {projects:[scene]}=newBook();
+ const stamp=picture(scene);
+ scene.global.cyclesSamples=64;
+ scene.global.size=3600;
+ assert.equal(picture(scene),stamp);
+});

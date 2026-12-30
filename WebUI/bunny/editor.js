@@ -15,7 +15,7 @@ const state=await (await fetch('/api/book')).json();
 const book=state.projects?state:newBook();
 const saveBook=storage(book,error=>{$('warning').hidden=!error;$('warning').textContent=error||''});
 const projects=book.projects;
-let syncBook=()=>{},nativeDraw,s,draw,tab='object',timer,request,version=0,busy=false,ready=false;
+let syncBook=()=>{},nativeDraw,s,draw,tab='object',request,busy=false,ready=false;
 let active=0,gpu=null,lamp=0,paintBall=()=>{},syncLights=()=>{};
 const isGPU=()=>$('engine').value==='gpu'&&gpu;
 try{
@@ -41,68 +41,51 @@ function display(drag=false){
  if(!ready)return;
  $('gpuCanvas').hidden=!isGPU();
  if(isGPU())gpu.preview(s,(n,ms,first)=>{
-  if(isGPU()&&!busy&&!checking&&$('result').hidden)status('WebGPU · '+gpu.vendor.toUpperCase()+' · 首帧 '+Math.round(first)+' ms · '+n+' 采样 '+Math.round(ms)+' ms');
+  if(isGPU()&&!busy)status('WebGPU · '+gpu.vendor.toUpperCase()+' · 首帧 '+Math.round(first)+' ms · '+n+' 采样 '+Math.round(ms)+' ms');
  },drag);
  else nativeDraw(s,{points:$('points').checked,lines:$('edges').checked,faces:$('faces').checked});
- $('result').style.backgroundColor=s.global.bg;
+
 }
-let clock,checking=false;
+let clock;
 function status(text,working=false,start=performance.now()){
  clearInterval(clock);
  const foot=$('status').parentElement;
  foot.classList.toggle('working',working);
- foot.classList.toggle('cycles',text.startsWith('Cycles'));
+
  $('elapsed').textContent='';
  if(working){
   const tick=()=>$('elapsed').textContent=((performance.now()-start)/1000).toFixed(1)+' s';
   tick();clock=setInterval(tick,200);
  }
  busy=working;$('status').textContent=text;
- $('render').hidden=!working;$('save').disabled=!ready;
- $('check').textContent=$('result').hidden?'Cycles 校验':'返回实时';
- $('device').hidden=false;$('check').disabled=working||!ready;
-}
-function cancel(stopGPU=true){
- if(stopGPU)gpu?.stop();
- version++;clearTimeout(timer);request?.abort();request=null;
+ $('render').hidden=!working;$('save').disabled=working||!ready;
 }
 function update(drag=false){
  if(!ready)return;
- cancel();
- $('result').hidden=true;display(drag);
- if(checking){
-  if(drag){status('Cycles · 拖动中，松开后重绘');return}
-  status('Cycles · 已更新，等待重绘',true);
-  timer=setTimeout(()=>trace(false),550);
- }else status(isGPU()?'WebGPU':'Mesh Viewer · WebGL 2');
-
+ gpu?.stop();
+ display(drag);
+ if(!request)status(isGPU()?'WebGPU':'Mesh Viewer · WebGL 2');
 }
-async function trace(output,retry=0,start=performance.now()){
- const hd=!!output;
- cancel(false);
- const token=version,ctl=request=new AbortController();
- const config={...settings(s,v,output?.aspect),device:$('device').value,hd,transparent:!!output?.transparent,keepShadow:!!output?.keepShadow,size:s.global.size};
- status('Cycles · '+config.device+(hd?' · 正在导出 PNG':' · 正在计算预览'),true,start);
- $('save').disabled=hd;
+// Freeze the scene before submitting. Subsequent viewport edits cannot change the job.
+async function exportCycles(output){
+ const scene=structuredClone(s);
+ const config={...settings(scene,v,output.aspect),device:$('device').value,
+  transparent:output.transparent,keepShadow:output.keepShadow,size:scene.global.size};
+ const ctl=request=new AbortController();
+ status('Cycles · '+config.device+' · 正在导出 PNG',true);
  try{
   const res=await fetch('/cycles',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,body:JSON.stringify(config)});
-  if(token!==version)return;
-  if(res.status===409&&retry<60){status("Cycles · 等待设备释放",true,start);$("save").disabled=hd;timer=setTimeout(()=>trace(output,retry+1,start),500);return}
-  if(!res.ok)throw Error(res.status===409?'设备忙，请稍后重试':'渲染失败，请检查本地 Blender 服务');
-  const url=URL.createObjectURL(await res.blob());
-  const img=new Image();img.src=url;
-  try{await img.decode();if(token!==version)return;
-   if(hd)download(img,output);
-   else{
-    img.id='result';img.alt=names[s.id];img.style.backgroundColor=s.global.bg;
-    $('result').replaceWith(img);
-    $('gpuCanvas').hidden=true;
-   }
-   const unit=res.headers.get('X-Cycles-Device');
-   status('Cycles · '+(unit==='CPU'&&config.device!=='CPU'?'回退 CPU':unit)+' · '+(hd?'已导出':'预览')+'　'+img.naturalWidth+' × '+img.naturalHeight+'　'+((performance.now()-start)/1000).toFixed(1)+' 秒');
-   $('save').disabled=false;
-  }finally{URL.revokeObjectURL(url)}
- }catch(e){if(token===version)status(e.message)}
+  if(!res.ok)throw Error(res.status===409?'设备忙，请稍后重试':'导出失败，请检查本地 Blender 服务');
+  const blob=await res.blob();
+  if(ctl.signal.aborted)return;
+  if(output.transparent)savePNG(blob,scene);
+  else{
+   const image=await createImageBitmap(blob);
+   try{if(!ctl.signal.aborted)download(image,output,scene)}finally{image.close()}
+  }
+  if(!ctl.signal.aborted)status('Cycles · '+res.headers.get('X-Cycles-Device')+' · 已导出 '+output.w+' × '+output.h);
+ }catch(e){if(!ctl.signal.aborted)status(e.message)}
+ finally{if(request===ctl)request=null}
 }
 function dimensions(){
  const ratio=$('ratio').value,size=+$('quality').value;
@@ -111,11 +94,11 @@ function dimensions(){
  $('dimensions').textContent=w+' × '+h+' px';
  return {aspect,w,h};
 }
-function download(img,output){
+function download(img,output,scene=s){
  const c=document.createElement('canvas'),ctx=c.getContext('2d');
  c.width=output.w;c.height=output.h;
  if(img===v.canvas)draw(s,null,output);
- if(!output.transparent){ctx.fillStyle=s.global.bg;ctx.fillRect(0,0,c.width,c.height)}ctx.drawImage(img,0,0);
+ if(!output.transparent){ctx.fillStyle=scene.global.bg;ctx.fillRect(0,0,c.width,c.height)}ctx.drawImage(img,0,0);
  // Fade the shadow catcher's low-alpha noise on otherwise empty pixels.
  if(output.transparent&&output.keepShadow&&img!==v.canvas){
   const frame=ctx.getImageData(0,0,c.width,c.height),pixels=frame.data;
@@ -127,13 +110,15 @@ function download(img,output){
   ctx.putImageData(frame,0,0);
  }
  if(img===v.canvas)display();
- const name=files[s.id];
- const suffix=s.tone&&s.tone!=='original'?'_'+s.tone:'';
- c.toBlob(blob=>{const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name+suffix+'.png';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)});
+ c.toBlob(blob=>savePNG(blob,scene),'image/png');
+}
+function savePNG(blob,scene){
+ const name=files[scene.id];
+ const suffix=scene.tone&&scene.tone!=='original'?'_'+scene.tone:'';
+ const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name+suffix+'.png';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }
 function project(id){
- checking=false;
- cancel();s=projects[id];active=id;
+ s=projects[id];active=id;
  restoreCamera(s.camera);
  $('projects').value=id;$('tone').value=s.tone||'original';
  tree();inspect();persist();update();
@@ -284,7 +269,7 @@ function inspect(){
   title('环境与曝光');prop('环境色','environment');
   fine('环境光','ambient',0,3,.001);fine('曝光 EV','exposure',-3,3,.01);
   prop('开启投影','shadow');
-  title('Cycles');prop('导出采样','cyclesSamples',32,256,16);
+
   title('WebGPU');
   prop('环境遮蔽','ao',0,2,.05);prop('采样数','samples',4,96,4);prop('预览倍率','res',.5,1.5,.1);
   title('输出');prop('背景色','bg');
@@ -296,7 +281,7 @@ function inspect(){
   if((s.global.studio||s.global.textbook)&&o.kind!=='platform'&&!o.smooth)prop('法线混合','normalBlend',0,1,.01);
   prop('投射阴影','cast');
   if(!platform&&o.smooth){
-   title('平滑修正 · Cycles');
+   title('平滑修正');
    prop('法线滤波','normalFilter',0,.5,.005);
    prop('阴影修正','shadowReach',0,.6,.005);
   }
@@ -338,10 +323,8 @@ function install(){
  };
  $('global').onclick=()=>{tab='global';inspect()};
  $('object').onclick=()=>{tab='object';inspect()};
- $('engine').onchange=()=>{checking=false;persist();update()};
+ $('engine').onchange=()=>{persist();update()};
  $('device').onchange=()=>{persist();update()};
- $('check').onclick=()=>{if($('result').hidden){checking=true;trace(false)}
-  else{checking=false;persist();update()}};
  paintBall=lightBall($('lightBall'),()=>s.global,snapshot,()=>{
   if(tab!=='global'||lamp!==0){tab='global';lamp=0;inspect()}
   persist();update();
@@ -358,14 +341,17 @@ function install(){
   v.cameraDistance=clampDistance((o.kind==='platform'?14*o.scale:2.6*o.scale*Math.max(1,1/aspect)/viewScale(s,aspect))/(s.ortho?1:frustum()));
   persist();update();
  };
- $('render').onclick=()=>{cancel();checking=false;display();status('已取消')};
+ $('render').onclick=()=>{if(request){request.abort();request=null}else{gpu?.stop();display()}status('已取消导出')};
  function shadowOption(){
+  const offline=$('exportEngine').value==='cycles';
+  $('offline').hidden=$('cyclesSamples').disabled=!offline;
   $('shadowOption').hidden=!$('transparent').checked||$('exportEngine').value==='gl'||!s.global.shadow||!(s.ortho||s.global.studio);
  }
  $('transparent').onchange=$('exportEngine').onchange=shadowOption;
  $('save').onclick=()=>{
   $('keepShadow').checked=!!s.exportShadow;
-  $('exportEngine').value=isGPU()?'gpu':'cycles';
+  $('exportEngine').value=gpu?'gpu':'gl';
+  $('cyclesSamples').value=s.global.cyclesSamples??128;
   $('transparent').checked=!!s.exportTransparent;$('quality').value=s.global.size;$('ratio').value=s.exportRatio||'original';
   shadowOption();dimensions();$('exportDialog').showModal();
  };
@@ -375,12 +361,13 @@ function install(){
   e.preventDefault();const output=dimensions();
   output.transparent=s.exportTransparent=$('transparent').checked;
   output.keepShadow=s.exportShadow=$('keepShadow').checked;
+  if($('exportEngine').value==='cycles')s.global.cyclesSamples=+$('cyclesSamples').value;
   s.exportRatio=$('ratio').value;s.global.size=+$('quality').value;persist();
   $('exportDialog').close();
   const engine=$('exportEngine').value;
-  if(engine==='cycles')trace(output);
+  if(engine==='cycles')exportCycles(output);
   else if(engine==='gpu'&&gpu){
-   cancel();status('WebGPU · 正在导出…',true);$('save').disabled=true;
+   gpu.stop();status('WebGPU · 正在导出…',true);$('save').disabled=true;
    gpu.save(s,output,download).then(ok=>{if(ok){status('WebGPU · 已导出');display()}}).catch(fallback);
   }else{
    download(v.canvas,output);
@@ -421,7 +408,7 @@ function fallback(e){
  $('engine').value='mesh';
  for(const el of [$('engine'),$('exportEngine')]){
   const option=el.querySelector('[value=gpu]');
-  if(el.value==='gpu')el.value=el.id==='engine'?'mesh':'cycles';
+  if(el.value==='gpu')el.value=el.id==='engine'?'mesh':'gl';
   option.disabled=true;option.textContent='WebGPU 不可用';option.title=e.message;
  }
  if(ready){update();status('WebGL 2 · '+e.message.slice(0,65))}
