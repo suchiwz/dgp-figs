@@ -503,7 +503,7 @@ function install(){
   const offline=$('exportEngine').value==='cycles';
   $('gpuOptions').hidden=$('exportEngine').value!=='gpu';
   $('offline').hidden=$('cyclesSamples').disabled=!offline;
-  $('shadowOption').hidden=!$('transparent').checked||$('exportEngine').value==='gl'||!s.global.shadow||!(s.ortho||s.global.studio||s.global.paper);
+  $('shadowOption').hidden=!$('transparent').checked||$('exportEngine').value==='gl'||!s.global.shadow||!(s.ortho||s.global.studio||s.global.textbook);
  }
  $('transparent').onchange=$('exportEngine').onchange=shadowOption;
  $('save').onclick=()=>{
@@ -637,7 +637,17 @@ async function init(){
  }
  if(!mini)$('exportEngine').querySelector('[value=gpu]').disabled=true;
  ready=true;install();
- profileUI(book,()=>s,snapshot,()=>project(s.id),saveBook,browserOnly);
+ profileUI(book,()=>s,snapshot,()=>project(s.id),saveBook,browserOnly,ids=>{
+  const activeId=s.id;
+  for(const id of ids){
+   snapshot(projects[id]);
+   projects[id]=defaults(id);
+   fillDefaults(projects[id]);
+  }
+  $('engine').value=gpu?'gpu':'mesh';
+  diagnostic=0;
+  project(activeId);
+ });
  $('manageProfiles').disabled=false;
  syncBook=bookUI({book,get:()=>s,save:saveBook,open:project,refresh:()=>{restoreCamera(s.camera);tree();inspect();persist();update()},backup:snapshot,preview});
 

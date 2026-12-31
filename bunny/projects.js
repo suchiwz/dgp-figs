@@ -8,6 +8,7 @@ export const chapters=[{title:'第九章',items:ninth.items},{title:'第十章',
 export const formats=figures.map(p=>p.figure);
 export const names=figures.map(p=>p.title);
 export const files=figures.map(p=>p.file);
+export const chapterEdition=chapter.edition;
 export const defaultTone=chapter.defaultTone;
 export const libraryDefaults=chapter.library.toSorted((a,b)=>Number(b.id===defaultTone)-Number(a.id===defaultTone));
 export const bunnyKeys=['100','010','001','0001'];
@@ -18,7 +19,7 @@ export const groupName=s=>s.global.paper?'对比网格':'Bunny 网格';
 export function defaults(id,tone=defaultTone){
  const {objects,global,camera,ortho,ground,aspect,fov,roll}=structuredClone(figures[id]);
  const t=chapter.library.find(t=>t.id==='base');
- const scene={id,defaultTone,ground,aspect,ortho,camera,fov,roll,selected:0,tone:'original',exportRatio:'original',
+ const scene={id,defaultTone,...(global.paper?{}:{edition:chapterEdition}),ground,aspect,ortho,camera,fov,roll,selected:0,tone:'original',exportRatio:'original',
   envId:t.id,global:{...t.light,...global},objects:objects.map(o=>o.kind==='platform'?o:{...(t.byKind[o.kind]||t.byKind['100']),matId:t.id,...o})};
  switchTone(scene,tone);
  return scene;

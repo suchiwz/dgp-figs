@@ -84,8 +84,8 @@ export async function renderer(v,geometry={},indexed={}){
   build(k,vertices.map(([x,y,z])=>[x-(lo[0]+hi[0])/2,z-lo[2],(lo[1]+hi[1])/2-y].map(t=>t/(hi[2]-lo[2]))),triIndices);
  }
  await Promise.all([
-  ...bunnyKeys.map(async k=>mesh(k,await (await fetch('bunny/bunny_'+k+'.json')).json())),
-  fetch('chapters/meshes/9.json').then(r=>r.json()).then(data=>{
+  ...bunnyKeys.map(async k=>mesh(k,await (await fetch('bunny/bunny_'+k+'.json',{cache:'no-cache'})).json())),
+  fetch('chapters/meshes/9.json',{cache:'no-cache'}).then(r=>r.json()).then(data=>{
    for(const [k,payload] of Object.entries(data))mesh(k,payload);
   })
  ]);

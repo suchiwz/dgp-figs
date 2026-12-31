@@ -1,6 +1,7 @@
 {
   "chapter": 10,
   "defaultTone": "satin",
+  "edition": "satin-floor-3",
   "library": [
     {
       "id": "base",
@@ -377,7 +378,7 @@
         ]
       },
       "ortho": false,
-      "ground": -0.35,
+      "ground": -0.545,
       "aspect": 1.0444444444444445,
       "fov": 31,
       "roll": 0,
@@ -406,7 +407,7 @@
           "yaw": 0,
           "position": [
             0,
-            -0.35,
+            -0.385,
             3.3
           ],
           "coatRough": 0.23,
@@ -428,7 +429,7 @@
           "yaw": 0,
           "position": [
             0,
-            -0.35,
+            -0.385,
             -0.20000000000000018
           ],
           "coatRough": 0.23,
@@ -450,7 +451,7 @@
           "yaw": 0,
           "position": [
             0,
-            -0.35,
+            -0.385,
             -3.7
           ],
           "coatRough": 0.23,
@@ -472,7 +473,7 @@
           "yaw": 0,
           "position": [
             0,
-            -0.35,
+            -0.385,
             -7.2
           ],
           "coatRough": 0.23,
