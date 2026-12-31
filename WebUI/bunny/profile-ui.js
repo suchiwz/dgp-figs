@@ -1,7 +1,7 @@
 import {makeProfile,applyProfile,validateProfile,labels} from './profiles.js';
-import {formats} from './projects.js';
+import {chapters,formats} from './projects.js';
 
-export function profileUI(book,get,backup,refresh,save,local){
+export function profileUI(book,get,backup,refresh,save,local,restore){
  const $=id=>document.getElementById(id);
  const dialog=$('profiles'),list=$('savedProfiles'),scope=$('profileType'),name=$('profileName');
  const note=text=>$('profileStatus').textContent=text;
@@ -32,7 +32,15 @@ export function profileUI(book,get,backup,refresh,save,local){
   for(const t of entries())list.add(new Option(t.profile.name+' · '+labels[t.profile.scope],t.id));
   list.value=id;sync();
  }
+ const chapter=()=>chapters.find(c=>c.items.some(p=>p.figure===formats[get().id]));
+ $('restoreEdition').onclick=()=>{
+  const {title,items}=chapter();
+  if(!confirm('恢复'+title+'的 '+items.length+' 张图到网页发布版？将重置材质、灯光、机位、布局和导出参数，保留方案库与其他章节。各图可分别撤销。'))return;
+  restore(items.map(item=>formats.indexOf(item.figure)));
+  dialog.close();
+ };
  $('manageProfiles').onclick=()=>{
+  $('restoreEdition').textContent='恢复'+chapter().title+'发布版';
   scope.value='scene';$('withCamera').checked=true;rebuild();dialog.showModal();
  };
  list.onchange=()=>{loaded=null;list.querySelector('[value=import]')?.remove();sync()};

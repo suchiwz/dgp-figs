@@ -276,3 +276,56 @@ test('Legacy chapter 9 layouts migrate to the floor once and ignore obsolete cap
  upgradePalette(book);
  assert.deepEqual(book,copy);
 });
+
+test('A previously stamped warm starter gets the published satin look without overwriting personal work',()=>{
+ const book=newBook();
+ const [a,b,c]=[0,1,2].map(id=>defaults(id,'original'));
+ book.projects.splice(0,3,a,b,c);
+ const nine=structuredClone(book.projects.slice(3));
+ for(const p of [a,b,c])delete p.edition;
+ a.camera.pan[0]=.55;
+ b.objects[0].color='#123456';
+ c.ground=-.35;c.global.direction=27;
+ for(const o of c.objects)if(o.kind!=='platform')o.position[1]=-.35;
+ upgradePalette(book);
+ assert.equal(a.tone,'satin');
+ assert.equal(a.global.direction,12);
+ assert.equal(a.camera.pan[0],.55);
+ assert.equal(b.objects[0].color,'#123456');
+ assert.equal(c.global.direction,27);
+ assert.equal(c.tone,'satin');
+ const base=c.objects[4];
+ assert.ok(Math.abs(base.position[1]-.08-c.ground)<1e-6);
+ assert.ok(c.objects.slice(0,4).every(o=>Math.abs(o.position[1]-(base.position[1]+.08))<1e-6));
+ assert.deepEqual(book.projects.slice(3),nine);
+ switchTone(a,'original');
+ upgradePalette(book);
+ assert.equal(a.tone,'original');
+});
+
+test('One gold and three warm bunnies upgrade independently even after the old migration flag',()=>{
+ for(const tone of ['original','satin']){
+  const book=newBook(),a=book.projects[0]=defaults(0,'original');
+  delete a.edition;
+  a.tone=tone;
+  const gold=defaults(0).objects[0];
+  a.objects[0]={...gold,rough:.251};
+  a.objects[2].opacity=.45;
+  a.objects[3].wire=false;
+  a.tones={satin:{materials:structuredClone(a.objects)}};
+  const other=structuredClone(book.projects.slice(1));
+  upgradePalette(book);
+  assert.deepEqual(a.objects.map(o=>o.color),Array(4).fill('#f8db88'));
+  assert.equal(a.objects[0].rough,.251);
+  assert.equal(a.objects[2].opacity,.45);
+  assert.equal(a.objects[3].wire,false);
+  assert.equal(a.global.direction,12);
+  assert.equal(a.tone,'satin');
+  assert.deepEqual(book.projects.slice(1),other);
+  switchTone(a,'original');switchTone(a,'satin');
+  assert.ok(a.objects.every(o=>o.color==='#f8db88'));
+  a.objects[2].color='#e6dcd3';
+  upgradePalette(book);
+  assert.equal(a.objects[2].color,'#e6dcd3');
+ }
+});

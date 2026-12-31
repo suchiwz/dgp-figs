@@ -151,6 +151,8 @@ dialog::backdrop{background:#09101e70}
 .exportAction{display:flex;gap:8px}
 #manageProfiles{white-space:nowrap;font-size:13px}
 #profiles{width:min(94vw,530px)}
+#profiles .published{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:7px;background:var(--well);padding:9px 10px;font-size:12px}
+#restoreEdition{color:var(--accent);font-size:12px;font-weight:600}
 #profiles p{font-size:12px;line-height:1.65;color:var(--muted);margin:9px 0}
 #profiles label :is(input:not([type=checkbox]),select){width:70%;min-width:0;padding:7px;border-radius:5px}
 #profiles #profileStatus{color:var(--accent)}

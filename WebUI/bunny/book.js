@@ -1,5 +1,5 @@
 import {switchTone} from './tones.js';
-import {restoreFloor,defaultTone,defaults,formats,libraryDefaults} from './projects.js';
+import {chapterEdition,restoreFloor,defaultTone,defaults,formats,libraryDefaults} from './projects.js';
 const env='reflection panelAngle panelSpread keyOn fillOn rimOn bg environment ambient exposure direction elevation intensity softness keyColor fill fillAz fillEl fillSize fillColor rim rimAz rimEl rimSize rimColor shadow'.split(' ');
 const mat='color ink rough spec metal coat coatRough opacity width'.split(' ');
 const extract=(obj,keys)=>Object.fromEntries(keys.map(key=>[key,obj[key]]));
@@ -72,25 +72,54 @@ export function upgradePalette(book){
    restoreFloor(s);
    s.approved=false;
   }
-  if(s.defaultTone===defaultTone)continue;
-  s.defaultTone=defaultTone;
-  if(s.tone!=='original')continue;
-  const warm=defaults(s.id,'original');
-  if(!s.objects.every((o,i)=>same(o,warm.objects[i],['color','ink','rough','spec','coat','metal'])&&(o.coatRough??.23)===.23))continue;
-  const keys=Object.keys(preset.light).filter(k=>k!=='ao'&&k!=='exposure');
-  if(!same(s.global,warm.global,keys)||![warm.global.exposure,-.19].includes(s.global.exposure))continue;
-  switchTone(s,defaultTone);
-  const builtIn=saved||preset;
-  if(same(s.global,builtIn.light,keys)&&s.global.exposure===builtIn.light.exposure)s.envId=builtIn.id;
-  for(const o of s.objects){
-   const m=builtIn.byKind[o.kind];
-   if(m&&same(o,m,['color','ink','rough','spec','coat','metal']))o.matId=builtIn.id;
+  const outdated=formats[s.id].startsWith('10.')&&s.edition!==chapterEdition;
+  if(outdated){
+   s.edition=chapterEdition;
+   if(formats[s.id]==='10.8'){
+    const ref=defaults(s.id);
+    s.ground=ref.ground;
+    for(const [j,o] of s.objects.entries()){
+     if(o.kind!=='platform'&&o.position[1]===-.35)o.position[1]=ref.objects[j].position[1];
+    }
+    s.approved=false;
+   }
   }
+  if(!outdated&&s.defaultTone===defaultTone)continue;
+  s.defaultTone=defaultTone;
+  // Older builds stamped defaultTone even when a single material override
+  // stopped the migration. Compare each object, not the whole scene.
+  if(!['original','satin'].includes(s.tone))continue;
+  const warm=defaults(s.id,'original'),published=defaults(s.id);
+  const surface=['color','ink','rough','spec','coat','metal'];
+  const mixed=s.tone==='satin'||s.objects.some(o=>['#f8db88','#f8ce68','#ffe298','#ebc270'].includes(o.color?.toLowerCase()));
+  const matches=s.objects.map((o,i)=>same(o,warm.objects[i],surface)&&(o.coatRough??.23)===.23);
+  if(!mixed&&!matches.every(Boolean))continue;
+  const builtIn=saved||preset;
+  let changed=false;
+  for(const [i,o] of s.objects.entries()){
+   const before=warm.objects[i],after=published.objects[i];
+   if(!matches[i]&&!(mixed&&o.kind!=='platform'&&o.color===before.color))continue;
+   for(const key of surface)if(o[key]===before[key])o[key]=after[key];
+   if(builtIn.byKind[o.kind]&&same(o,builtIn.byKind[o.kind],surface))o.matId=builtIn.id;
+   else delete o.matId;
+   changed=true;
+  }
+  if(!changed)continue;
+  const keys=Object.keys(preset.light).filter(k=>k!=='ao'&&k!=='exposure');
+  if(same(s.global,warm.global,keys)&&[warm.global.exposure,-.19].includes(s.global.exposure)){
+   for(const key of [...keys,'exposure'])s.global[key]=published.global[key];
+   s.envId=builtIn.id;
+  }
+  s.tones??={};
+  s.tones.original??=published.tones.original;
+  // Cached copies of the active palette must not overwrite migrated materials.
+  delete s.tones[defaultTone];
+  s.tone=defaultTone;
   s.approved=false;
  }
 }
 export function picture(s){
- const {defaultTone,selected,closed,approved,tones,exportRatio,exportTransparent,exportShadow,exportSamples,cameraId,envId,...scene}=s;
+ const {edition,defaultTone,selected,closed,approved,tones,exportRatio,exportTransparent,exportShadow,exportSamples,cameraId,envId,...scene}=s;
  const {size,cyclesSamples,...lighting}=s.global;
  scene.global=lighting;
  scene.objects=s.objects.map(({matId,...o})=>o);
