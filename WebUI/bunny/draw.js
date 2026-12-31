@@ -1,5 +1,5 @@
 import {extractGeometry} from '../ui/mesh_viewer_geometry.js';
-import {keys,settings} from './projects.js';
+import {bunnyKeys,settings} from './projects.js';
 const vs=`#version 300 es
 layout(location=0) in vec3 pos;
 layout(location=1) in vec3 normal;
@@ -77,13 +77,18 @@ export async function renderer(v,geometry={},indexed={}){
   for(let i=0;i<2;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,i*12)}
   gl.bindVertexArray(null);meshes[key]={vao,count:indices.length};
  }
- await Promise.all(keys.map(async k=>{
-  const payload=await (await fetch('bunny/bunny_'+k+'.json')).json();
+ function mesh(k,payload){
   const {vertices,triIndices}=extractGeometry(v,{positions:payload.vertices.flat(),triIndices:payload.triIndices});
   const lo=[Infinity,Infinity,Infinity],hi=lo.map(()=>-Infinity);
   for(const a of vertices)a.forEach((x,j)=>{lo[j]=Math.min(lo[j],x);hi[j]=Math.max(hi[j],x)});
   build(k,vertices.map(([x,y,z])=>[x-(lo[0]+hi[0])/2,z-lo[2],(lo[1]+hi[1])/2-y].map(t=>t/(hi[2]-lo[2]))),triIndices);
- }));
+ }
+ await Promise.all([
+  ...bunnyKeys.map(async k=>mesh(k,await (await fetch('bunny/bunny_'+k+'.json')).json())),
+  fetch('chapters/meshes/9.json').then(r=>r.json()).then(data=>{
+   for(const [k,payload] of Object.entries(data))mesh(k,payload);
+  })
+ ]);
  build('platform',Array.from({length:8},(_,i)=>[(i&1?1:-1)*1.25,(i&2?1:-1)*.08,(i&4?1:-1)*6.5]),[0,1,3,0,3,2,4,6,7,4,7,5,0,4,5,0,5,1,2,3,7,2,7,6,0,2,6,0,6,4,1,5,7,1,7,3]);
  return function draw(scene,point=null,output=null){
   const c=v.canvas,ratio=Math.min(2,devicePixelRatio);

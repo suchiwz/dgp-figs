@@ -1,3 +1,4 @@
+const meshKinds=new Set(['platform',...['10','9'].flatMap(n=>require('../WebUI/chapters/'+n+'.json').items.flatMap(p=>p.objects.map(o=>o.kind)))]);
 const path = require('node:path');
 const os = require('node:os');
 const fs = require('node:fs/promises');
@@ -12,7 +13,7 @@ module.exports=async(req,res)=>{
  const vector=v=>Array.isArray(v)&&v.length===3&&v.every(a=>Number.isFinite(a)&&Math.abs(a)<10000);
  const project=Array.isArray(c?.objects);
  const range=(v,a,b)=>Number.isFinite(v)&&v>=a&&v<=b;
- const valid=o=>o&&['100','010','001','0001','platform'].includes(o.kind)&&
+ const valid=o=>o&&meshKinds.has(o.kind)&&
    vector(o.position)&&range(o.height,.01,10)&&range(o.yaw,-360,360)&&range(o.scale,.1,4)&&
    [o.color,o.ink].every(x=>typeof x==='string'&&/^#[a-f0-9]{6}$/i.test(x))&&
    [o.rough,o.spec,o.opacity].every(x=>range(x,0,1))&&range(o.width,.05,10)&&

@@ -1,5 +1,5 @@
-import {defaults,names,formats,keys,faces} from './projects.js';
-import {capture,applyTemplate,updateTemplate,picture} from './book.js';
+import {chapters,defaults,names,formats,keys,faces} from './projects.js';
+import {materialFor,capture,applyTemplate,updateTemplate,picture} from './book.js';
 import {switchTone} from './tones.js';
 const $=id=>document.getElementById(id);
 const icons={save:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',review:'M9 12l2 2 5-5M5 4h14v16H5z',library:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'};
@@ -39,16 +39,25 @@ export function bookUI({book,get,save,open,refresh,backup,preview}){
    }
   }catch(e){console.error(e)}finally{rendering=false}
  }
- for(const s of projects){
-  const i=s.id;
-  const card=document.createElement('button');card.className='card';
-  card.innerHTML='<div class="thumb"><img alt=""></div><div class="caption"><span>图 '+formats[i]+'</span><i></i></div><strong>'+names[i]+'</strong>';
-  card.onclick=()=>open(i);cards.push(card);$('figures').append(card);
-  const proof=document.createElement('section');
-  proof.innerHTML='<img alt="'+names[i]+'"><div><b>图 '+formats[i]+'　'+names[i]+'</b><button>编辑</button><button></button></div>';
-  proof.querySelector('button').onclick=()=>{$('proof').close();open(i)};
-  proof.querySelector('button:last-child').onclick=()=>pass(projects[i]);
-  proofs.push(proof);$('proofs').append(proof);
+ const groups=[];
+ for(const chapter of chapters){
+  const group=document.createElement('details');
+  group.className='chapterGroup';
+  const summary=document.createElement('summary');
+  summary.innerHTML=chapter.title+'<small>'+chapter.items.length+' 图</small>';
+  group.append(summary);$('figures').append(group);
+  for(const item of chapter.items){
+   const i=formats.indexOf(item.figure);
+   groups[i]=group;
+   const card=document.createElement('button');card.className='card';
+   card.innerHTML='<div class="thumb"><img alt=""></div><div class="caption"><span>图 '+formats[i]+'</span><i></i></div><strong>'+names[i]+'</strong>';
+   card.onclick=()=>open(i);cards[i]=card;group.append(card);
+   const proof=document.createElement('section');
+   proof.innerHTML='<img alt="'+names[i]+'"><div><b>图 '+formats[i]+'　'+names[i]+'</b><button>编辑</button><button></button></div>';
+   proof.querySelector('button').onclick=()=>{$('proof').close();open(i)};
+   proof.querySelector('button:last-child').onclick=()=>pass(projects[i]);
+   proofs[i]=proof;$('proofs').append(proof);
+  }
  }
  function pass(p){p.approved=!p.approved;sync();save()}
  $('pass').onclick=()=>pass(get());
@@ -83,7 +92,7 @@ export function bookUI({book,get,save,open,refresh,backup,preview}){
    row.append(title,sub);
    const btn=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;row.append(b)};
    btn(t.scope==='surface'?'选中物体':'当前图',()=>apply(scoped,false));
-   btn(t.scope==='surface'?'所有兔子':'全部项目',()=>apply(scoped,true));
+   btn(t.scope==='surface'?'所有模型':'全部项目',()=>apply(scoped,true));
    if(!cameras.includes(t))btn('更新模板',()=>{
     const next=capture(get(),t.scope,t.name,t.id);
     if(t.scope==='both'&&type==='surface')next.light=t.light;
@@ -110,14 +119,20 @@ export function bookUI({book,get,save,open,refresh,backup,preview}){
   if(t.view)apply(t,false);
   else if(id==='preset')apply({id:t.id,light:t.light},false);
   else{
-   const material=t.material||t.byKind?.[s.objects[s.selected].kind];
+   const material=t.material||materialFor(t,s.objects[s.selected].kind);
    if(material)apply({id:t.id,material},false);else sync();
   }
  };
  $('tone').onchange=()=>{const s=get();backup(s);switchTone(s,$('tone').value);refresh()};
  templates();
+ let shown;
  function sync(){
   const s=get();
+  if(shown!==s.id){
+   groups[s.id].open=true;
+   shown=s.id;
+   requestAnimationFrame(()=>cards[s.id].scrollIntoView({block:'nearest'}));
+  }
   for(const p of projects){
    const i=p.id,stamp=picture(p);
    if(stamps[i]!==stamp){
@@ -145,7 +160,7 @@ export function bookUI({book,get,save,open,refresh,backup,preview}){
   $('materialPreset').value=o.matId||'';
   for(const option of $('materialPreset').options){
    const t=library.find(t=>t.id===option.value);
-   option.disabled=!!t?.byKind&&!t.byKind[o.kind];
+   option.disabled=!!t?.byKind&&!materialFor(t,o.kind);
   }
   $('stats').textContent=s.objects.filter(o=>o.visible).reduce((n,o)=>n+(faces[keys.indexOf(o.kind)]||12),0).toLocaleString('en-US')+' 个可见三角面';
   $('tone').value=s.tone||'original';

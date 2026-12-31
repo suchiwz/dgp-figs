@@ -4,12 +4,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newBook,upgradePalette,resetLighting,capture,applyTemplate,updateTemplate,picture} from '../WebUI/bunny/book.js';
 import {switchTone} from '../WebUI/bunny/tones.js';
-import {formats,defaults} from '../WebUI/bunny/projects.js';
+import {readFileSync} from 'node:fs';
+import {formats,defaults,figures,chapters} from '../WebUI/bunny/projects.js';
 
 test('Independent project cameras, named meshes and shared base',()=>{
  const {projects:p}=newBook();
- assert.deepEqual(formats,['10.1','10.7','10.8']);
- assert.deepEqual(p.map(s=>s.objects.length),[4,4,5]);
+ assert.deepEqual(formats,['10.1','10.7','10.8','9.1','9.2','9.3','9.4','9.5']);
+ assert.deepEqual(p.map(s=>s.objects.length),[4,4,5,4,3,2,5,2]);
  assert.equal(p[0].objects[0].kind,p[1].objects[3].kind);
  assert.equal(p[0].objects[0].matId,p[1].objects[3].matId);
  p[0].camera.pan[0]=12;
@@ -204,4 +205,48 @@ test('The warm starter migrates only once and preserves custom palettes and came
  const saved=structuredClone(book);
  upgradePalette(book);
  assert.deepEqual(book,saved);
+});
+
+test('The denoising figures use the 16 result grids in PDF order and valid topology',()=>{
+ const data=JSON.parse(readFileSync(new URL('../WebUI/chapters/meshes/9.json',import.meta.url)));
+ assert.deepEqual(chapters[0].items.map(p=>p.figure),['9.1','9.2','9.3','9.4','9.5']);
+ const fields=['noisy light medium over','noisy uniform cotangent','noisy filtered','noisy k5 k20 k100 k500','noisy optimized'];
+ assert.equal(Object.keys(data).length,16);
+ for(const [i,p] of chapters[0].items.entries()){
+  assert.deepEqual(p.objects.map(o=>o.kind.split('_').at(-1)),fields[i].split(' '));
+  const {annotations:a}=p;
+  if(a.captions)assert.equal(a.captions.length,p.objects.length);
+  assert.equal(!!a.arrow,i===2);
+  for(const o of p.objects){
+   const {vertices,triIndices}=data[o.kind];
+   assert.equal(triIndices.length,3*o.faces);
+   assert.ok(triIndices.every(j=>Number.isInteger(j)&&j>=0&&j<vertices.length));
+   assert.ok(vertices.every(v=>v.length===3&&v.every(Number.isFinite)));
+  }
+ }
+});
+test('Upgrading an existing workspace and importing a legacy backup preserve unrelated figures',()=>{
+ const book=newBook();
+ book.projects=book.projects.slice(0,3);
+ book.projects[0].camera.pan[0]=1.23;
+ const before=structuredClone(book.projects);
+ upgradePalette(book);upgradePalette(book);
+ assert.equal(book.projects.length,8);
+ assert.deepEqual(book.projects.slice(0,3),before);
+ const p=makeProfile('chapter','backup',book.projects[0],book.projects);
+ p.data=p.data.slice(0,3);
+ assert.equal(applyProfile(p,book.projects,6,true).length,3);
+ p.data[1]=p.data[0];
+ assert.throws(()=>validateProfile(p));
+});
+test('Chapter 9 labels and the fifth spectral mesh survive a portable round trip',()=>{
+ const {projects}=newBook();
+ const i=formats.indexOf('9.4'),s=projects[i];
+ s.showLabels=false;s.objects[4].visible=false;
+ const p=makeProfile('scene','spectral',s,projects);
+ const [restored]=applyProfile(p,newBook().projects,i);
+ assert.equal(restored.showLabels,false);
+ assert.equal(restored.objects[4].kind,'ch9_spectral_k500');
+ assert.equal(restored.objects[4].visible,false);
+ assert.equal(figures[i].annotations.captions[4],'K = 500');
 });

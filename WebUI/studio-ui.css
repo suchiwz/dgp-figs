@@ -161,3 +161,20 @@ dialog::backdrop{background:#09101e70}
 #profileText{width:100%;height:180px;resize:vertical;background:var(--input);color:var(--text);border:1px solid var(--line);font:12px/1.5 Consolas,monospace;padding:8px}
 #readProfile{margin:8px 0 10px auto}
 #profiles input[type=text],#profileName{cursor:text}
+
+#figures{flex:1;min-height:0;overflow:auto;padding:0 3px;scrollbar-width:thin}
+#figures .chapterGroup{margin:0 0 6px;border:0}
+.chapterGroup>summary{display:flex;gap:7px;padding:9px 0;align-items:center;font-weight:600;cursor:pointer;position:sticky;top:0;z-index:1;background:var(--well);color:var(--text)}
+.chapterGroup>summary:before{content:'›';font-size:17px;line-height:1}
+.chapterGroup[open]>summary:before{transform:rotate(90deg)}
+.chapterGroup>summary small{margin-left:auto;font-weight:400}
+#figures .card{scroll-margin-top:40px;margin-bottom:8px}
+#figures .thumb{height:clamp(42px,7vh,85px)}
+#figures .card strong{display:block;white-space:normal;line-height:1.45}
+#progress{flex:none}
+#proofs section:last-child{grid-area:auto}
+#proofs img{max-height:235px}
+#proofs section>div{flex-wrap:wrap}
+#annotations{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+#toolActions #subcaptions{font-size:12px;white-space:nowrap}
+#toolActions [hidden]{display:none}

@@ -126,7 +126,7 @@ export async function createStudio(v,data,canvas,failed){
   // Decouple ambient visibility from emitter sampling and subpixel jitter.
   const y=i===1?.95:2*((.5+(i-1)*.414213562)%1)-1,rr=Math.sqrt(1-y*y),az=i*1.324717957*6.283185;
   values.set([...dir,key.energy/2.05,rr*Math.sin(az),y,rr*Math.cos(az),g.ambient,...background(g.bg),s.transparent?0:1,
-   g.rim,g.fill,g.exposure,0,+g.shadow,g.ao,g.softness,+(s.objects[4]?.visible||false),
+   g.rim,g.fill,g.exposure,0,+g.shadow,g.ao,g.softness,+s.objects.some(o=>o.kind==='platform'&&o.visible),
    i===1?0:(2*((.5+(i-1)*.754877666)%1)-1)/w,i===1?0:(2*((.5+(i-1)*.569840296)%1)-1)/h,i,+(s.tone==='gold'||s.tone==='champagne')],24);
   values.set([g.highlight??0,g.contrast??1,g.saturation??1,s.diagnostic||0],208);
   values.set([...reflectors.left,reflectors.strength,...reflectors.right,reflectors.exponent],212);
@@ -146,7 +146,7 @@ export async function createStudio(v,data,canvas,failed){
   values.set([0,s.ground-.002,0,1],152);
   queue.writeBuffer(lens,0,new Float32Array([(ortho?span:2*Math.tan(s.fov*rad*.5))/h,+ortho,g.shadow&&!s.diagnostic?1:0,i,g.contact??1,g.radius??.36,0,0]));
   queue.writeBuffer(uniform,0,values);
-  return (ortho||g.studio)&&g.shadow&&(ortho?back[1]>.0001:eye[1]>s.ground)&&(!s.transparent||s.keepShadow);
+  return !g.paper&&(ortho||g.studio)&&g.shadow&&(ortho?back[1]>.0001:eye[1]>s.ground)&&(!s.transparent||s.keepShadow);
  }
  const attachment=(view,loadOp='clear',clearValue=[0,0,0,0])=>({view,loadOp,storeOp:'store',clearValue});
  function sample(s,w,h,i,last){

@@ -154,6 +154,7 @@ def material(ob,o):
  ob.visible_shadow=g['shadow'] and o['cast']
  reach=smooth_controls(o)[1]
  if ob.visible_shadow and reach:short_shadow_filter(n,link,b,o,reach)
+chapter9=None
 for o in cfg['objects']:
  if not o['visible']:continue
  if o['kind']=='platform':
@@ -161,7 +162,10 @@ for o in cfg['objects']:
   ob=bpy.context.object;ob.dimensions=(2.5,13,.16)
   bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
  else:
-  data=json.loads((root/('bunny_'+o['kind']+'.json')).read_text())
+  if o['kind'].startswith('ch9_'):
+   if chapter9 is None:chapter9=json.loads((root.parent/'chapters'/'meshes'/'9.json').read_text())
+   data=chapter9[o['kind']]
+  else:data=json.loads((root/('bunny_'+o['kind']+'.json')).read_text())
   verts=data['vertices'];t=data['triIndices']
   lo,hi=[Vector([f(v[j] for v in verts) for j in range(3)]) for f in (min,max)]
   center=Vector(((lo.x+hi.x)/2,(lo.y+hi.y)/2,lo.z))
@@ -184,7 +188,7 @@ for o in cfg['objects']:
  material(ob,o)
 # Parallel rays can point upward even if the nominal camera is above the floor.
 floor_visible=z.z>.0001 if cfg['ortho'] else cam.location.z>cfg['ground']
-if (cfg['ortho'] or studio) and g['shadow']:
+if (cfg['ortho'] or studio) and g['shadow'] and not g.get('paper'):
  bpy.ops.mesh.primitive_plane_add(size=120,location=(0,0,cfg['ground']-.002))
  if (studio or textbook) and not (cfg.get('transparent') and cfg.get('keepShadow')) and not g.get('overview') and g['bg']=='#ffffff':
   floor=bpy.context.object
