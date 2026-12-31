@@ -6,7 +6,7 @@ import {figures,formats} from './manifest.js';
 export {figures,formats,chapters,modelFor} from './manifest.js';
 export const names=figures.map(p=>p.title);
 export const files=figures.map(p=>p.file);
-export const pathDefaults=Object.freeze({pathSamples:256,pathBounces:6,pathDenoise:true});
+export const pathDefaults=Object.freeze({pathSamples:128,pathBounces:4,pathDenoise:true});
 export const defaultTone=presets.defaultTone;
 export const libraryDefaults=presets.library.toSorted((a,b)=>Number(b.id===defaultTone)-Number(a.id===defaultTone));
 export const groupName=s=>s.global.paper?'对比网格':'Bunny 网格';

@@ -80,7 +80,7 @@ with zipfile.ZipFile(args.archive) as archive:
         project = dict(figure=figure,title=title,file=f'fig_9_{number}_{stem}',objects=objects,
             legacyBottoms=previous,aspect=aspect,ground=ground,ortho=True,roll=0,fov=31,
             camera=dict(pan=[0,pan_y,0],distance=distance,yaw=yaw,pitch=-elev),
-            **{'global':dict(cyclesSamples=128,samples=32,res=1,size=4800,textbook=True,paper=True)},models=models)
+            **{'global':dict(cyclesSamples=128,samples=32,res=1,size=2048,textbook=True,paper=True)},models=models)
         config = folder/'project.json'
         if args.reset_config or not config.exists():
             config.write_text(json.dumps(project,ensure_ascii=False,indent=2)+'\n',encoding='utf8')

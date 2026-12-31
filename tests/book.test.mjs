@@ -582,16 +582,16 @@ test('Path budgets are optional in old profiles and validated on round trip',()=
  assert.throws(()=>validateProfile(file),/pathBounces/);
 });
 
-test('Published projects use print-resolution path tracing, independent of live rendering',()=>{
+test('Published projects use 2048 px path tracing, independent of live rendering',()=>{
  const {projects}=newBook();
  for(const s of projects){
-  assert.equal(s.global.size,4800);
-  assert.deepEqual([s.pathSamples,s.pathBounces,s.pathDenoise],[256,6,true]);
-  const full=makeProfile('scene','print',s);
+  assert.equal(s.global.size,2048);
+  assert.deepEqual([s.pathSamples,s.pathBounces,s.pathDenoise],[128,4,true]);
+  const full=makeProfile('scene','default',s);
   const frame=outputSize(frameOf(s),s.global.size);
-  assert.equal(Math.max(frame.w,frame.h),4800);
+  assert.equal(Math.max(frame.w,frame.h),2048);
   const [copy]=applyProfile(full,projects,s.id);
-  assert.equal(copy.global.size,4800);
+  assert.equal(copy.global.size,2048);
   const before=picture(copy);
   Object.assign(copy,{pathSamples:32,pathBounces:2,pathDenoise:false});
   copy.global.size=1600;
@@ -611,8 +611,17 @@ test('Old workspace starter upgrades in memory without rewriting a saved budget 
  }
  const raw=join(dir,'10','10.1','scene.json'),before=readFileSync(raw,'utf8');
  const [a,b,c]=workspace(dir).state.projects;
- assert.deepEqual([a.global.size,b.global.size,c.global.size],[4800,3600,2400]);
- assert.deepEqual([a.pathSamples,a.pathBounces,a.pathDenoise],[256,6,true]);
+ assert.deepEqual([a.global.size,b.global.size,c.global.size],[2048,3600,2400]);
+ assert.deepEqual([a.pathSamples,a.pathBounces,a.pathDenoise],[128,4,true]);
  assert.deepEqual([c.pathSamples,c.pathBounces,c.pathDenoise],[32,1,false]);
  assert.equal(readFileSync(raw,'utf8'),before);
+});
+
+test('High-resolution profiles still import without changing the published defaults',()=>{
+ const {projects}=newBook();
+ const profile=makeProfile('scene','print',projects[0]);
+ Object.assign(profile.data.image,{size:4800,pathSamples:256,pathBounces:6});
+ const [copy]=applyProfile(profile,projects,0);
+ assert.deepEqual([copy.global.size,copy.pathSamples,copy.pathBounces],[4800,256,6]);
+ assert.equal(projects[0].global.size,2048);
 });

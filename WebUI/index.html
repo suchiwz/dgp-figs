@@ -56,8 +56,8 @@
 </div><div class="exportFields">
 <label>渲染内核<select id="exportEngine"><option value="path">WebGPU 路径追踪</option><option value="gpu">WebGPU 快速出图</option><option value="cycles">Cycles · 本机 Blender</option><option value="gl">WebGL 快照</option></select></label>
 <div id="pathOptions" hidden>
-<label>每像素采样<select id="pathSamples"><option>16</option><option>32</option><option>64</option><option>128</option><option selected>256</option></select></label>
-<label>间接反弹<select id="bounces"><option value="1">1 次</option><option value="2">2 次</option><option value="4">4 次</option><option value="6" selected>6 次</option></select></label>
+<label>每像素采样<select id="pathSamples"><option>16</option><option>32</option><option>64</option><option selected>128</option><option>256</option></select></label>
+<label>间接反弹<select id="bounces"><option value="1">1 次</option><option value="2">2 次</option><option value="4" selected>4 次</option><option value="6">6 次</option></select></label>
 <label>边缘保留降噪<input type="checkbox" id="denoise" checked></label>
 <div class="bridge"><div id="pathInfo">浏览器本机 GPU · 无需安装</div>
 <button id="testPath" type="button">路径追踪试渲 · 1280 px</button></div></div>
@@ -67,7 +67,7 @@
 <button id="testCycles" type="button">Cycles 试渲 · 800 px</button>
 <button type="button" id="localSession" hidden>在本机打开当前方案 ↗</button></div></div>
 <label>取景范围<select id="ratio"><option value="frame">相机取景框</option><option value="view">整个视窗</option><option value="original">恢复原画幅</option><option value="1.7777777778">16∶9</option><option value="1.3333333333">4∶3</option><option value="1">1∶1</option><option value="0.5625">9∶16</option></select></label>
-<label>长边 px<select id="quality"><option>1600</option><option>2400</option><option>3600</option><option selected>4800</option></select></label>
+<label>长边 px<select id="quality"><option>1600</option><option selected>2048</option><option>2400</option><option>3600</option><option>4800</option></select></label>
 <label>透明背景<input type="checkbox" id="transparent"></label>
 <label id="shadowOption" hidden>保留地面投影<input type="checkbox" id="keepShadow"></label>
 </div></div><div class="actions"><output id="dimensions"></output><button type="button" id="dismiss">取消</button><button id="confirm">导出 PNG</button></div>
