@@ -1,3 +1,4 @@
+import {projection,frameOf} from './framing.js';
 import {measure} from './tools.js';
 import {modelFor,settings} from './projects.js';
 import {rgb} from './draw.js';
@@ -103,9 +104,9 @@ export async function createStudio(v,data,canvas,failed){
    {binding:0,resource:accum},{binding:2,resource:{buffer:lens}}]});
  }
  function uniforms(s,w,h,i){
-  const {eye,back,up,span,aspect,ortho,lights,objects,reflectors}=settings(s,v,w/h),g=s.global;
-  const projection=ortho?new Float32Array([2/(span*aspect),0,0,0,0,2/span,0,0,0,0,-.01,0,0,0,0,1]):v.perspective(s.fov*rad,aspect,.01,500);
-  values.set(v.multiplyMat4(projection,v.lookAt(eye,v.cameraPan,up)));
+  const view=settings(s,v,w/h),g=s.global;
+  const {eye,back,up,span,ortho,lights,objects,reflectors}=view;
+  values.set(v.multiplyMat4(projection(view,v),v.lookAt(eye,v.cameraPan,up)));
   values.set([...eye,+ortho,...back,0],16);
   // Stratified samples on each emitter's spherical cap. First draw uses the centre.
   function ray({direction:d,size},index){
@@ -144,7 +145,7 @@ export async function createStudio(v,data,canvas,failed){
   const center=lo.map((l,j)=>(l+hi[j])*.5||0);
   values.set([...center,Math.max(2,...hi.map((x,j)=>x-center[j]))*1.18],48);
   values.set([0,s.ground-.002,0,1],152);
-  queue.writeBuffer(lens,0,new Float32Array([(ortho?span:2*Math.tan(s.fov*rad*.5))/h,+ortho,g.shadow&&!s.diagnostic?1:0,i,g.contact??1,g.radius??.36,0,0]));
+  queue.writeBuffer(lens,0,new Float32Array([(ortho?span:2*Math.tan(view.fov*rad*.5))/h,+ortho,g.shadow&&!s.diagnostic?1:0,i,g.contact??1,g.radius??.36,0,0]));
   queue.writeBuffer(uniform,0,values);
   return (ortho||g.studio||g.textbook)&&g.shadow&&(ortho?back[1]>.0001:eye[1]>s.ground)&&(!s.transparent||s.keepShadow);
  }
@@ -205,7 +206,7 @@ export async function createStudio(v,data,canvas,failed){
  }
  async function save(s,out,done){
   stop();const id=serial;
-  s={...s,transparent:out.transparent,keepShadow:out.keepShadow};
+  s={...s,outputFrame:out.frame??frameOf(s),transparent:out.transparent,keepShadow:out.keepShadow};
   const limit=out.limit||Math.max(48,s.global.samples);
   for(let i=1;i<=limit;i++){
    if(out.signal?.aborted)return false;

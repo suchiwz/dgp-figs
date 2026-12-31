@@ -177,3 +177,32 @@ dialog::backdrop{background:#09101e70}
 #proofs section:last-child{grid-area:auto}
 #proofs img{max-height:235px}
 #proofs section>div{flex-wrap:wrap}
+/* The camera gate is an editor overlay, never part of the render target. */
+#gate{position:absolute;pointer-events:none;z-index:2;outline:1px solid #34485fd9;box-shadow:0 0 0 9999px #14253535}
+#gate.off{outline:none;box-shadow:none}
+#gate.off [data-edge]{display:none}
+#gate [data-edge]{position:absolute;pointer-events:auto;touch-action:none;user-select:none}
+#gateInfo{left:50%;transform:translateX(-50%);white-space:nowrap;background:#192839e8;color:white;font:500 11px/18px system-ui;font-variant-numeric:tabular-nums;border:0;border-radius:4px;padding:1px 9px;cursor:move;z-index:1;min-height:0}
+#gate [data-edge]:hover{background-color:#2186df}
+#gate .edgeX{height:10px;left:5px;right:5px;cursor:ns-resize}
+#gate .edgeY{width:10px;top:5px;bottom:5px;cursor:ew-resize}
+#gate .corner{height:11px;width:11px;border:1.5px solid #293e59;border-radius:2px;background:white}
+#gate .n{top:-5px}#gate .s{bottom:-5px}#gate .e{right:-5px}#gate .w{left:-5px}
+#gate .n.w,#gate .s.e{cursor:nwse-resize}#gate .n.e,#gate .s.w{cursor:nesw-resize}
+article nav,article .foot{z-index:3}
+#exportDialog{width:min(900px,95vw);max-width:95vw;padding:20px}
+#exportDialog .dialogHead{margin-bottom:16px}
+.exportLayout{display:grid;grid-template-columns:minmax(0,1fr) 276px;gap:22px}
+.proofPane{display:flex;flex-direction:column;gap:10px;min-width:0}
+#previewStage{position:relative;min-height:clamp(200px,41vh,420px);flex:1;background:var(--well);border-radius:8px;border:1px solid var(--line);overflow:hidden}
+#exportPreview{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;object-fit:contain}
+#exportPreview.alpha{background:repeating-conic-gradient(#dde2e8 0 25%,#fff 0 50%) 0 0/18px 18px}
+#previewInfo,.bridge{font-size:12px;line-height:1.65;color:var(--muted)}
+#previewInfo.error{color:#d56b31}
+#exportDialog .exportFields>label:first-child{margin-top:0}
+#exportDialog select,#exportDialog input[type=number]{width:166px}
+.bridge{padding:10px;margin-top:12px;background:var(--well);border-radius:6px}
+.bridge a{color:var(--accent)}.bridge button{width:100%;margin-top:8px}
+#exportDialog .actions{border-top:1px solid var(--line);padding-top:14px;gap:8px}
+#dimensions{margin-right:auto;color:var(--text);font-variant-numeric:tabular-nums}
+@media(max-width:680px){.exportLayout{grid-template-columns:1fr;gap:12px}#previewStage{min-height:26vh}#exportDialog{padding:14px}}

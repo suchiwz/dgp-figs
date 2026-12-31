@@ -1,3 +1,4 @@
+import {viewport} from './framing.js';
 import {switchTone} from './tones.js';
 import {lightRig,reflectionPanels} from './lighting.js';
 import presets from '../presets.json' with {type:'json'};
@@ -35,20 +36,20 @@ export function restoreFloor(s,moveObjects=true,moveView=true){
  delete s.showLabels;
 }
 export function viewScale(s,aspect){
- return Math.max(1,s.aspect/aspect);
+ return viewport(s,aspect).h;
 }
 export function cameraAxes(s,v){
  const r=(s.roll||0)*Math.PI/180;
  return {up:v.rotateByQuat([-Math.sin(r),Math.cos(r),0],v.viewQuat),right:v.rotateByQuat([Math.cos(r),Math.sin(r),0],v.viewQuat)};
 }
-function wireFrame(s,aspect){
- const scale=s.global.overview?4:1;
- const fraction=s.aspect/viewScale(s,aspect)/aspect/scale;
- return {fraction};
-}
-export function settings(s,v,aspect=v.canvas?.clientWidth/v.canvas?.clientHeight||s.aspect){
- const distance=v.cameraDistance*viewScale(s,aspect);
+export function settings(s,v,aspect=v.canvas?.clientWidth/v.canvas?.clientHeight||s.aspect,frame=s.outputFrame){
+ const gate=frame??viewport(s,aspect);
+ const span=v.cameraDistance*gate.h;
  const back=v.rotateByQuat([0,0,1],v.viewQuat);
- return {figure:formats[s.id],tone:s.tone,reflectors:reflectionPanels(s.global),lights:lightRig(s.global),fov:s.fov||31,objects:s.objects.map(o=>({...o,...wireFrame(s,aspect)})),global:s.global,ortho:s.ortho,ground:s.ground,aspect,span:distance,
-   eye:back.map((k,i)=>v.cameraPan[i]+k*(s.ortho?25:distance)),back,up:cameraAxes(s,v).up};
+ const fov=360/Math.PI*Math.atan(Math.tan((s.fov||31)*Math.PI/360)*gate.h);
+ const fraction=s.aspect/gate.w/(s.global.overview?4:1);
+ return {figure:formats[s.id],tone:s.tone,reflectors:reflectionPanels(s.global),lights:lightRig(s.global),
+  fov,shiftX:gate.x/gate.h,shiftY:-gate.y/gate.h,objects:s.objects.map(o=>({...o,fraction})),
+  global:s.global,ortho:s.ortho,ground:s.ground,aspect,span,
+  eye:back.map((k,i)=>v.cameraPan[i]+k*(s.ortho?25:v.cameraDistance)),back,up:cameraAxes(s,v).up};
 }

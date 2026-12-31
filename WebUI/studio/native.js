@@ -24,14 +24,14 @@ export function meshRenderer(viewer,indexed){
    viewer.bindMesh(viewer.currentPayload);
    signature=next;
   }
-  const {aspect,span,eye,up,lights}=settings(s,viewer);
+  const {aspect,span,eye,up,lights,fov}=settings(s,viewer);
   viewer.currentPayload.lightDirection=lights[0].direction;
   viewer.currentPayload.lightIntensity=lights[0].energy/2.05;
   viewer.currentMeshHandle.parts.forEach((part,i)=>{
    viewer.objectVisibility.set(part.key,s.objects[i].visible);
    viewer.objectDisplayModes.set(part.key,flags);
   });
-  viewer.perspective=()=>s.ortho?new Float32Array([2/(span*aspect),0,0,0,0,2/span,0,0,0,0,-.01,0,0,0,0,1]):perspective(s.fov*Math.PI/180,aspect,.01,500);
+  viewer.perspective=()=>s.ortho?new Float32Array([2/(span*aspect),0,0,0,0,2/span,0,0,0,0,-.01,0,0,0,0,1]):perspective(fov*Math.PI/180,aspect,.01,500);
   viewer.lookAt=()=>lookAt(eye,viewer.cameraPan,up);
   try{viewer.renderFrame()}finally{viewer.perspective=perspective;viewer.lookAt=lookAt}
  };

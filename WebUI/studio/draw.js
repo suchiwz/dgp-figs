@@ -1,3 +1,4 @@
+import {projection,frameOf} from './framing.js';
 import {extractGeometry} from '../ui/mesh_viewer_geometry.js';
 import {modelPaths} from './manifest.js';
 import {modelFor,settings} from './projects.js';
@@ -100,11 +101,12 @@ export async function renderer(v,geometry={},indexed={}){
   const w=output?.w||Math.round(c.clientWidth*ratio),h=output?.h||Math.round(c.clientHeight*ratio);
   if(!w||!h)return;
   if(c.width!==w||c.height!==h){c.width=w;c.height=h}
-  const {eye,up,span,aspect,ortho,objects}=settings(scene,v,w/h),g=scene.global;
+  const view=settings(scene,v,w/h,output?(output.frame??frameOf(scene)):undefined);
+  const {eye,up,objects}=view,g=scene.global;
   gl.viewport(0,0,w,h);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);
   if(output?.transparent)gl.clearColor(0,0,0,0);else gl.clearColor(...(point?[0,0,0]:rgb(g.bg)),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.useProgram(program);
-  const proj=ortho?new Float32Array([2/(span*aspect),0,0,0,0,2/span,0,0,0,0,-.01,0,0,0,0,1]):v.perspective(scene.fov*Math.PI/180,aspect,.01,500);
+  const proj=projection(view,v);
   gl.uniformMatrix4fv(u.vp,false,v.multiplyMat4(proj,v.lookAt(eye,v.cameraPan,up)));
   gl.uniform3fv(u.eye,eye);
   const rad=Math.PI/180,a=g.direction*rad;

@@ -165,7 +165,7 @@ export function bookUI({book,get,save,saveLibrary,open,refresh,backup,preview,av
   const o=s.objects[s.selected];
 
   const views=[...cameras,...library.filter(t=>t.view)];
-  const values=({camera:c,ortho,fov,roll})=>[ortho,fov,roll,c.yaw,c.pitch,c.distance,...c.pan];
+  const values=({camera:c,ortho,fov,roll})=>[ortho,fov,roll,c.yaw,c.pitch,c.distance,...c.pan,JSON.stringify(c.crop??null)];
   const current=values(s);
   const same=t=>values(t.view).every((v,i)=>v===current[i]);
   $('cameraPreset').value=(views.find(t=>t.id===s.cameraId&&same(t))||cameras.find(same))?.id||'';

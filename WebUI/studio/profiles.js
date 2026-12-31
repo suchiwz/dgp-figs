@@ -1,3 +1,4 @@
+import {validFrame} from './framing.js';
 import {switchTone} from './tones.js';
 import {restoreFloor,formats,defaults} from './projects.js';
 
@@ -32,7 +33,7 @@ function record(x,fields,path,partial=false){
  return true;
 }
 const pick=(x,fields)=>Object.fromEntries(Object.keys(fields).filter(k=>x[k]!==undefined).map(k=>[k,x[k]]));
-const camera={ortho:bool,roll:angle,fov:range(5,120),camera:x=>record(x,pose,'camera')};
+const camera={ortho:bool,roll:angle,fov:range(5,120),camera:x=>record(x,Object.hasOwn(x??{},'crop')?{...pose,crop:validFrame}:pose,'camera')};
 const group=(fields,name)=>x=>record(x,fields,name);
 function sceneData(s,scope){
  const m=o=>pick({normalBlend:0,normalFilter:0,shadowReach:0,coatRough:.23,...o},material);

@@ -1,3 +1,6 @@
+import {frameOf,validFrame,outputSize} from './framing.js';
+import {showGate,installGate,syncGate} from './gate.js';
+import {cycles,installExport} from './png.js';
 import {profileUI} from './profile-ui.js';
 import {setupTools,sections} from './tools.js';
 import {meshRenderer} from './native.js';
@@ -10,7 +13,7 @@ import {satin} from './tones.js';
 import {lightBall,kelvin,reflectorDefaults} from './lighting.js';
 import {createStudio} from './webgpu.js';
 import {renderer} from './draw.js';
-import {groupName,formats,defaults,files,names,modelFor,chapters,cameraAxes,viewScale,settings} from './projects.js';
+import {groupName,formats,defaults,files,names,modelFor,chapters,cameraAxes,viewScale} from './projects.js';
 const $=id=>document.getElementById(id);
 const v=new MeshViewerPanel(),storeKey='dgp-figs-view';
 const paths={mesh:'M2 5L10 1L18 5L18 15L10 19L2 15Z M2 5L10 10L18 5M10 10V19M2 15L10 10L18 15',eye:'M1 10Q10 -2 19 10Q10 22 1 10ZM7 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',off:'M2 2L18 18M1 10Q10 -2 19 10Q10 22 1 10Z',folder:'M1 4H8L10 6H19V17H1Z'};
@@ -19,7 +22,6 @@ const browserOnly=document.documentElement.hasAttribute('data-pages');
 const notify=error=>{$('warning').hidden=!error;$('warning').textContent=error||''};
 let book,saveBook,saveLibrary;
 if(browserOnly){
- $('exportEngine').querySelector('[value=cycles]').remove();
  $('engine').value='gpu';
  ({book,saveLibrary}=openPages(notify));
  saveBook=()=>{};
@@ -68,7 +70,7 @@ const current=()=>s.objects[s.selected];
 const persist=()=>{
  if(!s)return;
  syncCamera();paintBall();syncLights();
- s.camera={pan:[...v.cameraPan],yaw:v.orbitYaw,pitch:v.orbitPitch,distance:v.cameraDistance};
+ s.camera={...s.camera,pan:[...v.cameraPan],yaw:v.orbitYaw,pitch:v.orbitPitch,distance:v.cameraDistance};
  $('undo').disabled=!history[s.id].length;
  $('redo').disabled=!future[s.id].length;
  syncBook();
@@ -83,6 +85,7 @@ function restoreCamera(c){
 }
 function display(drag=false){
  if(!ready)return;
+ syncGate(s);
  $('gpuCanvas').hidden=!isGPU();
  $('passNotice').hidden=!isGPU()||!diagnostic;
  $('beauty').textContent=passes[diagnostic]+' · 返回渲染图';
@@ -115,30 +118,19 @@ function update(drag=false){
 // Freeze the scene before submitting. Subsequent viewport edits cannot change the job.
 async function exportCycles(output){
  const scene=structuredClone(s);
- const config={...settings(scene,v,output.aspect),device:$('device').value,
-  transparent:output.transparent,keepShadow:output.keepShadow,size:scene.global.size};
  const ctl=request=new AbortController();
- status('Cycles · '+config.device+' · 正在导出 PNG',true);
+ status('Cycles · '+$('device').value+' · 正在导出 PNG',true);
  try{
-  const res=await fetch('/cycles',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,body:JSON.stringify(config)});
-  if(!res.ok)throw Error(res.status===409?'设备忙，请稍后重试':'导出失败，请检查本地 Blender 服务');
-  const blob=await res.blob();
+  const {blob,info}=await cycles(scene,v,output,ctl.signal);
   if(ctl.signal.aborted)return;
   if(output.transparent)savePNG(blob,scene);
   else{
    const image=await createImageBitmap(blob);
    try{if(!ctl.signal.aborted)download(image,output,scene)}finally{image.close()}
   }
-  if(!ctl.signal.aborted)status('Cycles · '+res.headers.get('X-Cycles-Device')+' · 已导出 '+output.w+' × '+output.h);
+  if(!ctl.signal.aborted)status('Cycles · '+info+' · 已导出 '+output.w+' × '+output.h);
  }catch(e){if(!ctl.signal.aborted)status(e.message)}
  finally{if(request===ctl)request=null}
-}
-function dimensions(){
- const ratio=$('ratio').value,size=+$('quality').value;
- const aspect=ratio==='view'?v.canvas.clientWidth/v.canvas.clientHeight:ratio==='original'?s.aspect:+ratio;
- const w=Math.round(size*Math.min(1,aspect)),h=Math.round(size/Math.max(1,aspect));
- $('dimensions').textContent=w+' × '+h+' px';
- return {aspect,w,h};
 }
 function download(img,output,scene=s){
  const c=document.createElement('canvas'),ctx=c.getContext('2d');
@@ -191,7 +183,6 @@ function select(i){
  s.closed=s.closed?.filter(name=>name!==group);
  s.selected=i;tab='object';tree();inspect();persist()}
 const rad=Math.PI/180;
-const scaleNow=()=>viewScale(s,v.canvas.clientWidth/v.canvas.clientHeight);
 const frustum=()=>2*Math.tan(s.fov*rad/2);
 const clampDistance=d=>Math.max(.05,Math.min(100,d));
 let syncCamera=()=>{};
@@ -242,7 +233,17 @@ function cameraPanel(root){
   field('焦距 mm',12/Math.tan(60*rad),12/Math.tan(2.5*rad),.1,()=>12/Math.tan(s.fov*rad/2),x=>s.fov=2*Math.atan(12/x)/rad);
   root.insertAdjacentHTML('beforeend','<small>按 24 mm 传感器高度换算</small>');
  }
- field(s.ortho?'视野高度':'相机距离',.01,500,.01,()=>v.cameraDistance*scaleNow(),x=>v.cameraDistance=clampDistance(x/scaleNow()));
+ field(s.ortho?'视野高度':'相机距离',.01,500,.01,()=>v.cameraDistance,x=>v.cameraDistance=clampDistance(x));
+ section('取景框');
+ for(const [name,key] of [['宽度','w'],['高度','h'],['水平偏移','x'],['垂直偏移','y']]){
+  const factor='wx'.includes(key)?s.aspect:1,offset='xy'.includes(key);
+  field(name+' %',offset?-100:5,offset?100:200,.1,()=>frameOf(s)[key]*100/factor,x=>{
+   const crop={...frameOf(s),[key]:x*factor/100};
+   if(validFrame(crop)){s.camera.crop=crop;showGate()}
+  });
+ }
+ root.insertAdjacentHTML('beforeend','<button id="resetGate">恢复原画幅</button>');
+ $('resetGate').onclick=()=>{snapshot();delete s.camera.crop;showGate();persist();update()};
  section('视角');
  field('方位角 °',-180,180,.1,()=>Math.atan2(Math.sin(v.orbitYaw),Math.cos(v.orbitYaw))/rad,x=>v.orbitYaw=x*rad);
  field('仰角 °',-90,90,.1,()=>-v.orbitPitch/rad,x=>v.orbitPitch=-x*rad);
@@ -500,7 +501,6 @@ function install(){
  $('global').onclick=()=>{tab='global';inspect()};
  $('object').onclick=()=>{tab='object';inspect()};
  $('engine').onchange=()=>{diagnostic=0;inspect();persist();update()};
- $('device').onchange=()=>{persist();update()};
  paintBall=lightBall($('lightBall'),()=>s.global,snapshot,()=>{
   if(tab!=='global'){tab='global';inspect()}
   persist();update();
@@ -509,7 +509,7 @@ function install(){
   for(const k of [['direction','elevation'],['fillAz','fillEl'],['rimAz','rimEl']][lamp])s.global[k]=d[k];
   persist();update();
  },()=>lamp);
- $('fit').onclick=()=>{snapshot();const d=defaults(s.id);s.ortho=d.ortho;s.fov=d.fov;s.roll=d.roll;restoreCamera(d.camera);inspect();persist();update()};
+ $('fit').onclick=()=>{snapshot();const d=defaults(s.id);s.ortho=d.ortho;s.fov=d.fov;s.roll=d.roll;s.camera=d.camera;restoreCamera(d.camera);inspect();persist();update()};
  $('focus').onclick=()=>{
   const o=current();if(!o.position)return;
   snapshot();v.cameraPan=o.position.slice();if(o.kind!=='platform')v.cameraPan[1]+=o.height*o.scale/2;
@@ -518,40 +518,7 @@ function install(){
   persist();update();
  };
  $('render').onclick=()=>{if(request){request.abort();request=null}else{gpu?.stop();display()}status('已取消导出')};
- function shadowOption(){
-  const offline=$('exportEngine').value==='cycles';
-  $('gpuOptions').hidden=$('exportEngine').value!=='gpu';
-  $('offline').hidden=$('cyclesSamples').disabled=!offline;
-  $('shadowOption').hidden=!$('transparent').checked||$('exportEngine').value==='gl'||!s.global.shadow||!(s.ortho||s.global.studio||s.global.textbook);
- }
- $('transparent').onchange=$('exportEngine').onchange=shadowOption;
- $('save').onclick=()=>{
-  $('keepShadow').checked=!!s.exportShadow;
-  $('exportEngine').value=gpu&&!$('exportEngine').querySelector('[value=gpu]').disabled?'gpu':'gl';
-  $('gpuSamples').value=s.exportSamples||96;
-  $('cyclesSamples').value=s.global.cyclesSamples??128;
-  $('transparent').checked=!!s.exportTransparent;$('quality').value=s.global.size;$('ratio').value=s.exportRatio||'original';
-  shadowOption();dimensions();$('exportDialog').showModal();
- };
- $('quality').onchange=$('ratio').onchange=dimensions;
- $('dismiss').onclick=()=>$('exportDialog').close();
- $('exportForm').onsubmit=e=>{
-  e.preventDefault();const output=dimensions();
-  output.transparent=s.exportTransparent=$('transparent').checked;
-  output.keepShadow=s.exportShadow=$('keepShadow').checked;
-  if($('exportEngine').value==='cycles')s.global.cyclesSamples=+$('cyclesSamples').value;
-  if($('exportEngine').value==='gpu')output.limit=s.exportSamples=+$('gpuSamples').value;
-  s.exportRatio=$('ratio').value;s.global.size=+$('quality').value;persist();
-  $('exportDialog').close();
-  const engine=$('exportEngine').value;
-  if(engine==='cycles')exportCycles(output);
-  else if(engine==='gpu'&&gpu){
-   exportWebGPU(output);
-  }else{
-   download(v.canvas,output);
-   if(!busy)status('WebGL 2 · 已导出');
-  }
- };
+ installGate(()=>s,snapshot,persist,update);
  window.addEventListener('keydown',e=>{
   if(e.target.matches('select,input,textarea')||document.querySelector('dialog[open]'))return;
   const k=e.key.toLowerCase();
@@ -650,7 +617,7 @@ async function init(){
   return enqueue(()=>thumbnail(scene));
  }
  async function thumbnail(scene){
-  const c=scene.camera,w=1100,h=Math.round(w/scene.aspect);
+  const c=scene.camera,{w,h}=outputSize(frameOf(scene),1100);
   setJobCamera(c);
   let result;
   if(mini)await mini.save(scene,{w,h,limit:12},img=>result=img.toDataURL());
@@ -662,6 +629,11 @@ async function init(){
  }
  if(!mini)$('exportEngine').querySelector('[value=gpu]').disabled=true;
  ready=true;install();
+ installExport({get:()=>s,v,mini,enqueue,setJobCamera,draw,display,snapshot,persist,update,submit(mode,out){
+  if(mode==='cycles')exportCycles(out);
+  else if(mode==='gpu')exportWebGPU(out);
+  else{download(v.canvas,out);status('WebGL 2 · 已导出')}
+ }});
  profileUI(book,()=>s,snapshot,()=>project(s.id),saveLibrary,browserOnly,ids=>{
   const activeId=s.id;
   for(const id of ids){

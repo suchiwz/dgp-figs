@@ -2,6 +2,7 @@ const $=id=>document.getElementById(id);
 const icons={
  undo:['撤销 (Ctrl Z)','M9 5 3 11l6 6M3 11h11q6 0 6 6v2'],
  redo:['重做 (Ctrl Shift Z)','M15 5l6 6-6 6m6-6H10q-6 0-6 6v2'],
+ showFrame:['显示取景框','M3 6h18v12H3ZM8 3v6M16 15v6'],
  guides:['三分线 (G)','M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18'],
  expand:['专注视窗 (空格)','M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6'],
  collapse:['退出专注 (Esc)','M9 3v6H3m12-6v6h6m0 6h-6v6M3 15h6v6'],
@@ -15,7 +16,7 @@ function tool(id,key=id){
  el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';
 }
 export function setupTools(){
- for(const key of ['undo','redo','guides','expand','resetLight'])tool(key);
+ for(const key of ['undo','redo','showFrame','guides','expand','resetLight'])tool(key);
  const root=document.documentElement;
  const next=()=>root.dataset.theme==='dark'?'light':'dark';
  tool('theme',next());

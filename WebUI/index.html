@@ -10,12 +10,12 @@
 <aside id="left"><h3><span>模型结构 <small id="total"></small></span><button class="fold" aria-controls="left" aria-label="折叠模型栏"></button></h3><div id="tree"></div><div id="selection"><button id="isolate">独显所选</button><button id="showAll">全部显示</button></div><div id="stats"></div></aside>
 <article><div id="tools">
 <div id="modes"><button data-mode="gpu">WebGPU</button><button data-mode="mesh">Mesh Viewer</button></div>
-<div id="toolActions"><button id="undo" disabled></button><button id="redo" disabled></button><i></i><button id="guides"></button><button id="expand"></button><button id="theme"></button></div>
+<div id="toolActions"><button id="undo" disabled></button><button id="redo" disabled></button><i></i><button id="showFrame" aria-pressed="true"></button><button id="guides"></button><button id="expand"></button><button id="theme"></button></div>
 <select id="engine"  hidden><option value="gpu">WebGPU</option><option value="mesh">Mesh Viewer</option></select>
 <select id="projects" hidden></select></div>
 <div id="meshTools" hidden><label><input id="points" type="checkbox">顶点</label><label><input id="edges" type="checkbox">边线</label><label><input id="faces" type="checkbox" checked>面</label></div>
 <div id="passNotice" hidden><button id="beauty"></button></div><nav><button id="fit" title="重置视角" aria-label="重置视角"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button><button id="focus" title="聚焦所选 (F)" aria-label="聚焦所选"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg></button></nav>
-<div id="workspace"><div id="frame"><canvas id="gpuCanvas" hidden></canvas><div id="grid" hidden></div></div></div>
+<div id="workspace"><div id="frame"><canvas id="gpuCanvas" hidden></canvas><div id="gate"><div id="grid" hidden></div><button id="gateInfo" data-edge="move" title="拖动平移取景框，双击打开相机设置"></button></div></div></div>
 <div id="lightWidget"><button id="editLamp">主光</button><canvas width="192" height="192" id="lightBall" tabindex="0" aria-label="主光方向" title="左右调整方位，上下调整仰角，按住 Shift 微调"></canvas><button id="resetLight" title="重置主光方向" aria-label="重置主光方向"></button><output id="angles"></output></div>
 <div class="foot"><span id="status" role="status">载入中…</span><span id="elapsed"></span><button id="render" hidden>取消</button></div></article>
 <aside id="right"><section id="settings"><h3>渲染控制 <button id="pass">标记通过</button></h3>
@@ -47,13 +47,22 @@
 <div id="templates"></div><p id="hint" role="status"></p>
 </dialog>
 <dialog id="proof"><div class="dialogHead"><h2>教材插图验收</h2><button data-close>返回编辑</button></div><div id="proofs"></div></dialog>
-<dialog id="exportDialog"><form id="exportForm"><h2>导出 PNG</h2>
-<label>渲染内核<select id="exportEngine"><option value="gpu">WebGPU 离线出图</option><option value="cycles">Cycles</option><option value="gl">WebGL 快照</option></select></label>
+<dialog id="exportDialog"><form id="exportForm">
+<div class="dialogHead"><h2>导出 PNG</h2><button type="button" id="editFrame">调整取景框</button></div>
+<div class="exportLayout">
+<div class="proofPane">
+<div id="previewStage"><canvas id="exportPreview" aria-label="PNG 取景预览"></canvas></div>
+<div id="previewInfo" role="status"></div>
+</div><div class="exportFields">
+<label>渲染内核<select id="exportEngine"><option value="gpu">WebGPU 离线出图</option><option value="cycles">Cycles · 本机 Blender</option><option value="gl">WebGL 快照</option></select></label>
 <label id="gpuOptions">本机 GPU 采样<select id="gpuSamples"><option>48</option><option selected>96</option><option>128</option><option>256</option></select></label>
-<div id="offline" hidden><label>Cycles 设备<select id="device"><option value="CUDA">CUDA</option><option value="OPTIX">OptiX</option><option value="CPU">CPU</option></select></label><label>最大采样<input type="number" id="cyclesSamples" min="32" max="256" step="1" required></label></div><label>画幅<select id="ratio"><option value="view">当前视窗</option><option value="original">原图比例</option><option value="1.7777777778">16∶9</option><option value="1.3333333333">4∶3</option><option value="1">1∶1</option><option value="0.5625">9∶16</option></select></label>
-<label>长边<select id="quality"><option>1600</option><option>2400</option><option>3600</option></select></label>
+<div id="offline" hidden><label>Cycles 设备<select id="device"><option value="AUTO">GPU 自动选择</option><option value="OPTIX">OptiX</option><option value="CUDA">CUDA</option><option>HIP</option><option>ONEAPI</option><option>METAL</option><option value="CPU">CPU</option></select></label><label>最大采样<input type="number" id="cyclesSamples" min="32" max="256" step="1" required></label>
+<div class="bridge"><div id="bridgeHint">使用本机 Blender 渲染，需启动 <code>node server.cjs</code>。<a target="_blank" rel="noopener" href="https://github.com/suchiwz/dgp-figs#cycles">连接说明 ↗</a></div>
+<button id="testCycles" type="button">Cycles 试渲 · 800 px</button></div></div>
+<label>取景范围<select id="ratio"><option value="frame">相机取景框</option><option value="view">整个视窗</option><option value="original">恢复原画幅</option><option value="1.7777777778">16∶9</option><option value="1.3333333333">4∶3</option><option value="1">1∶1</option><option value="0.5625">9∶16</option></select></label>
+<label>长边 px<select id="quality"><option>1600</option><option>2400</option><option>3600</option></select></label>
 <label>透明背景<input type="checkbox" id="transparent"></label>
 <label id="shadowOption" hidden>保留地面投影<input type="checkbox" id="keepShadow"></label>
-<div class="actions"><output id="dimensions"></output><button type="button" id="dismiss">取消</button><button id="confirm">导出</button></div>
+</div></div><div class="actions"><output id="dimensions"></output><button type="button" id="dismiss">取消</button><button id="confirm">导出 PNG</button></div>
 </form></dialog>
 <script type="module" src="studio/editor.js"></script></body></html>

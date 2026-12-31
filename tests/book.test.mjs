@@ -456,3 +456,62 @@ test('A missing project is reported without hiding healthy sibling figures',asyn
  assert.equal(catalog.manifestErrors.length,1);
  assert.match(catalog.manifestErrors[0],/9[.]2/);
 });
+
+import {settings} from '../WebUI/studio/projects.js';
+import {frameOf,frameRect,fitRatio,dragFrame,outputSize,viewport,validFrame,projection} from '../WebUI/studio/framing.js';
+
+test('An asymmetric frame survives resize, camera profiles and chapter isolation',()=>{
+ const {projects}=newBook(),s=projects[0],original=frameOf(s);
+ const frame=dragFrame(original,viewport(s,2),'se',-original.w/2,-.1);
+ assert.ok(validFrame(frame));
+ assert.equal(frame.x,-original.w/4);
+ assert.ok(Math.abs(frame.y+.05)<1e-8);
+ s.camera.crop=frame;
+ const p=JSON.parse(JSON.stringify(makeProfile('camera','crop',s,projects)));
+ const restored=applyProfile(p,newBook().projects,0)[0];
+ assert.deepEqual(frameOf(restored),frame);
+ assert.equal(projects[1].camera.crop,undefined);
+ for(const [w,h] of [[480,850],[1700,600]]){
+  const rect=frameRect(restored,w,h);
+  assert.ok(Math.abs((rect.left+rect.width/2-w/2)/rect.pixels-frame.x)<1e-8);
+  assert.ok(Math.abs(rect.height/rect.pixels-frame.h)<1e-8);
+ }
+ p.data.camera.crop.w=0;
+ assert.throws(()=>validateProfile(p),/camera.crop/);
+});
+
+test('Off-axis orthographic and perspective projections frame the same camera-space region',()=>{
+ const s=defaults(0);
+ const v={cameraDistance:5,cameraPan:[0,0,0],rotateByQuat:v=>v,
+  perspective:(angle,a)=>{const m=new Float32Array(16);m[5]=1/Math.tan(angle/2);m[0]=m[5]/a;m[11]=-1;return m}};
+ const f={x:-.6,y:-.12,w:1.2,h:.8};
+ const {w,h,aspect}=outputSize(f,2400);
+ assert.deepEqual([w,h],[2400,1600]);
+ assert.equal(fitRatio(f,1).w,.8);
+ for(const ortho of [true,false]){
+  s.ortho=ortho;
+  const view=settings(s,v,aspect,f),m=projection(view,v);
+  assert.deepEqual(view.eye,settings(s,v,2).eye);
+  const z=-5,span=ortho?5:10*Math.tan(s.fov*Math.PI/360);
+  for(const edge of [-1,0,1]){
+   const x=(f.x+edge*f.w/2)*span,y=(-f.y+edge*f.h/2)*span;
+   const d=m[11]*z+m[15];
+   assert.ok(Math.abs((m[0]*x+m[8]*z+m[12])/d-edge)<1e-6);
+   assert.ok(Math.abs((m[5]*y+m[9]*z+m[13])/d-edge)<1e-6);
+  }
+ }
+});
+test('Camera template updates copy a gate independently and preserve local reframing',()=>{
+ const {projects:[s,linked,custom]}=newBook();
+ const old=capture(s,'camera','original','ref');
+ for(const target of [linked,custom])applyTemplate(target,old);
+ custom.camera.crop={x:.2,y:.15,w:1,h:1};
+ s.camera.crop={x:0,y:0,w:1.6,h:.9};
+ const next=capture(s,'camera','new','ref');
+ for(const target of [linked,custom])updateTemplate(target,old,next);
+ assert.deepEqual(linked.camera.crop,s.camera.crop);
+ assert.notEqual(linked.camera.crop,next.view.camera.crop);
+ assert.equal(custom.camera.crop.x,.2);
+ updateTemplate(linked,next,old);
+ assert.equal(linked.camera.crop,undefined);
+});

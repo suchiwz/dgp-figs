@@ -14,17 +14,28 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 s=bpy.context.scene
 s.render.engine='CYCLES'
 backend=cfg['device']
+hardware='CPU'
 if backend!='CPU':
  pref=bpy.context.preferences.addons['cycles'].preferences
- pref.compute_device_type=backend
- devices=pref.get_devices_for_type(backend)
- for dev in devices:dev.use=dev.type==backend and 'RTX 3080' in dev.name
- if not any(d.use for d in devices):raise RuntimeError('GPU unavailable')
- s.cycles.device='GPU'
-print('DGP_DEVICE',backend,flush=True)
-s.cycles.samples=max(32,min(256,int(g.get('cyclesSamples',128))))
+ options=['OPTIX','CUDA','HIP','ONEAPI','METAL'] if backend=='AUTO' else [backend]
+ for candidate in options:
+  try:
+   pref.compute_device_type=candidate
+   devices=pref.get_devices_for_type(candidate)
+   selected=[d for d in devices if d.type==candidate]
+   if not selected:continue
+   for dev in devices:dev.use=dev.type==candidate
+   hardware=', '.join(d.name for d in selected)
+   backend=candidate
+   s.cycles.device='GPU'
+   break
+  except (TypeError,ValueError,RuntimeError):
+   continue
+ else:raise RuntimeError('DGP_NO_GPU')
+print('DGP_DEVICE',backend,hardware,flush=True)
+s.cycles.samples=8 if cfg.get('preview') else max(32,min(256,int(g.get('cyclesSamples',128))))
 s.cycles.use_adaptive_sampling=True
-s.cycles.adaptive_min_samples=32
+s.cycles.adaptive_min_samples=min(32,s.cycles.samples)
 s.cycles.adaptive_threshold=.003
 s.cycles.sample_clamp_indirect=12
 s.render.image_settings.color_depth='16'
@@ -73,10 +84,12 @@ x=xyz(cfg['up']).cross(z).normalized()
 cam.rotation_euler=Matrix((x,z.cross(x),z)).transposed().to_euler()
 cam.data.clip_start=.01
 cam.data.sensor_fit='VERTICAL'
+cam.data.shift_x=cfg.get('shiftX',0)
+cam.data.shift_y=cfg.get('shiftY',0)
 if cfg['ortho']:
  cam.data.type='ORTHO';cam.data.ortho_scale=cfg['span']
 else:
- cam.data.sensor_height=24;cam.data.lens=12/math.tan(math.radians(max(5,min(120,float(cfg.get('fov',31))))/2))
+ cam.data.sensor_height=24;cam.data.lens=12/math.tan(math.radians(float(cfg.get('fov',31))/2))
 def smooth_controls(o):
  # Only explicitly smooth objects. Keep the faceted studio presets unchanged.
  if not o['smooth'] or o['kind']=='platform':return 0,0

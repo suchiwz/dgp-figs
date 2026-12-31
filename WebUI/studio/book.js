@@ -46,9 +46,15 @@ export function updateTemplate(s,old,next){
   for(const key of Object.keys(values))if(values[key]!==undefined&&target[key]===base[key])target[key]=values[key];
  };
  if(old.view&&s.cameraId===old.id){
+  // A missing crop represents the original gate, including in pre-gate templates.
+  const follows=JSON.stringify(s.camera.crop)===JSON.stringify(old.view.camera.crop);
   merge(s,old.view,next.view);
   merge(s.camera,old.view.camera,next.view.camera);
   merge(s.camera.pan,old.view.camera.pan,next.view.camera.pan);
+  if(follows){
+   if(next.view.camera.crop)s.camera.crop=structuredClone(next.view.camera.crop);
+   else delete s.camera.crop;
+  }
  }
  if(s.envId===old.id&&next.light)merge(s.global,old.light,extract(next.light,env));
  for(const o of s.objects)if(o.matId===old.id)merge(o,old.material||materialFor(old,o.kind),next.material||materialFor(next,o.kind));
