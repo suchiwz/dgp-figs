@@ -1,5 +1,6 @@
 {
   "chapter": 10,
+  "defaultTone": "satin",
   "library": [
     {
       "id": "base",

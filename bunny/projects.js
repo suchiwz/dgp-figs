@@ -1,16 +1,20 @@
+import {switchTone} from './tones.js';
 import {lightRig,reflectionPanels} from './lighting.js';
 import chapter from '../chapters/10.json' with {type:'json'};
 export const formats=chapter.items.map(p=>p.figure);
 export const names=chapter.items.map(p=>p.title);
 export const files=chapter.items.map(p=>p.file);
-export const libraryDefaults=chapter.library;
+export const defaultTone=chapter.defaultTone;
+export const libraryDefaults=chapter.library.toSorted((a,b)=>Number(b.id===defaultTone)-Number(a.id===defaultTone));
 export const keys=['100','010','001','0001'];
 export const faces=[70678,7068,706,70];
-export function defaults(id){
+export function defaults(id,tone=defaultTone){
  const {objects,global,camera,ortho,ground,aspect,fov,roll}=structuredClone(chapter.items[id]);
- const t=chapter.library[0];
- return {id,ground,aspect,ortho,camera,fov,roll,selected:0,tone:'original',exportRatio:'original',
+ const t=chapter.library.find(t=>t.id==='base');
+ const scene={id,defaultTone,ground,aspect,ortho,camera,fov,roll,selected:0,tone:'original',exportRatio:'original',
   envId:t.id,global:{...t.light,...global},objects:objects.map(o=>t.byKind[o.kind]?{...t.byKind[o.kind],matId:t.id,...o}:o)};
+ switchTone(scene,tone);
+ return scene;
 }
 export function viewScale(s,aspect){
  return Math.max(1,s.aspect/aspect);

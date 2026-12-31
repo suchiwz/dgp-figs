@@ -1,5 +1,5 @@
 import {switchTone} from './tones.js';
-import {defaults,formats,libraryDefaults} from './projects.js';
+import {defaultTone,defaults,formats,libraryDefaults} from './projects.js';
 const env='reflection panelAngle panelSpread keyOn fillOn rimOn bg environment ambient exposure direction elevation intensity softness keyColor fill fillAz fillEl fillSize fillColor rim rimAz rimEl rimSize rimColor shadow'.split(' ');
 const mat='color ink rough spec metal coat coatRough opacity width'.split(' ');
 const extract=(obj,keys)=>Object.fromEntries(keys.map(key=>[key,obj[key]]));
@@ -22,7 +22,7 @@ export function applyTemplate(s,item,allObjects=false){
  if(item.view){
   Object.assign(s,structuredClone(item.view));s.cameraId=item.id;return;
  }
- if(item.light&&item.byKind&&s.tone&&s.tone!=='original')switchTone(s,'original');
+ if(item.light&&item.byKind)switchTone(s,item.id==='satin'?'satin':'original');
  if(item.light){
   for(const k of env)if(item.light[k]!==undefined)s.global[k]=item.light[k];
   s.envId=item.id;
@@ -50,8 +50,35 @@ export function newBook(){
  const projects=formats.map((_,i)=>defaults(i));
  return {projects,library:structuredClone(libraryDefaults),revision:0};
 }
+// Upgrade the old warm starter once. Explicit palette choices on later visits win.
+export function upgradePalette(book){
+ const preset=libraryDefaults.find(t=>t.id===defaultTone);
+ const same=(a,b,keys)=>keys.every(k=>a[k]===b[k]);
+ // Early local workspaces assigned a UUID to the built-in satin preset.
+ const saved=book.library.find(t=>t.id===preset.id||(
+  t.name===preset.name&&t.scope===preset.scope&&t.light&&same(t.light,preset.light,Object.keys(preset.light))&&
+  Object.entries(preset.byKind).every(([k,m])=>t.byKind?.[k]&&same(t.byKind[k],m,Object.keys(m)))));
+ if(!saved)book.library.unshift(structuredClone(preset));
+ for(const s of book.projects){
+  if(s.defaultTone===defaultTone)continue;
+  s.defaultTone=defaultTone;
+  if(s.tone!=='original')continue;
+  const warm=defaults(s.id,'original');
+  if(!s.objects.every((o,i)=>same(o,warm.objects[i],['color','ink','rough','spec','coat','metal'])&&(o.coatRough??.23)===.23))continue;
+  const keys=Object.keys(preset.light).filter(k=>k!=='ao'&&k!=='exposure');
+  if(!same(s.global,warm.global,keys)||![warm.global.exposure,-.19].includes(s.global.exposure))continue;
+  switchTone(s,defaultTone);
+  const builtIn=saved||preset;
+  if(same(s.global,builtIn.light,keys)&&s.global.exposure===builtIn.light.exposure)s.envId=builtIn.id;
+  for(const o of s.objects){
+   const m=builtIn.byKind[o.kind];
+   if(m&&same(o,m,['color','ink','rough','spec','coat','metal']))o.matId=builtIn.id;
+  }
+  s.approved=false;
+ }
+}
 export function picture(s){
- const {selected,closed,approved,tones,exportRatio,exportTransparent,exportShadow,exportSamples,cameraId,envId,...scene}=s;
+ const {defaultTone,selected,closed,approved,tones,exportRatio,exportTransparent,exportShadow,exportSamples,cameraId,envId,...scene}=s;
  const {size,cyclesSamples,...lighting}=s.global;
  scene.global=lighting;
  scene.objects=s.objects.map(({matId,...o})=>o);
