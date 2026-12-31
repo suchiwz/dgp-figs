@@ -51,13 +51,14 @@ export function newBook(){
  return {projects,library:structuredClone(libraryDefaults),revision:0};
 }
 export function picture(s){
- const {selected,closed,approved,tones,exportRatio,exportTransparent,exportShadow,cameraId,envId,...scene}=s;
+ const {selected,closed,approved,tones,exportRatio,exportTransparent,exportShadow,exportSamples,cameraId,envId,...scene}=s;
  const {size,cyclesSamples,...lighting}=s.global;
  scene.global=lighting;
  scene.objects=s.objects.map(({matId,...o})=>o);
  return JSON.stringify(scene);
 }
-export function storage(book,notify){
+export const browserKey='dgp-figs:workspace:v1';
+export function storage(book,notify,browserOnly=false){
  let saved=JSON.stringify([book.projects,book.library]),pending,writing=false,timer;
  async function flush(){
   if(writing||!pending)return;
@@ -65,6 +66,13 @@ export function storage(book,notify){
   const json=pending;pending=null;
   try{
    const [projects,library]=JSON.parse(json);
+   if(browserOnly){
+    const previous=JSON.parse(localStorage.getItem(browserKey)||'{}');
+    if((previous.revision??0)!==book.revision)throw Error('另一标签页已修改方案。请导出当前配置后刷新。');
+    const revision=book.revision+1;
+    localStorage.setItem(browserKey,JSON.stringify({projects,library,revision}));
+    book.revision=revision;saved=json;notify();return;
+   }
    const res=await fetch('/api/book',{method:'PUT',headers:{'Content-Type':'application/json'},keepalive:json.length<48000,body:JSON.stringify({projects,library,revision:book.revision})});
    if(!res.ok)throw Error(res.status===409?'版本冲突，请刷新':'保存失败');
    book.revision=(await res.json()).revision;

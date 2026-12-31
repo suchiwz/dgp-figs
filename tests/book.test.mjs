@@ -1,3 +1,4 @@
+import {makeProfile,applyProfile,validateProfile,labels} from '../WebUI/bunny/profiles.js';
 import {lightRig,kelvin,reflectionPanels} from '../WebUI/bunny/lighting.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -109,4 +110,53 @@ test('Lamp mute is non-destructive and reflector rotation preserves unit vectors
  assert.equal(p.exponent,28);
  assert.match(kelvin(3200),/^#ff[0-9a-f]{4}$/);
  assert.notEqual(kelvin(3200),kelvin(6500));
+});
+
+test('Portable scene and component files round trip with independent transforms',()=>{
+ const {projects}=newBook();
+ const a=projects[0];
+ a.objects[0].rough=.257;a.objects[0].position[1]=1.7;
+ Object.assign(a.global,{keyColor:'#77abdd',highlight:.7,contact:.57,reflection:4.2});
+ a.exportSamples=256;a.camera.pan[1]=2;
+ for(const scope of Object.keys(labels)){
+  const raw=JSON.stringify(makeProfile(scope,'custom',a,projects));
+  assert.equal(validateProfile(JSON.parse(raw)).scope,scope);
+ }
+ const p=makeProfile('scene','scene',a,projects);
+ const target=newBook().projects;
+ const all=applyProfile(p,target,0,true);
+ assert.equal(all[1].objects.find(o=>o.kind==='100').rough,.257);
+ assert.deepEqual(all[1].objects.map(o=>o.position),target[1].objects.map(o=>o.position));
+ assert.equal(all[2].global.contact,.57);assert.equal(all[2].global.keyColor,'#77abdd');
+ assert.equal(all[1].exportSamples,256);assert.equal(all[1].camera.pan[1],2);
+ assert.deepEqual(applyProfile(p,target,0,true,false)[2].camera,target[2].camera);
+ assert.equal(applyProfile(p,target,0)[0].objects[0].position[1],1.7);
+ const saved=makeProfile('chapter','all',a,projects);
+ assert.deepEqual(makeProfile('chapter','all',a,applyProfile(saved,target,0)),saved);
+});
+test('Reject malformed profile before applying any part of a backup',()=>{
+ const {projects}=newBook(),copy=structuredClone(projects);
+ const file=makeProfile('chapter','all',projects[0],projects);
+ file.data[2].image.samples=-10;
+ assert.throws(()=>applyProfile(file,projects,0,true));
+ assert.deepEqual(projects,copy);
+ const preset=makeProfile('surface','test',projects[0],projects);
+ preset.data={rough:.37};
+ assert.equal(applyProfile(preset,projects,1)[0].objects[0].rough,.37);
+ for(const data of [{rough:3},{color:'invalid'},{name:'<button>'},{constructor:{}},{}]){
+  assert.throws(()=>validateProfile({...preset,data}));
+ }
+});
+
+test('A portable gold scene can return to the original warm palette',()=>{
+ const {projects}=newBook(),gold=structuredClone(projects[0]);
+ switchTone(gold,'gold');
+ const file=makeProfile('scene','gold',gold,projects);
+ const imported=applyProfile(file,projects,0,true);
+ for(const s of imported){
+  assert.equal(s.tone,'gold');
+  switchTone(s,'original');
+  assert.deepEqual(s.objects.map(o=>o.color),projects[s.id].objects.map(o=>o.color));
+  assert.equal(s.global.bg,projects[s.id].global.bg);
+ }
 });

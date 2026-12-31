@@ -147,3 +147,17 @@ dialog::backdrop{background:#09101e70}
 #catalog>h3,#left>h3{flex-shrink:0}
 #templates>div b{max-width:100%}
 @media(max-width:360px){#toolActions button svg{width:14px;height:14px}#modes button{padding-inline:3px}}
+
+.exportAction{display:flex;gap:8px}
+#manageProfiles{white-space:nowrap;font-size:13px}
+#profiles{width:min(94vw,530px)}
+#profiles p{font-size:12px;line-height:1.65;color:var(--muted);margin:9px 0}
+#profiles label :is(input:not([type=checkbox]),select){width:70%;min-width:0;padding:7px;border-radius:5px}
+#profiles #profileStatus{color:var(--accent)}
+.profileButtons{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
+#profileAll{color:white;background:var(--action)}
+#profileDelete{margin-right:auto}
+#jsonEdit{margin-top:12px;border-block:1px solid var(--line)}
+#profileText{width:100%;height:180px;resize:vertical;background:var(--input);color:var(--text);border:1px solid var(--line);font:12px/1.5 Consolas,monospace;padding:8px}
+#readProfile{margin:8px 0 10px auto}
+#profiles input[type=text],#profileName{cursor:text}

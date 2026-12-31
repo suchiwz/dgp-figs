@@ -208,9 +208,14 @@ export async function createStudio(v,data,canvas,failed){
   s={...s,transparent:out.transparent,keepShadow:out.keepShadow};
   const limit=out.limit||Math.max(48,s.global.samples);
   for(let i=1;i<=limit;i++){
+   if(out.signal?.aborted)return false;
    sample(s,out.w,out.h,i,i===limit);
    if(i===limit){done(canvas,out);return true}
-   if(i%4===0){await queue.onSubmittedWorkDone();if(id!==serial)return false}
+   if(i%4===0){
+    await queue.onSubmittedWorkDone();
+    if(id!==serial||out.signal?.aborted)return false;
+    out.progress?.(i);
+   }
   }
  }
  return {preview,stop,save,vendor:adapter.info?.vendor||'GPU'};

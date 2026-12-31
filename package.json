@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
+    "build": "node scripts/pages.mjs",
     "start": "node server.cjs",
     "test": "node --test tests/book.test.mjs"
   },

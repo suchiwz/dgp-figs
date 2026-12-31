@@ -1,6 +1,7 @@
+import {profileUI} from './profile-ui.js';
 import {setupTools,sections} from './tools.js';
 import {meshRenderer} from './native.js';
-import {newBook,storage,resetLighting} from './book.js';
+import {newBook,storage,resetLighting,browserKey} from './book.js';
 import {bookUI} from './catalog.js';
 import {MeshViewerPanel} from '../ui/mesh_viewer_panel.js';
 import {toneDefaults} from './tones.js';
@@ -12,9 +13,11 @@ const $=id=>document.getElementById(id);
 const v=new MeshViewerPanel(),storeKey='dgp-figs-view';
 const paths={mesh:'M2 5L10 1L18 5L18 15L10 19L2 15Z M2 5L10 10L18 5M10 10V19M2 15L10 10L18 15',eye:'M1 10Q10 -2 19 10Q10 22 1 10ZM7 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',off:'M2 2L18 18M1 10Q10 -2 19 10Q10 22 1 10Z',folder:'M1 4H8L10 6H19V17H1Z'};
 const icon=k=>'<svg viewBox="0 0 20 20"><path d="'+paths[k]+'"/></svg>';
-const state=await (await fetch('/api/book')).json();
+const browserOnly=document.documentElement.hasAttribute('data-pages');
+if(browserOnly)$('exportEngine').querySelector('[value=cycles]').remove();
+const state=browserOnly?JSON.parse(localStorage.getItem(browserKey)||'{}'):await (await fetch('/api/book')).json();
 const book=state.projects?state:newBook();
-const saveBook=storage(book,error=>{$('warning').hidden=!error;$('warning').textContent=error||''});
+const saveBook=storage(book,error=>{$('warning').hidden=!error;$('warning').textContent=error||''},browserOnly);
 const projects=book.projects;
 const gradeDefaults={contrast:1,saturation:1,highlight:0,contact:1,radius:.36};
 function fillDefaults(scene){
@@ -67,7 +70,7 @@ function display(drag=false){
  else nativeDraw(s,{points:$('points').checked,lines:$('edges').checked,faces:$('faces').checked});
 
 }
-let clock;
+let clock,exportWebGPU;
 function status(text,working=false,start=performance.now()){
  clearInterval(clock);
  const foot=$('status').parentElement;
@@ -495,13 +498,15 @@ function install(){
  $('render').onclick=()=>{if(request){request.abort();request=null}else{gpu?.stop();display()}status('已取消导出')};
  function shadowOption(){
   const offline=$('exportEngine').value==='cycles';
+  $('gpuOptions').hidden=$('exportEngine').value!=='gpu';
   $('offline').hidden=$('cyclesSamples').disabled=!offline;
   $('shadowOption').hidden=!$('transparent').checked||$('exportEngine').value==='gl'||!s.global.shadow||!(s.ortho||s.global.studio);
  }
  $('transparent').onchange=$('exportEngine').onchange=shadowOption;
  $('save').onclick=()=>{
   $('keepShadow').checked=!!s.exportShadow;
-  $('exportEngine').value=gpu?'gpu':'gl';
+  $('exportEngine').value=gpu&&!$('exportEngine').querySelector('[value=gpu]').disabled?'gpu':'gl';
+  $('gpuSamples').value=s.exportSamples||96;
   $('cyclesSamples').value=s.global.cyclesSamples??128;
   $('transparent').checked=!!s.exportTransparent;$('quality').value=s.global.size;$('ratio').value=s.exportRatio||'original';
   shadowOption();dimensions();$('exportDialog').showModal();
@@ -513,13 +518,13 @@ function install(){
   output.transparent=s.exportTransparent=$('transparent').checked;
   output.keepShadow=s.exportShadow=$('keepShadow').checked;
   if($('exportEngine').value==='cycles')s.global.cyclesSamples=+$('cyclesSamples').value;
+  if($('exportEngine').value==='gpu')output.limit=s.exportSamples=+$('gpuSamples').value;
   s.exportRatio=$('ratio').value;s.global.size=+$('quality').value;persist();
   $('exportDialog').close();
   const engine=$('exportEngine').value;
   if(engine==='cycles')exportCycles(output);
   else if(engine==='gpu'&&gpu){
-   gpu.stop();status('WebGPU · 正在导出…',true);$('save').disabled=true;
-   gpu.save(s,output,download).then(ok=>{if(ok){status('WebGPU · 已导出');display()}}).catch(fallback);
+   exportWebGPU(output);
   }else{
    download(v.canvas,output);
    if(!busy)status('WebGL 2 · 已导出');
@@ -585,10 +590,40 @@ async function init(){
  try{gpu=await createStudio(v,data,$('gpuCanvas'),fallback)}catch(e){fallback(e)}
  const thumbView=Object.create(v),canvas=document.createElement('canvas');
  const mini=gpu?await createStudio(thumbView,data,canvas,console.error).catch(()=>null):null;
- async function preview(scene){
-  const c=scene.camera,w=1100,h=Math.round(w/scene.aspect);
-  Object.assign(thumbView,{orbitYaw:c.yaw,orbitPitch:c.pitch,cameraDistance:c.distance,cameraPan:c.pan});
+ // Serialize thumbnail and offline jobs on a second canvas. Viewport interactions
+ // can stop their own accumulation without invalidating a pending export.
+ let jobs=Promise.resolve();
+ function enqueue(job){
+  const result=jobs.then(job);
+  jobs=result.catch(()=>{});
+  return result;
+ }
+ function setJobCamera(c){
+  Object.assign(thumbView,{orbitYaw:c.yaw,orbitPitch:c.pitch,cameraDistance:c.distance,cameraPan:[...c.pan]});
   thumbView.updateViewQuatFromOrbit();
+ }
+ exportWebGPU=async output=>{
+  if(!mini){status('离线设备不可用，请刷新或选择 WebGL 快照');return}
+  const scene=structuredClone(s),ctl=request=new AbortController();
+  status('WebGPU · 正在准备 PNG',true);
+  try{
+   const ok=await enqueue(async()=>{
+    if(ctl.signal.aborted)return false;
+    setJobCamera(scene.camera);
+    output.signal=ctl.signal;
+    output.progress=i=>{if(!ctl.signal.aborted)$('status').textContent='WebGPU · '+mini.vendor.toUpperCase()+' · '+i+' / '+output.limit+' 采样'};
+    return mini.save(scene,output,img=>download(img,output,scene));
+   });
+   if(!ctl.signal.aborted)status(ok?'WebGPU · 已导出 '+output.w+' × '+output.h:'导出未完成');
+  }catch(error){if(!ctl.signal.aborted)status('导出失败 · '+error.message)}
+  finally{if(request===ctl)request=null}
+ };
+ async function preview(scene){
+  return enqueue(()=>thumbnail(scene));
+ }
+ async function thumbnail(scene){
+  const c=scene.camera,w=1100,h=Math.round(w/scene.aspect);
+  setJobCamera(c);
   let result;
   if(mini)await mini.save(scene,{w,h,limit:12},img=>result=img.toDataURL());
   else{
@@ -597,7 +632,10 @@ async function init(){
   }
   return result;
  }
+ if(!mini)$('exportEngine').querySelector('[value=gpu]').disabled=true;
  ready=true;install();
+ profileUI(book,()=>s,snapshot,()=>project(s.id),saveBook,browserOnly);
+ $('manageProfiles').disabled=false;
  syncBook=bookUI({book,get:()=>s,save:saveBook,open:project,refresh:()=>{restoreCamera(s.camera);tree();inspect();persist();update()},backup:snapshot,preview});
 
  project(active);
