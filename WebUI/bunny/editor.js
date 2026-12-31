@@ -1,10 +1,10 @@
 import {profileUI} from './profile-ui.js';
 import {setupTools,sections} from './tools.js';
 import {meshRenderer} from './native.js';
-import {newBook,storage,resetLighting,browserKey} from './book.js';
+import {newBook,upgradePalette,storage,resetLighting,browserKey} from './book.js';
 import {bookUI} from './catalog.js';
 import {MeshViewerPanel} from '../ui/mesh_viewer_panel.js';
-import {toneDefaults} from './tones.js';
+import {satin} from './tones.js';
 import {lightBall,kelvin,reflectorDefaults} from './lighting.js';
 import {createStudio} from './webgpu.js';
 import {renderer} from './draw.js';
@@ -18,6 +18,7 @@ if(browserOnly)$('exportEngine').querySelector('[value=cycles]').remove();
 const state=browserOnly?JSON.parse(localStorage.getItem(browserKey)||'{}'):await (await fetch('/api/book')).json();
 const book=state.projects?state:newBook();
 const saveBook=storage(book,error=>{$('warning').hidden=!error;$('warning').textContent=error||''},browserOnly);
+if(state.projects)upgradePalette(book);
 const projects=book.projects;
 const gradeDefaults={contrast:1,saturation:1,highlight:0,contact:1,radius:.36};
 function fillDefaults(scene){
@@ -313,7 +314,9 @@ function buildPanel(){
    b.setAttribute('aria-pressed',String(o.samples===samples&&o.res===res));
   });
  }
+ const {color,rough,spec,metal,coat}=satin.byKind['100'];
  const finishes=[
+  ['缎金',color,rough,spec,metal,coat,.23],
   ['暖瓷','#e6dcd3',.32,.48,0,.078,.23],['石膏','#e7e6e3',.76,.28,0,0,.3],
   ['黄铜','#ebc270',.29,.5,.89,.12,.2],['铝合金','#c3ccda',.38,.52,.94,.05,.28]
  ].map(([name,color,rough,spec,metal,coat,coatRough])=>({name,params:{color,rough,spec,metal,coat,coatRough}}));
@@ -432,18 +435,14 @@ function buildPanel(){
   ['横向 X','高度 Y','纵深 Z'].forEach((name,i)=>prop(name,i,-10,10,.005,'',o.position));
  }
  add('<button id="restore">恢复'+(global?'灯光与环境':'所选物体')+'默认值</button>');
- $('restore').onclick=()=>{snapshot();const d=defaults(s.id);
-  if(s.tone&&s.tone!=='original'){
-   const t=toneDefaults(d,s.tone);
-   Object.assign(d.global,t.light);
-   d.objects.forEach((o,j)=>Object.assign(o,t.materials[j]));
-  }
+ $('restore').onclick=()=>{snapshot();const d=defaults(s.id,s.tone);
   if(global){
-   s.envId=s.tone==='original'?d.envId:undefined;
+   s.envId=d.envId;
    resetLighting(s,{...reflectorDefaults,...d.global},book.library.find(t=>t.id===s.envId)?.light);
   }else{
    const o=s.objects[s.selected]=d.objects[s.selected];
-   if(!s.tone||s.tone==='original')Object.assign(o,book.library.find(t=>t.id===o.matId)?.byKind?.[o.kind]);
+   const template=book.library.find(t=>t.id===o.matId)?.byKind?.[o.kind];
+   if(template)Object.assign(o,template,{width:o.width,opacity:o.opacity});
   }
   fillDefaults(s);tree();inspect();persist();update()};
 }
@@ -483,7 +482,7 @@ function install(){
   if(tab!=='global'){tab='global';inspect()}
   persist();update();
  },()=>{
-  snapshot();const d=defaults(s.id).global;
+  snapshot();const d=defaults(s.id,s.tone).global;
   for(const k of [['direction','elevation'],['fillAz','fillEl'],['rimAz','rimEl']][lamp])s.global[k]=d[k];
   persist();update();
  },()=>lamp);

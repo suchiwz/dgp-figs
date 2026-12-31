@@ -2,9 +2,9 @@ import {makeProfile,applyProfile,validateProfile,labels} from '../WebUI/bunny/pr
 import {lightRig,kelvin,reflectionPanels} from '../WebUI/bunny/lighting.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newBook,resetLighting,capture,applyTemplate,updateTemplate,picture} from '../WebUI/bunny/book.js';
+import {newBook,upgradePalette,resetLighting,capture,applyTemplate,updateTemplate,picture} from '../WebUI/bunny/book.js';
 import {switchTone} from '../WebUI/bunny/tones.js';
-import {formats} from '../WebUI/bunny/projects.js';
+import {formats,defaults} from '../WebUI/bunny/projects.js';
 
 test('Independent project cameras, named meshes and shared base',()=>{
  const {projects:p}=newBook();
@@ -39,7 +39,7 @@ test('Navigation and review do not invalidate the picture, edits do',()=>{
  const s=newBook().projects[0],a=picture(s);
  s.selected=2;s.approved=true;s.closed=['Bunny'];assert.equal(picture(s),a);
  switchTone(s,'gold');assert.notEqual(picture(s),a);
- switchTone(s,'original');assert.equal(picture(s),a);
+ switchTone(s,'satin');assert.equal(picture(s),a);
  s.objects[0].visible=false;assert.notEqual(picture(s),a);
 });
 
@@ -156,7 +156,52 @@ test('A portable gold scene can return to the original warm palette',()=>{
  for(const s of imported){
   assert.equal(s.tone,'gold');
   switchTone(s,'original');
-  assert.deepEqual(s.objects.map(o=>o.color),projects[s.id].objects.map(o=>o.color));
-  assert.equal(s.global.bg,projects[s.id].global.bg);
+  assert.deepEqual(s.objects.map(o=>o.color),defaults(s.id,'original').objects.map(o=>o.color));
+  assert.equal(s.global.bg,defaults(s.id,'original').global.bg);
  }
+});
+
+test('All figures start with the white-background satin preset and original wire weights',()=>{
+ const {projects,library}=newBook();
+ for(const scene of projects){
+  const warm=defaults(scene.id,'original');
+  assert.equal(scene.tone,'satin');
+  assert.equal(scene.envId,'satin');
+  assert.equal(scene.global.exposure,-.22);
+  assert.equal(scene.global.direction,12);
+  assert.equal(scene.global.elevation,56);
+  assert.deepEqual(scene.camera,warm.camera);
+  for(const [i,o] of scene.objects.entries()){
+   const original=warm.objects[i];
+   for(const k of ['wire','smooth','width','opacity','position'])assert.deepEqual(o[k],original[k]);
+   if(o.kind==='platform')continue;
+   assert.equal(o.matId,'satin');
+   assert.equal(o.color,'#f8db88');
+   assert.equal(o.rough,.37);
+   assert.equal(o.coat,.48);
+  }
+  switchTone(scene,'original');
+  assert.equal(scene.objects[0].color,'#e6dcd3');
+  applyTemplate(scene,library.find(t=>t.id==='satin'));
+  assert.equal(scene.tone,'satin');
+ }
+});
+test('The warm starter migrates only once and preserves custom palettes and camera edits',()=>{
+ const book=newBook();
+ book.projects=book.projects.map(s=>defaults(s.id,'original'));
+ const [a,b,c]=book.projects;
+ for(const p of book.projects)delete p.defaultTone;
+ a.camera.pan[0]=.35;
+ b.objects[0].rough=.14;
+ switchTone(c,'champagne');
+ upgradePalette(book);
+ assert.equal(a.tone,'satin');
+ assert.equal(a.camera.pan[0],.35);
+ assert.equal(b.objects[0].rough,.14);
+ assert.equal(b.tone,'original');
+ assert.equal(c.tone,'champagne');
+ switchTone(a,'original');
+ const saved=structuredClone(book);
+ upgradePalette(book);
+ assert.deepEqual(book,saved);
 });

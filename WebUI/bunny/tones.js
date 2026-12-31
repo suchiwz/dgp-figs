@@ -1,14 +1,14 @@
+import chapter from '../chapters/10.json' with {type:'json'};
+export const satin=chapter.library.find(t=>t.id==='satin');
 const materialFields=['color','ink','rough','metal','spec','coat','coatRough','matId'];
 const lightFields=['reflection','panelAngle','panelSpread','bg','environment','ambient','exposure','intensity','softness','fill','rim','direction','elevation','keyColor','fillColor','rimColor'];
 const pick=(o,keys)=>Object.fromEntries(keys.map(k=>[k,o[k]]));
 export function toneDefaults(s,tone){
  if(tone==='satin'){
-  const light={bg:'#ffffff',environment:'#a29889',ambient:.39,exposure:-.22,
-   intensity:1.47,softness:.59,fill:.26,rim:.46,direction:12,elevation:56,
-   keyColor:'#fafcff',fillColor:'#fff8ec',rimColor:'#fff6dd'};
-  const enamel={color:'#f8db88',ink:'#39280e',rough:.37,metal:.015,spec:.86,coat:.48};
+  const light=pick(satin.light,lightFields.filter(k=>k in satin.light));
   const stand={color:'#958368',ink:'#453b30',rough:.51,metal:.12,spec:.34,coat:.045};
-  return {light,materials:s.objects.map(o=>o.kind==='platform'?stand:enamel)};
+  return {envId:satin.id,light,materials:s.objects.map(o=>o.kind==='platform'?stand:
+   pick({...satin.byKind[o.kind],matId:satin.id},materialFields.filter(k=>k!=='coatRough')))};
  }
  const amber=tone==='gold';
  const light={bg:amber?'#aeafaa':'#d8d9d4',environment:amber?'#aaaaa3':'#bcbcb8',
