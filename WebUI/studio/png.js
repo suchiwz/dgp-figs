@@ -31,7 +31,7 @@ export async function cycles(scene,v,out,signal,preview=false){
  return {blob:await res.blob(),info};
 }
 
-export function installExport({get,v,mini,enqueue,setJobCamera,draw,display,snapshot,persist,update,submit}){
+export function installExport({get,v,mini,pathTrace,enqueue,setJobCamera,draw,display,snapshot,persist,update,submit}){
  const dialog=$('exportDialog'),canvas=$('exportPreview'),label=$('previewInfo'),test=$('testCycles');
  let controller;
  const engine=()=>$('exportEngine').value;
@@ -42,7 +42,8 @@ export function installExport({get,v,mini,enqueue,setJobCamera,draw,display,snap
   else if(ratio==='original')frame=originalFrame(s);
   else if(ratio!=='frame')frame=fitRatio(frame,+ratio);
   return {...outputSize(frame,+$('quality').value),transparent:$('transparent').checked,
-   keepShadow:$('keepShadow').checked,limit:+$('gpuSamples').value};
+   keepShadow:$('keepShadow').checked,path:engine()==='path',bounces:+$('bounces').value,
+   denoise:$('denoise').checked,limit:+$(engine()==='path'?'pathSamples':'gpuSamples').value};
  }
  function paint(img,out,bg){
   canvas.width=out.w;canvas.height=out.h;
@@ -54,13 +55,17 @@ export function installExport({get,v,mini,enqueue,setJobCamera,draw,display,snap
  }
  function cancel(){
   controller?.abort();
+  $('testPath').textContent='路径追踪试渲 · 640 px';
   test.textContent='Cycles 试渲 · 800 px';
   $('confirm').disabled=false;
  }
  async function refresh(trial=false){
   cancel();
   const scene=structuredClone(get()),g=scene.global,offline=engine()==='cycles';
-  test.disabled=false;
+  const path=engine()==='path';
+  $('pathOptions').hidden=!path;
+  if(path)$('pathInfo').textContent=mini.vendor.toUpperCase()+' · 浏览器本机渲染，无需安装';
+  $('testPath').disabled=test.disabled=false;
   const useGPU=mini&&engine()!=='gl';
   $('gpuOptions').hidden=engine()!=='gpu';
   $('offline').hidden=!offline;
@@ -70,15 +75,26 @@ export function installExport({get,v,mini,enqueue,setJobCamera,draw,display,snap
   $('dimensions').textContent=out.w+' × '+out.h+' px';
   label.classList.remove('error');
   if(!validFrame(out.frame)){
-   canvas.hidden=true;test.disabled=true;$('confirm').disabled=true;
+   canvas.hidden=true;$('testPath').disabled=test.disabled=true;$('confirm').disabled=true;
    label.textContent='画幅超出范围，请调整取景框或选择原画幅。';return;
   }
   controller=new AbortController();
   const {signal}=controller;
-  const small={...out,...outputSize(out.frame,trial?800:960),limit:8,signal};
+  const small={...out,...outputSize(out.frame,trial?(path?640:800):960),limit:8,signal};
   const done=img=>{if(!signal.aborted)paint(img,small,g.bg)};
   try{
-   if(trial){
+   if(trial&&path){
+    $('testPath').textContent='取消试渲';$('confirm').disabled=true;
+    const started=performance.now();
+    label.textContent='正在准备路径追踪…';
+    small.progress=msg=>{if(!signal.aborted)label.textContent='路径追踪 · '+msg};
+    await enqueue(async()=>{
+     if(signal.aborted)return;
+     setJobCamera(scene.camera);
+     await pathTrace(scene,small,done);
+    });
+    if(!signal.aborted)label.textContent='WebGPU 路径追踪 · 8 采样 · '+((performance.now()-started)/1000).toFixed(1)+' s';
+   }else if(trial){
     test.textContent='取消试渲';$('confirm').disabled=true;
     label.textContent=onPages?'正在连接本机并试渲，请允许浏览器访问本机…':'正在本机运行 Cycles · 8 采样…';
     const {blob,info}=await cycles(scene,v,small,signal,true);
@@ -95,21 +111,24 @@ export function installExport({get,v,mini,enqueue,setJobCamera,draw,display,snap
     else{
      try{draw(scene,null,small);done(v.canvas)}finally{display()}
     }
-    if(!signal.aborted)label.textContent=(useGPU?'WebGPU':'WebGL')+' 构图预览'+(offline?' · 试渲可查看 Cycles 光影':'');
+    if(!signal.aborted)label.textContent=(useGPU?'WebGPU':'WebGL')+' 构图预览'+(offline?' · 试渲可查看 Cycles 光影':path?' · 试渲可查看路径追踪效果':'');
    }
   }catch(error){
-   if(!signal.aborted){label.classList.add('error');label.textContent=error.message}
+   if(!signal.aborted){
+    label.classList.add('error');
+    label.textContent=(trial&&path?'试渲失败，可切换 WebGPU 快速出图 · ':'')+error.message;
+   }
   }finally{
-   if(!signal.aborted){test.textContent='Cycles 试渲 · 800 px';$('confirm').disabled=false}
+   if(!signal.aborted){$('testPath').textContent='路径追踪试渲 · 640 px';test.textContent='Cycles 试渲 · 800 px';$('confirm').disabled=false}
   }
  }
  $('exportForm').onchange=e=>{
   // A different sample budget or long edge does not change the 800 px trial.
   if(e.target.id==='quality'){
    const {w,h}=options();$('dimensions').textContent=w+' × '+h+' px';
-  }else if(!['cyclesSamples','gpuSamples'].includes(e.target.id))refresh();
+  }else if(!['cyclesSamples','gpuSamples','pathSamples'].includes(e.target.id))refresh();
  };
- test.onclick=()=>refresh(!$('confirm').disabled);
+ $('testPath').onclick=test.onclick=()=>refresh(!$('confirm').disabled);
  $('localSession').hidden=!onPages;
  if(onPages)$('bridgeHint').prepend('请允许浏览器访问本机。');
  else $('bridgeHint').textContent=location.search==='?session=cycles'?'本机临时方案 · 不写入工作区，刷新后清除。':'使用本机 Blender 渲染。';
@@ -133,8 +152,11 @@ export function installExport({get,v,mini,enqueue,setJobCamera,draw,display,snap
  $('save').onclick=()=>{
   const s=get();
   $('keepShadow').checked=!!s.exportShadow;
-  $('exportEngine').value=mini&&!$('exportEngine').querySelector('[value=gpu]').disabled?'gpu':'gl';
+  $('exportEngine').value=mini&&!$('exportEngine').querySelector('[value=gpu]').disabled?'path':'gl';
   if(!$('device').value)$('device').value='AUTO';
+  $('pathSamples').value=s.pathSamples??64;
+  $('bounces').value=s.pathBounces??2;
+  $('denoise').checked=s.pathDenoise??true;
   $('gpuSamples').value=s.exportSamples||96;
   $('cyclesSamples').value=s.global.cyclesSamples??128;
   $('transparent').checked=!!s.exportTransparent;$('quality').value=s.global.size;$('ratio').value='frame';
@@ -152,6 +174,9 @@ export function installExport({get,v,mini,enqueue,setJobCamera,draw,display,snap
   else if($('ratio').value!=='frame')s.camera.crop=out.frame;
   s.exportTransparent=out.transparent;s.exportShadow=out.keepShadow;
   if(mode==='cycles')s.global.cyclesSamples=+$('cyclesSamples').value;
+  if(mode==='path'){
+   s.pathSamples=out.limit;s.pathBounces=out.bounces;s.pathDenoise=out.denoise;
+  }
   if(mode==='gpu')s.exportSamples=out.limit;
   s.exportRatio='original';s.global.size=+$('quality').value;
   cancel();dialog.close();persist();update();submit(mode,out);

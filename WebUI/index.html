@@ -54,7 +54,13 @@
 <div id="previewStage"><canvas id="exportPreview" aria-label="PNG 取景预览"></canvas></div>
 <div id="previewInfo" role="status"></div>
 </div><div class="exportFields">
-<label>渲染内核<select id="exportEngine"><option value="gpu">WebGPU 离线出图</option><option value="cycles">Cycles · 本机 Blender</option><option value="gl">WebGL 快照</option></select></label>
+<label>渲染内核<select id="exportEngine"><option value="path">WebGPU 路径追踪</option><option value="gpu">WebGPU 快速出图</option><option value="cycles">Cycles · 本机 Blender</option><option value="gl">WebGL 快照</option></select></label>
+<div id="pathOptions" hidden>
+<label>每像素采样<select id="pathSamples"><option>16</option><option>32</option><option selected>64</option><option>128</option><option>256</option></select></label>
+<label>间接反弹<select id="bounces"><option value="1">1 次</option><option value="2" selected>2 次</option><option value="4">4 次</option><option value="6">6 次</option></select></label>
+<label>边缘保留降噪<input type="checkbox" id="denoise" checked></label>
+<div class="bridge"><div id="pathInfo">浏览器本机 GPU · 无需安装</div>
+<button id="testPath" type="button">路径追踪试渲 · 640 px</button></div></div>
 <label id="gpuOptions">本机 GPU 采样<select id="gpuSamples"><option>48</option><option selected>96</option><option>128</option><option>256</option></select></label>
 <div id="offline" hidden><label>Cycles 设备<select id="device"><option value="AUTO">GPU 自动选择</option><option value="OPTIX">OptiX</option><option value="CUDA">CUDA</option><option>HIP</option><option>ONEAPI</option><option>METAL</option><option value="CPU">CPU</option></select></label><label>最大采样<input type="number" id="cyclesSamples" min="32" max="256" step="1" required></label>
 <div class="bridge"><div id="bridgeHint">使用本机 Blender 渲染，需启动 <code>node server.cjs</code>。<a target="_blank" rel="noopener" href="https://github.com/suchiwz/dgp-figs#cycles">连接说明 ↗</a></div>

@@ -219,5 +219,5 @@ export async function createStudio(v,data,canvas,failed){
    }
   }
  }
- return {preview,stop,save,vendor:adapter.info?.vendor||'GPU'};
+ return {preview,stop,save,device,vendor:adapter.info?.vendor||'GPU'};
 }

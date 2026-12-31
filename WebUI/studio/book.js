@@ -126,7 +126,7 @@ export function upgradePalette(book){
  }
 }
 export function picture(s){
- const {edition,defaultTone,selected,closed,approved,tones,exportRatio,exportTransparent,exportShadow,exportSamples,cameraId,envId,...scene}=s;
+ const {edition,defaultTone,selected,closed,approved,tones,exportRatio,exportTransparent,exportShadow,exportSamples,pathSamples,pathBounces,pathDenoise,cameraId,envId,...scene}=s;
  const {size,cyclesSamples,...lighting}=s.global;
  scene.global=lighting;
  scene.objects=s.objects.map(({matId,...o})=>o);

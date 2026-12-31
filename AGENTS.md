@@ -6,14 +6,14 @@
 
 1. 运行 `git status --short` 和 `git submodule status`，保留已有工作。用图号查 [章节索引](WebUI/chapters/index.json)、对应章的 `chapter.json` 和 `figures/<图号>/project.json`。核对原始数据、教材图注与作者要求，确认物体顺序、尺度和机位。
 2. 先判断影响范围。单图需求可在本图覆盖共享模型或参数。整章需求使用章配置。统一风格或能力升级可以直接改公共模块，同时检查其他章节。
-3. 对渲染效果的修改，先保存同图号、同机位、同画幅的基线。验证时说明使用的是 WebGPU、Mesh Viewer 还是本地 Cycles。
+3. 对渲染效果的修改，先保存同图号、同机位、同画幅的基线。验证时说明使用的是 WebGPU 实时模式、浏览器路径追踪、Mesh Viewer 还是本地 Cycles。
 
 | 任务 | 从哪里开始 | 需要留意 |
 | --- | --- | --- |
 | 接收数据、增补图片 | [图 9.4](WebUI/chapters/9/figures/9.4)、[第十章](WebUI/chapters/10)、[第九章转换脚本](scripts/import_chapter9.py) | 原件放在本图或本章的 `source/`，转换结果放在同级 `models/`。保留来源、尺度、坐标约定、转换命令和图中顺序。 |
 | 解析模型和配置 | [manifest.js](WebUI/studio/manifest.js)、[projects.js](WebUI/studio/projects.js) | 图号是持久标识。新增项目通过清单登记。`legacyOrder` 只服务于旧存档兼容。单图模型优先于章内同名模型。 |
 | 修改风格 | [预设](WebUI/presets.json)、[tones.js](WebUI/studio/tones.js)、[lighting.js](WebUI/studio/lighting.js) | 检查内置配色、章级与图级覆盖顺序。只改一张图时，避免把它的参数写成全书默认值。 |
-| 调整渲染 | [WebGPU](WebUI/studio/webgpu.js)、[WGSL](WebUI/studio/studio.wgsl)、[Mesh Viewer](WebUI/studio/native.js)、[WebGL](WebUI/studio/draw.js)、[Cycles](scripts/cycles.cjs) 和 [Blender 场景](scripts/studio/project.py) | 追踪相机、坐标变换、材质和灯光从面板到各内核的传递。WebGPU 实时预览和 Cycles 离线结果可能有差异。 |
+| 调整渲染 | [WebGPU](WebUI/studio/webgpu.js)、[WGSL](WebUI/studio/studio.wgsl)、[浏览器路径追踪](WebUI/studio/path-tracer.js)（[BVH](WebUI/studio/bvh.js)、[计算着色器](WebUI/studio/path-shader.js)）、[Mesh Viewer](WebUI/studio/native.js)、[WebGL](WebUI/studio/draw.js)、[Cycles](scripts/cycles.cjs) 和 [Blender 场景](scripts/studio/project.py) | 追踪相机、坐标变换、材质和灯光从面板到各内核的传递。WebGPU 实时预览和 Cycles 离线结果可能有差异。 |
 | 修改工作台、保存或导入 | [editor.js](WebUI/studio/editor.js)、[catalog.js](WebUI/studio/catalog.js)、[profiles.js](WebUI/studio/profiles.js)、[pages.js](WebUI/studio/pages.js)、[workspace.mjs](scripts/workspace.mjs) | 保留按图号存档、单图撤销与冲突检测。批量操作应明确列出范围。调整数据结构时检查已有方案、旧工作区迁移和新建工程。 |
 | 修改构建和部署 | [pages.mjs](scripts/pages.mjs)、[工作流](.github/workflows/pages.yml) | 检查嵌套资源、站点子路径和版本刷新。只发布登记的章节配置与模型，排除原件和本地记录。 |
 

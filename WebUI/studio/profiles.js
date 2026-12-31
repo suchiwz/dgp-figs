@@ -22,6 +22,8 @@ const imaging={ao:range(0,2),contact:range(0,2),radius:range(.04,1),highlight:un
  size:oneOf(1600,2400,3600),cyclesSamples:x=>Number.isInteger(x)&&range(32,256)(x)};
 const output={exportRatio:oneOf('original','view','1.7777777778','1.3333333333','1','0.5625'),exportTransparent:bool,
  exportShadow:bool,exportSamples:oneOf(48,96,128,256)};
+const tracing={pathSamples:oneOf(16,32,64,128,256),pathBounces:oneOf(1,2,4,6),pathDenoise:bool};
+const optionalTrace=x=>Object.fromEntries(Object.entries(tracing).filter(([k])=>Object.hasOwn(x??{},k)));
 const pose={pan:vector,distance:range(.001,500),yaw:range(-1e5,1e5),pitch:range(-Math.PI,Math.PI)};
 const layout={position:vector,yaw:range(-360,360),scale:range(.1,4),visible:bool};
 function object(x){return !!x&&typeof x==='object'&&!Array.isArray(x)}
@@ -40,7 +42,7 @@ function sceneData(s,scope){
  const global={keyOn:true,fillOn:true,rimOn:true,reflection:0,panelAngle:0,panelSpread:12,contact:1,radius:.36,
   highlight:0,contrast:1,saturation:1,cyclesSamples:128,...s.global};
  const view=pick(s,camera),light=pick(global,lighting);
- const image={...pick(global,imaging),...pick({exportTransparent:false,exportRatio:'original',exportShadow:false,exportSamples:96,...s},output)};
+ const image={...pick(global,imaging),...pick({exportTransparent:false,exportRatio:'original',exportShadow:false,exportSamples:96,...s},{...output,...tracing})};
  if(scope==='surface')return m(s.objects[s.selected]);
  if(scope==='camera')return view;
  if(scope==='light')return light;
@@ -54,7 +56,7 @@ export function makeProfile(scope,name,s,projects){
 }
 function validateScene(data){
  record(data,{...(Object.hasOwn(data||{},'showLabels')?{showLabels:bool}:{}),figure:oneOf(...formats),tone:oneOf('original','satin','gold','champagne'),view:group(camera,'view'),
-  light:group(lighting,'light'),image:group({...imaging,...output},'image'),objects:object},'scene');
+  light:group(lighting,'light'),image:x=>record(x,{...imaging,...output,...optionalTrace(x)},'image'),objects:object},'scene');
  const expected=defaults(formats.indexOf(data.figure)).objects.map(o=>o.kind);
  check(Object.keys(data.objects).length===expected.length,'objects');
  for(const k of expected)record(data.objects[k],{material:group(material,k),layout:group(layout,k)},k);
@@ -68,7 +70,7 @@ export function validateProfile(p){
   data.forEach(validateScene);
   check(new Set(data.map(x=>x.figure)).size===data.length,'figure');
  }else if(scope==='scene')validateScene(data);
- else record(data,{surface:material,light:lighting,camera,imaging:{...imaging,...output}}[scope],scope,scope!=='camera');
+ else record(data,{surface:material,light:lighting,camera,imaging:{...imaging,...output,...tracing}}[scope],scope,scope!=='camera');
  return p;
 }
 export function applyProfile(p,projects,selected,all=false,includeCamera=true){
@@ -115,7 +117,7 @@ export function applyProfile(p,projects,selected,all=false,includeCamera=true){
   }
   if(full||p.scope==='imaging'){
    const image=full?d.image:d;
-   Object.assign(s.global,pick(image,imaging));Object.assign(s,pick(image,output));
+   Object.assign(s.global,pick(image,imaging));Object.assign(s,pick(image,{...output,...tracing}));
   }
   if(full&&id===d.figure&&Object.hasOwn(d,'showLabels')){
    restoreFloor(s,p.scope==='chapter'||!all,p.scope==='chapter'||includeCamera);

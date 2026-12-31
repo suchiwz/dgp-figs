@@ -515,3 +515,67 @@ test('Camera template updates copy a gate independently and preserve local refra
  updateTemplate(linked,next,old);
  assert.equal(linked.camera.crop,undefined);
 });
+import {buildBVH} from '../WebUI/studio/bvh.js';
+import {packScene} from '../WebUI/studio/path-tracer.js';
+test('Stackless BVH preserves triangle coverage, transforms, cast flags and skip targets',()=>{
+ const array=new Float32Array(27*19);
+ for(let i=0;i<19;i++)for(let k=0;k<3;k++){
+  array.set([i,+(k===1),+(k===2),1,0,0,1,0,0],i*27+k*9);
+ }
+ const object={kind:'x',scale:2,height:1,yaw:90,position:[3,0,-1],smooth:true,cast:false};
+ const {nodes,triangles,nodeCount}=buildBVH([{object,id:2,data:array}]);
+ assert.equal(nodes[3],nodeCount);
+ const visited=[];
+ function check(i){
+  const start=nodes[i*8+3],length=nodes[i*8+7];
+  if(!length){
+   assert.equal(check(check(i+1)),start);
+   return start;
+  }
+  assert.ok(length<=4);
+  for(let j=start;j<start+length;j++){
+   visited.push(j);
+   const t=triangles.subarray(j*24,j*24+24);
+   assert.equal(t[3],2);assert.equal(t[7],0);
+   assert.equal(t[8],2);assert.equal(t[14],-1);
+   for(const k of [0,1,2])for(const edge of [0,4,8]){
+    const p=t[k]+(edge?t[k+edge]:0);
+    assert.ok(p>=nodes[i*8+k]-1e-6&&p<=nodes[i*8+k+4]+1e-6);
+   }
+  }
+  return i+1;
+ }
+ assert.equal(check(0),nodeCount);
+ assert.deepEqual(visited,Array.from({length:19},(_,i)=>i));
+ assert.equal(buildBVH([]).nodeCount,0);
+});
+test('All chapter projects pack matching film, material and light uniforms for path tracing',()=>{
+ for(const [i,s] of newBook().projects.entries()){
+  const v={cameraDistance:s.camera.distance,cameraPan:s.camera.pan,rotateByQuat:x=>x};
+  const frame=frameOf(s),out={...outputSize(frame,1600),keepShadow:true,bounces:4,denoise:true};
+  const view=settings(s,v,out.aspect,frame);
+  const a=packScene(s,view,[1,0,0],out,79);
+  assert.equal(a.length,164);
+  assert.equal(a[7],79);
+  assert.deepEqual([...a.slice(16,18)],[out.w,out.h]);
+  assert.deepEqual([...a.slice(44,46)],[4,1]);
+  assert.equal(a[51],Math.fround(view.lights[0].energy));
+  assert.equal(a[87],Math.fround(s.objects[0].rough),formats[i]);
+  out.transparent=true;
+  assert.deepEqual([...packScene(s,view,[1,0,0],out,0).slice(28,32)],[0,0,0,0]);
+ }
+});
+test('Path budgets are optional in old profiles and validated on round trip',()=>{
+ const {projects}=newBook(),s=projects[0];
+ const legacy=makeProfile('scene','old',s);
+ validateProfile(legacy);
+ assert.equal(legacy.data.image.pathBounces,undefined);
+ Object.assign(s,{pathSamples:128,pathBounces:4,pathDenoise:false});
+ const file=JSON.parse(JSON.stringify(makeProfile('scene','pt',s)));
+ const [restored]=applyProfile(file,newBook().projects,0);
+ assert.equal(restored.pathBounces,4);
+ assert.equal(restored.pathSamples,128);
+ assert.equal(restored.pathDenoise,false);
+ file.data.image.pathBounces=100;
+ assert.throws(()=>validateProfile(file),/pathBounces/);
+});

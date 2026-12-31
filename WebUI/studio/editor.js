@@ -12,6 +12,7 @@ import {bookUI} from './catalog.js';
 import {MeshViewerPanel} from '../ui/mesh_viewer_panel.js';
 import {satin} from './tones.js';
 import {lightBall,kelvin,reflectorDefaults} from './lighting.js';
+import {createTracer} from './path-tracer.js';
 import {createStudio} from './webgpu.js';
 import {renderer} from './draw.js';
 import {groupName,formats,defaults,files,names,modelFor,chapters,cameraAxes,viewScale} from './projects.js';
@@ -575,6 +576,8 @@ function fallback(e){
  for(const el of [$('engine'),$('exportEngine')]){
   const option=el.querySelector('[value=gpu]');
   if(el.value==='gpu')el.value=el.id==='engine'?'mesh':'gl';
+  const trace=el.querySelector('[value=path]');
+  if(trace){trace.disabled=true;if(el.value==='path')el.value='gl'}
   option.disabled=true;option.textContent='WebGPU 不可用';option.title=e.message;
  }
  if(ready){update();status('WebGL 2 · '+e.message.slice(0,65))}
@@ -612,19 +615,26 @@ async function init(){
   Object.assign(thumbView,{orbitYaw:c.yaw,orbitPitch:c.pitch,cameraDistance:c.distance,cameraPan:[...c.pan]});
   thumbView.updateViewQuatFromOrbit();
  }
+ const pathTrace=mini&&createTracer(mini.device,data,thumbView);
  exportWebGPU=async output=>{
   if(!mini){status('离线设备不可用，请刷新或选择 WebGL 快照');return}
   const scene=structuredClone(s),ctl=request=new AbortController();
-  status('WebGPU · 正在准备 PNG',true);
+  const name=(output.path?'路径追踪':'WebGPU')+' · '+mini.vendor.toUpperCase();
+  const started=performance.now();
+  status(name+' · 正在准备 PNG',true);
   try{
    const ok=await enqueue(async()=>{
     if(ctl.signal.aborted)return false;
     setJobCamera(scene.camera);
     output.signal=ctl.signal;
+    if(output.path){
+     output.progress=text=>{if(!ctl.signal.aborted)$('status').textContent=name+' · '+text};
+     return pathTrace(scene,output,img=>download(img,output,scene));
+    }
     output.progress=i=>{if(!ctl.signal.aborted)$('status').textContent='WebGPU · '+mini.vendor.toUpperCase()+' · '+i+' / '+output.limit+' 采样'};
     return mini.save(scene,output,img=>download(img,output,scene));
    });
-   if(!ctl.signal.aborted)status(ok?'WebGPU · 已导出 '+output.w+' × '+output.h:'导出未完成');
+   if(!ctl.signal.aborted)status(ok?name+' · 已导出 '+output.w+' × '+output.h+' · '+((performance.now()-started)/1000).toFixed(1)+' s':'导出未完成');
   }catch(error){if(!ctl.signal.aborted)status('导出失败 · '+error.message)}
   finally{if(request===ctl)request=null}
  };
@@ -642,11 +652,11 @@ async function init(){
   }
   return result;
  }
- if(!mini)$('exportEngine').querySelector('[value=gpu]').disabled=true;
+ if(!mini)for(const mode of ['gpu','path'])$('exportEngine').querySelector('[value='+mode+']').disabled=true;
  ready=true;install();
- installExport({get:()=>s,v,mini,enqueue,setJobCamera,draw,display,snapshot,persist,update,submit(mode,out){
+ installExport({get:()=>s,v,mini,pathTrace,enqueue,setJobCamera,draw,display,snapshot,persist,update,submit(mode,out){
   if(mode==='cycles')exportCycles(out);
-  else if(mode==='gpu')exportWebGPU(out);
+  else if(mode==='gpu'||mode==='path')exportWebGPU(out);
   else{download(v.canvas,out);status('WebGL 2 · 已导出')}
  }});
  profileUI(book,()=>s,snapshot,()=>project(s.id),saveLibrary,browserOnly,ids=>{
