@@ -1,4 +1,4 @@
-import {lightRig} from './lighting.js';
+import {lightRig,reflectionPanels} from './lighting.js';
 import chapter from '../chapters/10.json' with {type:'json'};
 export const formats=chapter.items.map(p=>p.figure);
 export const names=chapter.items.map(p=>p.title);
@@ -27,6 +27,6 @@ function wireFrame(s,aspect){
 export function settings(s,v,aspect=v.canvas?.clientWidth/v.canvas?.clientHeight||s.aspect){
  const distance=v.cameraDistance*viewScale(s,aspect);
  const back=v.rotateByQuat([0,0,1],v.viewQuat);
- return {tone:s.tone,lights:lightRig(s.global),fov:s.fov||31,objects:s.objects.map(o=>({...o,...wireFrame(s,aspect)})),global:s.global,ortho:s.ortho,ground:s.ground,aspect,span:distance,
+ return {tone:s.tone,reflectors:reflectionPanels(s.global),lights:lightRig(s.global),fov:s.fov||31,objects:s.objects.map(o=>({...o,...wireFrame(s,aspect)})),global:s.global,ortho:s.ortho,ground:s.ground,aspect,span:distance,
    eye:back.map((k,i)=>v.cameraPan[i]+k*(s.ortho?25:distance)),back,up:cameraAxes(s,v).up};
 }

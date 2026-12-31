@@ -1,3 +1,4 @@
+import {measure} from './tools.js';
 import {settings} from './projects.js';
 import {rgb} from './draw.js';
 const resolve=`
@@ -6,39 +7,39 @@ const resolve=`
  return vec4f(select(-1.,3.,i==1u),select(-1.,3.,i==2u),0.,1.);
 }
 @group(0) @binding(1) var zbuf:texture_depth_2d;
-@group(0) @binding(2) var<uniform> lens:vec4f;
+@group(0) @binding(2) var<uniform> lens:array<vec4f,2>;
 fn depth(p:vec2i)->f32{
  if(any(p<vec2i(0))||any(p>=vec2i(textureDimensions(zbuf)))){return 10000.;}
  let z=textureLoad(zbuf,p,0);
  if(z>=1.){return 10000.;}
- if(lens.y>.5){return 200.*(z-.5);}
+ if(lens[0].y>.5){return 200.*(z-.5);}
  return .01/(1.-z*.99998);
 }
 fn slope(a:f32,b:f32)->f32{return select(-a,b,abs(b)<abs(a));}
 @fragment fn copy(@builtin(position) p:vec4f)->@location(0) vec4f{
  let xy=vec2i(p.xy);
  let c=textureLoad(src,xy,0);
- if(lens.z==0.||textureLoad(zbuf,xy,0)>=1.){return c;}
+ if(lens[1].x==0.||lens[0].z==0.||textureLoad(zbuf,xy,0)>=1.){return c;}
  let z=depth(xy);
  let dx=slope(depth(xy-vec2i(1,0))-z,depth(xy+vec2i(1,0))-z);
  let dy=slope(depth(xy-vec2i(0,1))-z,depth(xy+vec2i(0,1))-z);
- let pixel=lens.x*select(z,1.,lens.y>.5);
+ let pixel=lens[0].x*select(z,1.,lens[0].y>.5);
  let n=normalize(vec3f(dx,dy,-pixel));
  var ao=0.;
- let phi=6.28318*fract(52.982*fract(dot(p.xy,vec2f(.06711056,.00583715))))+lens.w*2.4;
+ let phi=6.28318*fract(52.982*fract(dot(p.xy,vec2f(.06711056,.00583715))))+lens[0].w*2.4;
  for(var i=0;i<10;i++){
   let t=phi+f32(i)*2.4;
   let r=(f32(i)+.5)/10.;
-  let off=round(vec2f(cos(t),sin(t))*(1.5+r*r*min(100.,.32/pixel)));
+  let off=round(vec2f(cos(t),sin(t))*(1.5+r*r*min(144.,.89*lens[1].y/pixel)));
   let q=vec3f(off*pixel,depth(xy+vec2i(off))-z);
   let len=max(.00001,length(q));
-  ao+=max(0.,(dot(q,n)-.002)/len-.08)*(1.-smoothstep(.02,.36,len));
+  ao+=max(0.,(dot(q,n)-.002)/len-.08)*(1.-smoothstep(.02,lens[1].y,len));
  }
- return vec4f(c.rgb*exp(-ao*.22*lens.z),c.a);
+ return vec4f(c.rgb*exp(-min(1.25,ao*.22*lens[1].x)),c.a);
 }
 @fragment fn present(@builtin(position) p:vec4f)->@location(0) vec4f{
  let v=textureLoad(src,vec2i(p.xy),0);
- let alpha=clamp(v.a/lens.w,0.,1.);
+ let alpha=clamp(v.a/lens[0].w,0.,1.);
  let rgb=clamp(v.rgb/max(v.a,.00001),vec3f(0),vec3f(1));
  let color=select(1.055*pow(rgb,vec3f(1./2.4))-.055,12.92*rgb,rgb<=vec3f(.0031308));
  return vec4f(color*alpha,alpha);
@@ -83,10 +84,10 @@ export async function createStudio(v,data,canvas,failed){
   const buf=device.createBuffer({size:arr.byteLength,usage:GPUBufferUsage.VERTEX|GPUBufferUsage.COPY_DST});
   queue.writeBuffer(buf,0,arr);meshes[key]={buf,count:arr.length/9};
  }
- const values=new Float32Array(52+20*6+28+8);
+ const values=new Float32Array(52+20*6+28+8+12);
  const uniform=device.createBuffer({size:values.byteLength,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
  const texture=(w,h,format)=>device.createTexture({size:[w,h],format,usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.TEXTURE_BINDING});
- const lens=device.createBuffer({size:16,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+ const lens=device.createBuffer({size:32,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
  const maps=[2048,1536,1024,1024].map(r=>texture(r,r,'depth32float').createView());
  const sampler=device.createSampler({compare:'less-equal',minFilter:'linear',magFilter:'linear'});
  const bind=(pipe,...resources)=>device.createBindGroup({layout:pipe.getBindGroupLayout(0),entries:resources.map((resource,binding)=>({resource,binding}))});
@@ -102,7 +103,7 @@ export async function createStudio(v,data,canvas,failed){
    {binding:0,resource:accum},{binding:2,resource:{buffer:lens}}]});
  }
  function uniforms(s,w,h,i){
-  const {eye,back,up,span,aspect,ortho,lights,objects}=settings(s,v,w/h),g=s.global;
+  const {eye,back,up,span,aspect,ortho,lights,objects,reflectors}=settings(s,v,w/h),g=s.global;
   const projection=ortho?new Float32Array([2/(span*aspect),0,0,0,0,2/span,0,0,0,0,-.01,0,0,0,0,1]):v.perspective(s.fov*rad,aspect,.01,500);
   values.set(v.multiplyMat4(projection,v.lookAt(eye,v.cameraPan,up)));
   values.set([...eye,+ortho,...back,0],16);
@@ -122,10 +123,13 @@ export async function createStudio(v,data,canvas,failed){
   values.set([g.studio&&!g.overview?fill.distance:0,g.studio&&!g.overview?rim.distance:0,+!!(g.studio||g.textbook),w],196);
   values.set([...linear(key.color),key.size,...ray(fill,1),fill.size,...linear(fill.color),fill.energy,
    ...ray(rim,2),rim.size,...linear(rim.color),rim.energy,...linear(g.environment),g.ambient],172);
-  const y=i===1?.95:2*halton(i,3)-1,rr=Math.sqrt(1-y*y),az=i*1.324717957*6.283185;
+  // Decouple ambient visibility from emitter sampling and subpixel jitter.
+  const y=i===1?.95:2*((.5+(i-1)*.414213562)%1)-1,rr=Math.sqrt(1-y*y),az=i*1.324717957*6.283185;
   values.set([...dir,key.energy/2.05,rr*Math.sin(az),y,rr*Math.cos(az),g.ambient,...background(g.bg),s.transparent?0:1,
    g.rim,g.fill,g.exposure,0,+g.shadow,g.ao,g.softness,+(s.objects[4]?.visible||false),
-   i===1?0:(2*halton(i,5)-1)/w,i===1?0:(2*halton(i,7)-1)/h,i,+(s.tone==='gold'||s.tone==='champagne')],24);
+   i===1?0:(2*((.5+(i-1)*.754877666)%1)-1)/w,i===1?0:(2*((.5+(i-1)*.569840296)%1)-1)/h,i,+(s.tone==='gold'||s.tone==='champagne')],24);
+  values.set([g.highlight??0,g.contrast??1,g.saturation??1,s.diagnostic||0],208);
+  values.set([...reflectors.left,reflectors.strength,...reflectors.right,reflectors.exponent],212);
   const lo=[Infinity,Infinity,Infinity],hi=lo.map(()=>-Infinity);
   objects.forEach((o,j)=>{
    values[200+j]=o.coatRough??.23;
@@ -140,7 +144,7 @@ export async function createStudio(v,data,canvas,failed){
   const center=lo.map((l,j)=>(l+hi[j])*.5||0);
   values.set([...center,Math.max(2,...hi.map((x,j)=>x-center[j]))*1.18],48);
   values.set([0,s.ground-.002,0,1],152);
-  queue.writeBuffer(lens,0,new Float32Array([(ortho?span:2*Math.tan(s.fov*rad*.5))/h,+ortho,g.shadow?g.ao:0,i]));
+  queue.writeBuffer(lens,0,new Float32Array([(ortho?span:2*Math.tan(s.fov*rad*.5))/h,+ortho,g.shadow&&!s.diagnostic?1:0,i,g.contact??1,g.radius??.36,0,0]));
   queue.writeBuffer(uniform,0,values);
   return (ortho||g.studio)&&g.shadow&&(ortho?back[1]>.0001:eye[1]>s.ground)&&(!s.transparent||s.keepShadow);
  }
@@ -168,7 +172,8 @@ export async function createStudio(v,data,canvas,failed){
  }
  let serial=0,raf=0,settle=0;
  function stop(){serial++;clearTimeout(settle);cancelAnimationFrame(raf)}
- function preview(s,report,drag=false){
+ function preview(s,report,drag=false,diagnostic=0){
+  s={...s,diagnostic};
   stop();const id=serial;
   const ratio=Math.min(2,devicePixelRatio)*s.global.res;
   const w=Math.round(v.canvas.clientWidth*ratio),h=Math.round(v.canvas.clientHeight*ratio);
@@ -182,6 +187,7 @@ export async function createStudio(v,data,canvas,failed){
     // Present a deterministic interaction frame and the completed accumulation only.
     while(i<end)sample(s,w,h,++i,i===1||i===limit);
     if(drag)return;
+    if(i===limit)measure(canvas);
     if(i===1&&limit>1){
      queue.onSubmittedWorkDone().then(()=>{
       if(id!==serial)return;

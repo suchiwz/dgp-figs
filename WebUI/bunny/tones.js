@@ -1,5 +1,5 @@
-const materialFields=['color','ink','rough','metal','spec','coat'];
-const lightFields=['bg','environment','ambient','exposure','intensity','softness','fill','rim','direction','elevation','keyColor','fillColor','rimColor'];
+const materialFields=['color','ink','rough','metal','spec','coat','coatRough','matId'];
+const lightFields=['reflection','panelAngle','panelSpread','bg','environment','ambient','exposure','intensity','softness','fill','rim','direction','elevation','keyColor','fillColor','rimColor'];
 const pick=(o,keys)=>Object.fromEntries(keys.map(k=>[k,o[k]]));
 export function toneDefaults(s,tone){
  if(tone==='satin'){
@@ -24,9 +24,10 @@ export function switchTone(s,tone){
  const prev=s.tone||'original';
  if(prev===tone)return;
  s.tones??={};
- s.tones[prev]={light:pick(s.global,lightFields),materials:s.objects.map(o=>pick(o,materialFields))};
+ s.tones[prev]={envId:s.envId,light:pick(s.global,lightFields),materials:s.objects.map(o=>pick(o,materialFields))};
  const next=s.tones[tone]||toneDefaults(s,tone);
- Object.assign(s.global,next.light);
- s.objects.forEach((o,j)=>Object.assign(o,next.materials[j]));
+ s.envId=next.envId??(tone==='original'?'base':undefined);
+ Object.assign(s.global,{reflection:['gold','champagne'].includes(tone)?2.3:0,panelAngle:0,panelSpread:12},next.light);
+ s.objects.forEach((o,j)=>Object.assign(o,{matId:undefined,coatRough:.23},next.materials[j]));
  s.tone=tone;
 }

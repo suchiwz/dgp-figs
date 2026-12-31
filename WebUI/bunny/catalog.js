@@ -126,7 +126,7 @@ export function bookUI({book,get,save,open,refresh,backup,preview}){
     proofs[i].querySelector('img').removeAttribute('src');
     clearTimeout(timer);timer=setTimeout(renderQueue,380);
    }
-   cards[i].classList.toggle('chosen',s===p);
+   cards[i].classList.toggle('chosen',s===p);cards[i].setAttribute('aria-current',String(s===p));
    cards[i].querySelector('i').textContent=p.approved?'已通过':'待验收';
    cards[i].classList.toggle('done',!!p.approved);
    proofs[i].querySelector('button:last-child').textContent=p.approved?'撤回通过':'标记通过';
@@ -135,14 +135,14 @@ export function bookUI({book,get,save,open,refresh,backup,preview}){
   $('count').textContent=passed+' / '+projects.length;document.querySelector('progress').value=passed;
   $('pass').textContent=s.approved?'✓ 已通过':'标记通过';$('pass').classList.toggle('done',!!s.approved);
   const o=s.objects[s.selected];
-  const custom=s.tone&&s.tone!=='original';
+
   const views=[...cameras,...library.filter(t=>t.view)];
   const values=({camera:c,ortho,fov,roll})=>[ortho,fov,roll,c.yaw,c.pitch,c.distance,...c.pan];
   const current=values(s);
   const same=t=>values(t.view).every((v,i)=>v===current[i]);
   $('cameraPreset').value=(views.find(t=>t.id===s.cameraId&&same(t))||cameras.find(same))?.id||'';
-  $('preset').value=custom?'':s.envId||'';
-  $('materialPreset').value=custom?'':o.matId||'';
+  $('preset').value=s.envId||'';
+  $('materialPreset').value=o.matId||'';
   for(const option of $('materialPreset').options){
    const t=library.find(t=>t.id===option.value);
    option.disabled=!!t?.byKind&&!t.byKind[o.kind];
@@ -150,6 +150,7 @@ export function bookUI({book,get,save,open,refresh,backup,preview}){
   $('stats').textContent=s.objects.filter(o=>o.visible).reduce((n,o)=>n+(faces[keys.indexOf(o.kind)]||12),0).toLocaleString('en-US')+' 个可见三角面';
   $('tone').value=s.tone||'original';
   document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===$('engine').value));
+  $('lightWidget').hidden=$('engine').value==='mesh';
   $('meshTools').hidden=$('engine').value!=='mesh';
  }
  return sync;

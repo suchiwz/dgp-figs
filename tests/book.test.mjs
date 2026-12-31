@@ -1,6 +1,7 @@
+import {lightRig,kelvin,reflectionPanels} from '../WebUI/bunny/lighting.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newBook,capture,applyTemplate,updateTemplate,picture} from '../WebUI/bunny/book.js';
+import {newBook,resetLighting,capture,applyTemplate,updateTemplate,picture} from '../WebUI/bunny/book.js';
 import {switchTone} from '../WebUI/bunny/tones.js';
 import {formats} from '../WebUI/bunny/projects.js';
 
@@ -67,4 +68,45 @@ test('Offline output parameters do not invalidate the live proof',()=>{
  scene.global.cyclesSamples=64;
  scene.global.size=3600;
  assert.equal(picture(scene),stamp);
+});
+
+test('A surface preset in a gold scene keeps unrelated materials, tone and lighting',()=>{
+ const {projects:[a,b]}=newBook();
+ switchTone(a,'gold');
+ const before=structuredClone(a);
+ applyTemplate(a,capture(b,'surface','clay'));
+ assert.equal(a.tone,'gold');
+ assert.deepEqual(a.global,before.global);
+ assert.deepEqual(a.objects.slice(1),before.objects.slice(1));
+ assert.equal(a.objects[0].color,b.objects[0].color);
+ const mats=structuredClone(a.objects);
+ applyTemplate(a,capture(b,'light','soft'));
+ assert.deepEqual(a.objects,mats);
+ assert.equal(a.tone,'gold');
+});
+test('Lighting reset preserves all proof controls and offline samples',()=>{
+ const {projects:[s,t]}=newBook();
+ const proof={contrast:.9,res:.75,highlight:.27,saturation:.8,cyclesSamples:96,ao:1.12,radius:.5,contact:1.5,samples:12};
+ Object.assign(s.global,proof,{fillOn:false,intensity:0});
+ resetLighting(s,t.global,{ambient:1.4,ao:.4});
+ for(const k in proof)assert.equal(s.global[k],proof[k]);
+ assert.equal(s.global.intensity,t.global.intensity);
+ assert.equal(s.global.ambient,1.4);
+ assert.equal(s.global.fillOn,true);
+});
+test('Lamp mute is non-destructive and reflector rotation preserves unit vectors',()=>{
+ const g=newBook().projects[0].global;
+ const normal=lightRig(g);
+ for(const [i,key] of ['keyOn','fillOn','rimOn'].entries()){
+  const lights=lightRig({...g,[key]:false});
+  assert.equal(lights[i].energy,0);
+  assert.deepEqual(lights[(i+1)%3],normal[(i+1)%3]);
+ }
+ const p=reflectionPanels({panelAngle:142,reflection:3.25,panelSpread:28});
+ assert.ok(Math.abs(Math.hypot(...p.right)-1)<1e-7);
+ assert.ok(Math.abs(Math.hypot(...p.left)-1)<1e-7);
+ assert.equal(p.strength,3.25);
+ assert.equal(p.exponent,28);
+ assert.match(kelvin(3200),/^#ff[0-9a-f]{4}$/);
+ assert.notEqual(kelvin(3200),kelvin(6500));
 });

@@ -26,7 +26,7 @@ export function meshRenderer(viewer,indexed){
   }
   const {aspect,span,eye,up,lights}=settings(s,viewer);
   viewer.currentPayload.lightDirection=lights[0].direction;
-  viewer.currentPayload.lightIntensity=s.global.intensity;
+  viewer.currentPayload.lightIntensity=lights[0].energy/2.05;
   viewer.currentMeshHandle.parts.forEach((part,i)=>{
    viewer.objectVisibility.set(part.key,s.objects[i].visible);
    viewer.objectDisplayModes.set(part.key,flags);

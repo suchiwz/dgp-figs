@@ -46,7 +46,8 @@ s.world.use_nodes=True
 bg=s.world.node_tree.nodes['Background']
 bg.inputs[0].default_value=rgb(g.get('environment','#a4a4ae'))
 bg.inputs[1].default_value=g['ambient']
-if cfg.get('tone') in ('gold','champagne'):
+cards_config=cfg.get('reflectors',{})
+if cards_config.get('strength',0)>0:
  # Broad studio reflections, separate from the diffuse environment.
  nodes=s.world.node_tree.nodes
  link=s.world.node_tree.links.new
@@ -60,10 +61,10 @@ if cfg.get('tone') in ('gold','champagne'):
  def panel(d):
   n=nodes.new('ShaderNodeVectorMath');n.operation='DOT_PRODUCT'
   link(direction,n.inputs[0]);n.inputs[1].default_value=xyz(Vector(d).normalized())
-  return math_op('POWER',math_op('MAXIMUM',n.outputs['Value'],0),12)
+  return math_op('POWER',math_op('MAXIMUM',n.outputs['Value'],0),cards_config['exponent'])
  gloss=nodes.new('ShaderNodeLightPath').outputs['Is Glossy Ray']
- cards=math_op('ADD',panel((-.81,.37,.45)),math_op('MULTIPLY',panel((.83,.48,-.28)),.68))
- link(math_op('MULTIPLY',g['ambient'],math_op('ADD',1,math_op('MULTIPLY',gloss,math_op('MULTIPLY',cards,2.3)))),bg.inputs[1])
+ cards=math_op('ADD',panel(cards_config['left']),math_op('MULTIPLY',panel(cards_config['right']),.68))
+ link(math_op('MULTIPLY',g['ambient'],math_op('ADD',1,math_op('MULTIPLY',gloss,math_op('MULTIPLY',cards,cards_config['strength'])))),bg.inputs[1])
 bpy.ops.object.camera_add()
 cam=s.camera=bpy.context.object
 cam.location=xyz(cfg['eye'])

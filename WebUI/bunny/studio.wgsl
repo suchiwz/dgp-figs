@@ -5,7 +5,7 @@ struct Scene {
  vp:mat4x4f, eye:vec4f, back:vec4f,
  key:vec4f, sky:vec4f, bg:vec4f, lamps:vec4f, shade:vec4f, jitter:vec4f, center:vec4f,
  objects:array<ObjectData,6>,
- keyTint:vec4f,fillDir:vec4f,fillTint:vec4f,rimDir:vec4f,rimTint:vec4f,environment:vec4f,studio:vec4f,coatRough:array<vec4f,2>
+ keyTint:vec4f,fillDir:vec4f,fillTint:vec4f,rimDir:vec4f,rimTint:vec4f,environment:vec4f,studio:vec4f,coatRough:array<vec4f,2>,grade:vec4f,panelA:vec4f,panelB:vec4f
 }
 @group(0) @binding(0) var<uniform> s:Scene;
 @group(0) @binding(1) var sunMap:texture_depth_2d;
@@ -99,6 +99,12 @@ fn brdf(n:vec3f,v:vec3f,l:vec3f,base:vec3f,o:ObjectData,coatRough:f32,blur:f32)-
  let dist=min(b.x,min(b.y,b.z));
  let floorPlane=i.id==5u;
  if(floorPlane){n=vec3f(0,1,0);}
+ if(s.grade.w>0.){
+  if(floorPlane){return vec4f(s.bg.rgb,1.);}
+  if(s.grade.w==1.){return vec4f(.5+.5*n,1.);}
+  if(s.grade.w==2.){return vec4f(o.base.rgb,1.);}
+  return vec4f(vec3f(o.base.w),1.);
+ }
  let first=s.jitter.z<1.5;
  let spread=select(0.,s.shade.z*.014,first);
  let reach=select(0.,o.finish.w*o.offset.w,!floorPlane&&i.p.y>o.offset.y+.001*o.offset.w);
@@ -151,13 +157,21 @@ fn brdf(n:vec3f,v:vec3f,l:vec3f,base:vec3f,o:ObjectData,coatRough:f32,blur:f32)-
  let grazing=pow(1.-max(0.,dot(n,v)),5.)*(1.-o.base.w);
  let specEnv=mix(fresnel,vec3f(1.),grazing*select(1.,.28,s.studio.z>.5));
  var indirect=env*(base*(1.-o.finish.x)*(1.-fresnel)+specEnv);
- if(s.jitter.w>.5){
-  let exponent=12./(1.+12.*pow(o.base.w,4.));
-  let softbox=pow(max(dot(refl,normalize(vec3f(-.81,.37,.45))),0.),exponent)
-    +.68*pow(max(dot(refl,normalize(vec3f(.83,.48,-.28))),0.),exponent);
-  indirect+=env*specEnv*softbox*2.3;
+ if(s.panelA.w>0.){
+  // Approximate convolution of the two studio cards with each gloss lobe.
+  let width=s.panelB.w;
+  let exponent=width/(1.+width*pow(o.base.w,4.));
+  let reflected=pow(max(dot(refl,s.panelA.xyz),0.),exponent)
+    +.68*pow(max(dot(refl,s.panelB.xyz),0.),exponent);
+  let coatR=s.coatRough[i.id/4u][i.id%4u];
+  let polish=width/(1.+width*pow(coatR,4.));
+  let clear=pow(max(dot(refl,s.panelA.xyz),0.),polish)
+    +.68*pow(max(dot(refl,s.panelB.xyz),0.),polish);
+  indirect+=env*s.panelA.w*(specEnv*reflected*exponent+.04*o.finish.y*clear*polish)/width;
  }
- var col=indirect*(1.-min(.95,occlusion*2.9));
+ // Diffuse return from the plinth prevents crushed, nearly black contact patches.
+ let aoLimit=select(.95,.72,i.id==4u&&s.shade.w>.5);
+ var col=indirect*(1.-min(aoLimit,occlusion*2.9));
  let coatRough=s.coatRough[i.id/4u][i.id%4u];
  col+=brdf(n,v,s.key.xyz,base,o,coatRough,select(.0,.25*s.shade.z,first))*s.keyTint.rgb*s.key.w*2.05*keyVis;
  col+=rp*brdf(n,v,r,base,o,coatRough,select(.015,.23*s.rimDir.w,first))*s.rimTint.rgb*s.rimTint.w*rimVis;
@@ -186,5 +200,17 @@ fn brdf(n:vec3f,v:vec3f,l:vec3f,base:vec3f,o:ObjectData,coatRough:f32,blur:f32)-
   col+=.046*base*env*(1.-o.finish.x)*(1.-n.y);
  }
  col*=exp2(s.lamps.z);
+ // WebGPU print proof controls. Work in linear light with a middle gray pivot.
+ let luma=dot(col,vec3f(.2126,.7152,.0722));
+ col=max(vec3f(0),mix(vec3f(luma),col,s.grade.z));
+ col*=pow(max(.001,luma)/.18,s.grade.y-1.);
+ if(s.grade.x>0.){
+  let knee=1.-.55*s.grade.x;
+  let peak=max(col.r,max(col.g,col.b));
+  if(peak>knee){
+   let d=peak-knee;
+   col*=(knee+d/(1.+d/(1.-knee)))/peak;
+  }
+ }
  return vec4f(clamp(col,vec3f(0),vec3f(5)),1.);
 }
