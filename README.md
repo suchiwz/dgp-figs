@@ -16,7 +16,7 @@
 
 - 「整套渲染方案」包含各物体材质和网格、灯光、环境、机位、成像、导出参数与布局。批量应用优先匹配同类模型，跨章复用主体材质，保留各图的物体布局，取消「包含相机机位」可保留各图原有构图。将方案单独应用回来源图时也恢复位置、变换和可见性。
 - 「全部项目备份」记录每张图各自的当前渲染参数和布局，按图号分别还原。备份不包含未应用的方案库、切换配色的缓存、验收记录、历史操作或网格文件。重要的自定义模板请单独导出。
-- 可单独传输材质、灯光与环境、相机、成像与导出。单材质批量应用会保留展示台。材质、灯光、成像支持只提供部分字段。配置文件上限 512 KB，格式和取值范围见 [profiles.js](WebUI/bunny/profiles.js)。
+- 可单独传输材质、灯光与环境、相机、成像与导出。单材质批量应用会保留展示台。材质、灯光、成像支持只提供部分字段。配置文件上限 512 KB，格式和取值范围见 [profiles.js](WebUI/studio/profiles.js)。
 
 例如，粘贴以下内容后点击「读取并校验」可单独改变粗糙度和清漆强度。
 
@@ -55,19 +55,46 @@ node server.cjs
 
 第九章画面只包含网格模型及地面投影，文字与箭头交给教材排版。透明 PNG 可选择保留地面投影。切换到暖灰陶瓷可对照教材色调。总图题和正文由教材排版保留。旧版三个项目的备份只会还原第十章。
 
-[第九章项目定义](WebUI/chapters/9.json) 和 [模型数据](WebUI/chapters/meshes/9.json) 已随项目提供。只有重新生成数据时才需要 Python、NumPy 和原始数据包。运行 `python scripts/import_chapter9.py chapter4_render_mesh_data.zip` 读取各组 NPZ，不执行压缩包内的脚本。
+[第九章目录](WebUI/chapters/9/chapter.json) 列出图 9.1 至 9.5。网格已经入库，重新从原始 NPZ 提取数据时才需要 Python 和 NumPy。例如只更新图 9.4 的模型可执行 `python scripts/import_chapter9.py chapter4_render_mesh_data.zip --figure 9.4`。省略图号会更新五组模型。默认保留已有项目配置，只有指定 `--reset-config` 才会重建对应图的机位和布局。可用 `--output` 指定临时章目录做对照。
 
-## 项目与预设
+## 章节与图片工程
 
-- [第十章项目定义](WebUI/chapters/10.json) 包含图 10.1、10.7、10.8 的模型顺序、机位、原图比例、独立参数与共享默认值。相同网格在不同项目里按 kind 关联，顺序可以不同。四档数据沿用本地教材工程。
-- 预设库可以保存当前环境、所选材质或环境与各档 Bunny 材质。应用到全部项目会覆盖对应范围的参数。更新已有模板只同步仍与旧模板相同的字段，保留单独调整过的值。展示台保留独立材质。默认使用白底缎金，配色菜单还可切换到暖灰陶瓷、亮金和香槟金。本地版旧工作区首次打开时会切换仍沿用暖瓷默认材质和灯光的图片，保留独立机位和网格样式。
+```text
+WebUI/
+  studio/                        共用编辑器、渲染器与着色器
+  presets.json                   内置材质和灯光预设
+  chapters/
+    index.json                   已登记的章节编号
+    9/
+      chapter.json               章名、图号与显示顺序
+      figures/9.4/
+        project.json             该图的布局、机位、物体和渲染参数
+        models/                  仅本图使用的五份网格
+    10/
+      chapter.json               图号与章内公用模型表
+      models/                    四档 Bunny 原始网格
+      figures/10.1/project.json
+      figures/10.7/project.json
+      figures/10.8/project.json
+projects/                        本地服务的编辑记录，不发布
+  9/9.4/scene.json
+  10/10.1/scene.json
+  library.json
+```
+
+- 新增章节时，在 [index.json](WebUI/chapters/index.json) 登记章号，创建同名目录与 `chapter.json`。界面按章号显示，章内按 `figures` 的顺序排列。新增图片只需在本章列表登记图号，并创建 `figures/<图号>/project.json`。图号用于地址、方案匹配和存档，重排不会串图。
+- 参照 [图 9.4](WebUI/chapters/9/figures/9.4/project.json) 或 [图 10.1](WebUI/chapters/10/figures/10.1/project.json)。每张图支持 1 至 5 个物体。每个 `kind` 在图内唯一，`platform` 为内置展示台。其余模型从本图 `models` 表查找，未指定时使用本章的表。表项包含 `file` 和 `faces`，文件放在该表同级的 `models/` 目录，数据包含 `vertices` 和 `triIndices`。只替换一张图的 Bunny 时，在图内声明同名表项和新文件即可。
+- 章和图的配置均可设置 `render.tone`、`render.global` 和按物体标识索引的 `render.materials`。项目覆盖章默认值，材质按物体整项覆盖。例如 `"render": {"global": {"exposure": -0.18}, "materials": {"100": {"rough": 0.31}}}`。编辑时每张图持有独立参数。更改发布配置后重启本地服务，已有本地存档仍优先。在线版刷新加载发布配置。
+- 方案管理中可选择「本章项目备份」，恢复时只改动备份列出的图号。「全部项目备份」仍可跨章恢复。
+- 预设库可以保存当前环境、所选材质或环境与各档 Bunny 材质。应用到全部项目会覆盖对应范围的参数。更新自定义模板只同步当前图中沿用旧值的字段。跨项目应用需要明确确认。展示台保留独立材质。默认使用白底缎金，配色菜单还可切换到暖灰陶瓷、亮金和香槟金。本地版旧工作区首次打开时会切换仍沿用暖瓷默认材质和灯光的图片，保留独立机位和网格样式。
 - 统一验收使用原画幅的 WebGPU 预览。修改场景后自动回到待验收。可随时撤回通过。Cycles 仅在导出 PNG 时可选，设备和最大采样数在导出窗口配置。缩略图为降采样预览。
-- 本地版编辑记录自动写入 [projects](projects) 下的 workspace.json。首次使用从章节定义生成。备份或迁移时复制该文件，复制前关闭服务。浏览器保存上次选择的项目、内核、设备以及主题和折叠偏好。多窗口同时修改会拒绝过期版本写入，发生冲突请先记录当前改动再刷新。
+- [本地编辑记录](projects) 按图号独立写入和检查版本，两个窗口可分别编辑不同图片。同图发生写入冲突时先导出修改再刷新。共享方案库单独保存。迁移时请先停止服务，再复制整个 `projects/` 目录。旧版 `workspace.json` 首次按图拆分，原文件留作备份。
+
 
 ## 渲染
 
 - [USTC-DGP](https://github.com/QingFang1208/USTC-DGP) 作为固定版本的 Git 子模块放入 vendor/USTC-DGP，保留上游 MIT 许可证。通过 /ui 和 /core 直接引用上游模块，不修改子模块源码。
-- [Mesh Viewer 适配器](WebUI/bunny/native.js) 使用 MeshViewerPanel 的 bindMesh 和 renderFrame，按同一相机和模型变换查看点、线、面。使用原生 WebGL 着色。当前输入为教材网格，不运行 C++ 计算图或节点画布。
+- [Mesh Viewer 适配器](WebUI/studio/native.js) 使用 MeshViewerPanel 的 bindMesh 和 renderFrame，按同一相机和模型变换查看点、线、面。使用原生 WebGL 着色。当前输入为教材网格，不运行 C++ 计算图或节点画布。
 - WebGPU 模式使用本地 WGSL 和项目材质、三灯、环境光、接触阴影。依赖支持 WebGPU 的浏览器及显卡。未启用 WebGPU 时显示原生 Mesh Viewer，并用基础 WebGL 生成缩略图。
 - PNG 可按原图比例或视窗比例导出。Cycles 为可选组件，默认使用 Windows 上的 Blender 5.1，可用 BLENDER_PATH 指定其他路径。当前 GPU 设备筛选针对 RTX 3080，不可用时回退 CPU。透明底可选择保留投影。
 - 执行 node --test tests/book.test.mjs 验证预设继承、单图覆盖、验收标识与项目独立性。
@@ -86,7 +113,7 @@ node server.cjs
 
 仓库的 Settings → Pages → Source 选择 GitHub Actions。无需再推送 `gh-pages`。如需重新发布当前版本，在上述工作流中点击 Run workflow 并选择 `main`。更新上游依赖时，需将子模块指针的变更提交到主干。
 
-在本地复现构建时，在源码根目录运行以下命令。静态文件写入 `.pages/dgp-figs/`，不包含 `projects` 工作区。
+在本地复现构建时，在源码根目录运行以下命令。静态文件写入 `.pages/site/`，不包含 `projects` 工作区。
 
 ```sh
 git submodule update --init

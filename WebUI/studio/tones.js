@@ -1,5 +1,5 @@
-import chapter from '../chapters/10.json' with {type:'json'};
-export const satin=chapter.library.find(t=>t.id==='satin');
+import presets from '../presets.json' with {type:'json'};
+export const satin=presets.library.find(t=>t.id==='satin');
 const materialFields=['color','ink','rough','metal','spec','coat','coatRough','matId'];
 const lightFields=['reflection','panelAngle','panelSpread','bg','environment','ambient','exposure','intensity','softness','fill','rim','direction','elevation','keyColor','fillColor','rimColor'];
 const pick=(o,keys)=>Object.fromEntries(keys.map(k=>[k,o[k]]));

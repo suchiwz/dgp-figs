@@ -8,28 +8,37 @@ export function profileUI(book,get,backup,refresh,save,browserOnly,restore){
  const entries=()=>book.library.filter(t=>t.scope==='package');
  const stored=()=>entries().find(t=>t.id===list.value)?.profile;
  for(const [key,label] of Object.entries(labels))scope.add(new Option(label,key));
+ scope.add(new Option('本章项目备份','section'));
  $('profileLocation').textContent=browserOnly?'每次打开均使用发布版。临时调整在刷新后清除，点击「另存方案」可在此浏览器保留。':'方案保存在本机工作区。可导出 JSON 与网页版互通。';
  let loaded=null;
  function current(){
-  return loaded||stored()||makeProfile(scope.value,name.value.trim()||'图 '+formats[get().id]+' '+labels[scope.value],get(),book.projects);
+  if(loaded||stored())return loaded||stored();
+  if(scope.value==='section'){
+   const c=chapter(),items=c.items.map(p=>book.projects[formats.indexOf(p.figure)]);
+   return makeProfile('chapter',name.value.trim()||c.title+'项目备份',get(),items);
+  }
+  return makeProfile(scope.value,name.value.trim()||'图 '+formats[get().id]+' '+labels[scope.value],get(),book.projects);
  }
  function sync(){
   $('jsonEdit').open=false;
+  $('profileText').value='';
   const p=loaded||stored(),kind=p?.scope||scope.value;
   name.value=p?.name||'';
-  scope.disabled=!!p;scope.value=kind;
+  const bundle=kind==='chapter'||kind==='section';
+  scope.disabled=!!p;scope.value=p&&bundle&&p.data.length<formats.length?'section':kind;
   $('profileCamera').hidden=kind!=='scene';
-  $('profileApply').disabled=kind==='chapter'||(!p&&kind!=='surface');
+  $('profileApply').disabled=bundle||(!p&&kind!=='surface');
   $('profileApply').textContent=kind==='surface'?'应用到选中物体':'应用到当前图';
-  $('profileAll').textContent=kind==='chapter'?'恢复全部项目':kind==='surface'?'应用到所有模型':'应用到全部项目';
+  $('profileAll').textContent=bundle?'恢复备份中的项目':kind==='surface'?'应用到所有模型':'应用到全部项目';
+  $('profileAll').disabled=bundle&&!p;
   $('profileDelete').hidden=!stored();
-  $('profileInfo').textContent=kind==='chapter'?'按图号恢复机位、灯光、材质、成像、位置和可见性。':kind==='scene'?'批量应用优先匹配同类网格，跨章复用主体材质，保留各图布局。仅还原到原图时恢复物体位置和可见性。':kind==='surface'?'批量应用保留展示台。包含网格线、平滑着色和阴影设置。':'仅更改所选类别的参数。';
+  $('profileInfo').textContent=bundle?(p?'只恢复图 '+p.data.map(x=>x.figure).join('、'):'按图号备份机位、灯光、材质、成像、位置和可见性。'):kind==='scene'?'批量应用优先匹配同类网格，跨章复用主体材质，保留各图布局。仅还原到原图时恢复物体位置和可见性。':kind==='surface'?'批量应用保留展示台。包含网格线、平滑着色和阴影设置。':'仅更改所选类别的参数。';
   note(p?(loaded?'已读取文件，尚未应用。':'已选择保存的方案。'):'');
  }
  function rebuild(id=''){
   loaded=null;
   list.replaceChildren(new Option('当前设置',''));
-  for(const t of entries())list.add(new Option(t.profile.name+' · '+labels[t.profile.scope],t.id));
+  for(const t of entries())list.add(new Option(t.profile.name+' · '+(t.profile.scope==='chapter'&&t.profile.data.length<formats.length?'部分项目备份':labels[t.profile.scope]),t.id));
   list.value=id;sync();
  }
  const chapter=()=>chapters.find(c=>c.items.some(p=>p.figure===formats[get().id]));
@@ -64,7 +73,13 @@ export function profileUI(book,get,backup,refresh,save,browserOnly,restore){
   await parse(await file.text());
  });
  $('readProfile').onclick=handle(async()=>{await parse($('profileText').value);$('jsonEdit').open=false});
- $('jsonEdit').ontoggle=()=>{if($('jsonEdit').open)$('profileText').value=JSON.stringify(current(),null,2)};
+ // Populate before the details panel opens, so a fast chapter switch never
+ // exposes the previous figure's JSON while waiting for an async toggle.
+ $('jsonEdit').querySelector('summary').onclick=()=>{
+  if($('jsonEdit').open)return;
+  try{$('profileText').value=JSON.stringify(current(),null,2)}
+  catch(error){note(error.message)}
+ };
  $('storeProfile').onclick=handle(()=>{
   const p=structuredClone(current());
   if(name.value.trim())p.name=name.value.trim();

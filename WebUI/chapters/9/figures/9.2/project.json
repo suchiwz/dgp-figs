@@ -1,0 +1,118 @@
+{
+  "figure": "9.2",
+  "title": "Laplacian 光滑",
+  "file": "fig_9_2_laplacian",
+  "objects": [
+    {
+      "kind": "ch9_laplacian_noisy",
+      "name": "带噪输入",
+      "faces": 5120,
+      "position": [
+        -3.38376924,
+        -0.86197641,
+        2.49996309
+      ],
+      "height": 2.30191862,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": true,
+      "smooth": true,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.86,
+      "opacity": 0.22,
+      "coatRough": 0.23
+    },
+    {
+      "kind": "ch9_laplacian_uniform",
+      "name": "等权光滑",
+      "faces": 5120,
+      "position": [
+        -0.05314747,
+        -0.86197641,
+        -0.10090154
+      ],
+      "height": 2.15541615,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": true,
+      "smooth": true,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.86,
+      "opacity": 0.22,
+      "coatRough": 0.23
+    },
+    {
+      "kind": "ch9_laplacian_cotangent",
+      "name": "余切权重光滑",
+      "faces": 5120,
+      "position": [
+        3.28618847,
+        -0.86197641,
+        -2.70283415
+      ],
+      "height": 2.1590963,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": true,
+      "smooth": true,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.86,
+      "opacity": 0.22,
+      "coatRough": 0.23
+    }
+  ],
+  "legacyBottoms": [
+    -0.86197641,
+    -0.78621907,
+    -0.78949973
+  ],
+  "aspect": 4.233890214797136,
+  "ground": -0.86197641,
+  "ortho": true,
+  "roll": 0,
+  "fov": 31,
+  "camera": {
+    "pan": [
+      0,
+      0.22,
+      0
+    ],
+    "distance": 3,
+    "yaw": 0.6632251157578453,
+    "pitch": -0.4188790204786391
+  },
+  "global": {
+    "cyclesSamples": 128,
+    "samples": 32,
+    "res": 1,
+    "size": 2400,
+    "textbook": true,
+    "paper": true
+  },
+  "models": {
+    "ch9_laplacian_noisy": {
+      "file": "noisy.json",
+      "faces": 5120
+    },
+    "ch9_laplacian_uniform": {
+      "file": "uniform.json",
+      "faces": 5120
+    },
+    "ch9_laplacian_cotangent": {
+      "file": "cotangent.json",
+      "faces": 5120
+    }
+  }
+}

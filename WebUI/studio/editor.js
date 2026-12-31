@@ -2,14 +2,15 @@ import {profileUI} from './profile-ui.js';
 import {setupTools,sections} from './tools.js';
 import {meshRenderer} from './native.js';
 import {openPages} from './pages.js';
-import {newBook,upgradePalette,storage,resetLighting} from './book.js';
+import {manifestErrors} from './manifest.js';
+import {newBook,storage,resetLighting} from './book.js';
 import {bookUI} from './catalog.js';
 import {MeshViewerPanel} from '../ui/mesh_viewer_panel.js';
 import {satin} from './tones.js';
 import {lightBall,kelvin,reflectorDefaults} from './lighting.js';
 import {createStudio} from './webgpu.js';
 import {renderer} from './draw.js';
-import {groupName,formats,defaults,files,names,keys,faces,cameraAxes,viewScale,settings} from './projects.js';
+import {groupName,formats,defaults,files,names,modelFor,chapters,cameraAxes,viewScale,settings} from './projects.js';
 const $=id=>document.getElementById(id);
 const v=new MeshViewerPanel(),storeKey='dgp-figs-view';
 const paths={mesh:'M2 5L10 1L18 5L18 15L10 19L2 15Z M2 5L10 10L18 5M10 10V19M2 15L10 10L18 15',eye:'M1 10Q10 -2 19 10Q10 22 1 10ZM7 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',off:'M2 2L18 18M1 10Q10 -2 19 10Q10 22 1 10Z',folder:'M1 4H8L10 6H19V17H1Z'};
@@ -26,10 +27,14 @@ if(browserOnly){
  window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
 }else{
  const state=await (await fetch('/api/book')).json();
- book=state.projects?state:newBook();
- saveLibrary=saveBook=storage(book,notify);
- if(state.projects)upgradePalette(book);
+ const projects=formats.map((key,id)=>{
+  const saved=state.scenes[key];
+  return saved?{...saved,id}:defaults(id);
+ });
+ book={projects,library:state.library,revisions:state.revisions,issues:[...state.issues,...manifestErrors]};
 }
+if(browserOnly)book.issues=manifestErrors;
+if(book.issues.length)notify(book.issues.join(' · '));
 const projects=book.projects;
 const gradeDefaults={contrast:1,saturation:1,highlight:0,contact:1,radius:.36};
 function fillDefaults(scene){
@@ -39,14 +44,15 @@ function fillDefaults(scene){
  for(const o of scene.objects)o.coatRough??=.23;
 }
 projects.forEach(fillDefaults);
+if(!browserOnly)saveLibrary=saveBook=storage(book,notify);
 let diagnostic=0;
 const passes=['渲染图','世界法线','基础色','粗糙度'];
 let syncBook=()=>{},nativeDraw,s,draw,tab='object',request,busy=false,ready=false;
-let active=formats.indexOf('9.1'),gpu=null,lamp=0,paintBall=()=>{},syncLights=()=>{};
+let active=formats.indexOf(chapters.find(c=>c.items.length).items[0].figure),gpu=null,lamp=0,paintBall=()=>{},syncLights=()=>{};
 const isGPU=()=>$('engine').value==='gpu'&&gpu;
 if(!browserOnly)try{
  const view=JSON.parse(localStorage.getItem(storeKey));
- if(projects[view?.active]){active=view.active;$('engine').value=view.engine;$('device').value=view.device}
+ if(view&&formats.includes(view.figure)){active=formats.indexOf(view.figure);$('engine').value=view.engine;$('device').value=view.device}
 }catch{}
 const linkedProject=()=>formats.indexOf(location.hash.slice(1));
 if(linkedProject()>=0)active=linkedProject();
@@ -68,7 +74,7 @@ const persist=()=>{
  syncBook();
  if(browserOnly)return;
  saveBook();
- try{localStorage.setItem(storeKey,JSON.stringify({active:s.id,engine:$('engine').value,device:$('device').value}))}
+ try{localStorage.setItem(storeKey,JSON.stringify({figure:formats[s.id],engine:$('engine').value,device:$('device').value}))}
  catch{console.warn('无法保存项目')}
 };
 function snapshot(p=s){future[p.id].length=0;const list=history[p.id];list.push(structuredClone(p));if(list.length>50)list.shift()}
@@ -157,7 +163,9 @@ function savePNG(blob,scene){
  const suffix=scene.tone&&scene.tone!=='original'?'_'+scene.tone:'';
  const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name+suffix+'.png';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }
+let available;
 function project(id){
+ if(!available(id)){notify('图 '+formats[id]+' 模型加载失败，请刷新重试');return}
  s=projects[id];active=id;
  if(linkedProject()!==id)window.history.replaceState(null,'','#'+formats[id]);
  restoreCamera(s.camera);
@@ -430,7 +438,7 @@ function buildPanel(){
   add('<small>增益为 0 时关闭。指数越大，反射亮斑越集中。</small>');
   title('输出');prop('背景色','bg');
  }else{
-  add('<h2>'+o.name+'</h2><small>'+(platform?'台面 · 12 个三角面':faces[keys.indexOf(o.kind)].toLocaleString('en-US')+' 个三角面')+'</small>');
+  add('<h2>'+o.name+'</h2><small>'+(platform?'台面 · 12 个三角面':modelFor(s,o).faces.toLocaleString('en-US')+' 个三角面')+'</small>');
   title('表面材质');
   add('<div id="finishes">'+finishes.map(t=>'<button>'+t.name+'</button>').join('')+'</div>');
   root.querySelectorAll('#finishes button').forEach((b,i)=>b.onclick=()=>{
@@ -455,11 +463,9 @@ function buildPanel(){
  $('restore').onclick=()=>{snapshot();const d=defaults(s.id,s.tone);
   if(global){
    s.envId=d.envId;
-   resetLighting(s,{...reflectorDefaults,...d.global},book.library.find(t=>t.id===s.envId)?.light);
+   resetLighting(s,{...reflectorDefaults,...d.global});
   }else{
-   const o=s.objects[s.selected]=d.objects[s.selected];
-   const template=book.library.find(t=>t.id===o.matId)?.byKind?.[o.kind];
-   if(template)Object.assign(o,template,{width:o.width,opacity:o.opacity});
+   s.objects[s.selected]=d.objects[s.selected];
   }
   fillDefaults(s);tree();inspect();persist();update()};
 }
@@ -602,6 +608,12 @@ async function init(){
   v.cameraPan=v.cameraPan.map((x,i)=>x+delta[i]);
  };
  const data={},indexed={};draw=await renderer(v,data,indexed);
+ available=id=>projects[id].objects.every(o=>indexed[modelFor(projects[id],o).path]);
+ if(!available(active)){
+  notify('图 '+formats[active]+' 模型加载失败');
+  active=projects.findIndex(p=>available(p.id));
+  if(active<0)throw Error('无可用项目');
+ }
  nativeDraw=meshRenderer(v,indexed);
  try{gpu=await createStudio(v,data,$('gpuCanvas'),fallback)}catch(e){fallback(e)}
  const thumbView=Object.create(v),canvas=document.createElement('canvas');
@@ -662,7 +674,7 @@ async function init(){
   project(activeId);
  });
  $('manageProfiles').disabled=false;
- syncBook=bookUI({book,get:()=>s,save:saveBook,saveLibrary,browserOnly,open:project,refresh:()=>{restoreCamera(s.camera);tree();inspect();persist();update()},backup:snapshot,preview});
+ syncBook=bookUI({book,get:()=>s,save:saveBook,saveLibrary,open:project,refresh:()=>{restoreCamera(s.camera);tree();inspect();persist();update()},backup:snapshot,preview,available});
 
  window.addEventListener('hashchange',()=>{
   const id=linkedProject();

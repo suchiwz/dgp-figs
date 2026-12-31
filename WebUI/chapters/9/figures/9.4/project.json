@@ -1,0 +1,174 @@
+{
+  "figure": "9.4",
+  "title": "Laplacian 谱截断",
+  "file": "fig_9_4_spectral",
+  "objects": [
+    {
+      "kind": "ch9_spectral_noisy",
+      "name": "带噪输入",
+      "faces": 5120,
+      "position": [
+        -4.50674045,
+        -0.86285703,
+        3.38191766
+      ],
+      "height": 2.28697109,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": true,
+      "smooth": true,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.86,
+      "opacity": 0.22,
+      "coatRough": 0.23
+    },
+    {
+      "kind": "ch9_spectral_k5",
+      "name": "K = 5",
+      "faces": 5120,
+      "position": [
+        -2.29941074,
+        -0.86285703,
+        1.64542655
+      ],
+      "height": 2.08370245,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": true,
+      "smooth": true,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.86,
+      "opacity": 0.22,
+      "coatRough": 0.23
+    },
+    {
+      "kind": "ch9_spectral_k20",
+      "name": "K = 20",
+      "faces": 5120,
+      "position": [
+        -0.0579583,
+        -0.86285703,
+        -0.09494216
+      ],
+      "height": 2.16408109,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": true,
+      "smooth": true,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.86,
+      "opacity": 0.22,
+      "coatRough": 0.23
+    },
+    {
+      "kind": "ch9_spectral_k100",
+      "name": "K = 100",
+      "faces": 5120,
+      "position": [
+        2.18306394,
+        -0.86285703,
+        -1.836867
+      ],
+      "height": 2.16719069,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": true,
+      "smooth": true,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.86,
+      "opacity": 0.22,
+      "coatRough": 0.23
+    },
+    {
+      "kind": "ch9_spectral_k500",
+      "name": "K = 500",
+      "faces": 5120,
+      "position": [
+        4.42736581,
+        -0.86285703,
+        -3.56497125
+      ],
+      "height": 2.23950406,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": true,
+      "smooth": true,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.86,
+      "opacity": 0.22,
+      "coatRough": 0.23
+    }
+  ],
+  "legacyBottoms": [
+    -0.86285703,
+    -0.76554811,
+    -0.80714412,
+    -0.79902652,
+    -0.823012
+  ],
+  "aspect": 4.718004338394794,
+  "ground": -0.86285703,
+  "ortho": true,
+  "roll": 0,
+  "fov": 31,
+  "camera": {
+    "pan": [
+      0,
+      0.22,
+      0
+    ],
+    "distance": 3.32,
+    "yaw": 0.6632251157578453,
+    "pitch": -0.4188790204786391
+  },
+  "global": {
+    "cyclesSamples": 128,
+    "samples": 32,
+    "res": 1,
+    "size": 2400,
+    "textbook": true,
+    "paper": true
+  },
+  "models": {
+    "ch9_spectral_noisy": {
+      "file": "noisy.json",
+      "faces": 5120
+    },
+    "ch9_spectral_k5": {
+      "file": "k5.json",
+      "faces": 5120
+    },
+    "ch9_spectral_k20": {
+      "file": "k20.json",
+      "faces": 5120
+    },
+    "ch9_spectral_k100": {
+      "file": "k100.json",
+      "faces": 5120
+    },
+    "ch9_spectral_k500": {
+      "file": "k500.json",
+      "faces": 5120
+    }
+  }
+}

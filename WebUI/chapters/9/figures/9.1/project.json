@@ -1,0 +1,146 @@
+{
+  "figure": "9.1",
+  "title": "光滑强度对比",
+  "file": "fig_9_1_smoothing",
+  "objects": [
+    {
+      "kind": "ch9_smoothing_noisy",
+      "name": "输入带噪",
+      "faces": 10800,
+      "position": [
+        -3.0520892,
+        -0.55773783,
+        2.52814998
+      ],
+      "height": 1.66339374,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": true,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.86,
+      "opacity": 0.22,
+      "coatRough": 0.23
+    },
+    {
+      "kind": "ch9_smoothing_light",
+      "name": "轻度光滑输出",
+      "faces": 10800,
+      "position": [
+        -1.0723373,
+        -0.55773783,
+        0.80224204
+      ],
+      "height": 1.57333554,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": true,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0.22,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.86,
+      "opacity": 0.22,
+      "coatRough": 0.23
+    },
+    {
+      "kind": "ch9_smoothing_medium",
+      "name": "中度光滑输出",
+      "faces": 10800,
+      "position": [
+        0.91634429,
+        -0.55773783,
+        -0.91932606
+      ],
+      "height": 1.51532424,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": true,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0.22,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.86,
+      "opacity": 0.22,
+      "coatRough": 0.23
+    },
+    {
+      "kind": "ch9_smoothing_over",
+      "name": "过度光滑输出",
+      "faces": 10800,
+      "position": [
+        2.90153946,
+        -0.55773783,
+        -2.6472819
+      ],
+      "height": 1.46338199,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": true,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0.22,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.86,
+      "opacity": 0.22,
+      "coatRough": 0.23
+    }
+  ],
+  "legacyBottoms": [
+    -0.55773783,
+    -0.51074218,
+    -0.48111335,
+    -0.47544133
+  ],
+  "aspect": 3.46,
+  "ground": -0.55773783,
+  "ortho": true,
+  "roll": 0,
+  "fov": 31,
+  "camera": {
+    "pan": [
+      0,
+      0.23,
+      0
+    ],
+    "distance": 3.16,
+    "yaw": 0.7155849933176751,
+    "pitch": -0.33161255787892263
+  },
+  "global": {
+    "cyclesSamples": 128,
+    "samples": 32,
+    "res": 1,
+    "size": 2400,
+    "textbook": true,
+    "paper": true
+  },
+  "models": {
+    "ch9_smoothing_noisy": {
+      "file": "noisy.json",
+      "faces": 10800
+    },
+    "ch9_smoothing_light": {
+      "file": "light.json",
+      "faces": 10800
+    },
+    "ch9_smoothing_medium": {
+      "file": "medium.json",
+      "faces": 10800
+    },
+    "ch9_smoothing_over": {
+      "file": "over.json",
+      "faces": 10800
+    }
+  }
+}

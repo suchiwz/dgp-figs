@@ -1,0 +1,90 @@
+{
+  "figure": "9.3",
+  "title": "阶梯双边滤波",
+  "file": "fig_9_3_bilateral",
+  "objects": [
+    {
+      "kind": "ch9_bilateral_noisy",
+      "name": "带噪输入",
+      "faces": 3328,
+      "position": [
+        -1.62417328,
+        -0.31706968,
+        1.0621779
+      ],
+      "height": 0.78373397,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": true,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.86,
+      "opacity": 0.31,
+      "coatRough": 0.23
+    },
+    {
+      "kind": "ch9_bilateral_filtered",
+      "name": "双边滤波输出",
+      "faces": 3328,
+      "position": [
+        1.76104144,
+        -0.31706968,
+        -0.81410336
+      ],
+      "height": 0.75487468,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": true,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.86,
+      "opacity": 0.31,
+      "coatRough": 0.23
+    }
+  ],
+  "legacyBottoms": [
+    -0.31706968,
+    -0.30569977
+  ],
+  "aspect": 2.5006305170239598,
+  "ground": -0.31706968,
+  "ortho": true,
+  "roll": 0,
+  "fov": 31,
+  "camera": {
+    "pan": [
+      0,
+      -0.05,
+      0
+    ],
+    "distance": 3.15,
+    "yaw": 0.5061454830783556,
+    "pitch": -0.4537856055185257
+  },
+  "global": {
+    "cyclesSamples": 128,
+    "samples": 32,
+    "res": 1,
+    "size": 2400,
+    "textbook": true,
+    "paper": true
+  },
+  "models": {
+    "ch9_bilateral_noisy": {
+      "file": "noisy.json",
+      "faces": 3328
+    },
+    "ch9_bilateral_filtered": {
+      "file": "filtered.json",
+      "faces": 3328
+    }
+  }
+}

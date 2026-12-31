@@ -1,0 +1,28 @@
+{
+  "chapter": 10,
+  "title": "第十章",
+  "edition": "satin-floor-3",
+  "models": {
+    "100": {
+      "file": "bunny_100.json",
+      "faces": 70678
+    },
+    "010": {
+      "file": "bunny_010.json",
+      "faces": 7068
+    },
+    "001": {
+      "file": "bunny_001.json",
+      "faces": 706
+    },
+    "0001": {
+      "file": "bunny_0001.json",
+      "faces": 70
+    }
+  },
+  "figures": [
+    "10.1",
+    "10.7",
+    "10.8"
+  ]
+}

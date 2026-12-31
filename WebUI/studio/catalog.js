@@ -1,11 +1,12 @@
 import {publishedTemplate} from './pages.js';
-import {chapters,defaults,names,formats,keys,faces} from './projects.js';
+import {chapters,defaults,names,formats,modelFor} from './projects.js';
 import {materialFor,capture,applyTemplate,updateTemplate,picture} from './book.js';
 import {switchTone} from './tones.js';
 const $=id=>document.getElementById(id);
 const icons={save:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',review:'M9 12l2 2 5-5M5 4h14v16H5z',library:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'};
-export function bookUI({book,get,save,saveLibrary,browserOnly,open,refresh,backup,preview}){
+export function bookUI({book,get,save,saveLibrary,open,refresh,backup,preview,available}){
  const {projects,library}=book;
+ document.querySelector('progress').max=projects.length;
  for(const [id,d] of Object.entries(icons))$(id).insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>');
  for(const button of document.querySelectorAll('.fold')){
   const id=button.getAttribute('aria-controls'),key='dgp-collapsed-'+id;
@@ -23,7 +24,7 @@ export function bookUI({book,get,save,saveLibrary,browserOnly,open,refresh,backu
    set(folded);localStorage.setItem(key,folded?'1':'0');
   };
  }
- const cameras=projects.map(p=>capture(defaults(p.id),'camera','图 '+formats[p.id]+' 原始机位','view-'+p.id));
+ const cameras=projects.map(p=>capture(defaults(p.id),'camera','图 '+formats[p.id]+' 原始机位','view-'+formats[p.id]));
  const cards=[],proofs=[],stamps=[];
  let timer,rendering=false;
  const queue=new Set();
@@ -52,9 +53,14 @@ export function bookUI({book,get,save,saveLibrary,browserOnly,open,refresh,backu
    groups[i]=group;
    const card=document.createElement('button');card.className='card';
    card.innerHTML='<div class="thumb"><img alt=""></div><div class="caption"><span>图 '+formats[i]+'</span><i></i></div><strong>'+names[i]+'</strong>';
+   if(!available(i)){
+    card.disabled=true;card.title='模型加载失败，请刷新重试';
+    card.querySelector('.thumb').textContent='模型加载失败';
+   }
    card.onclick=()=>open(i);cards[i]=card;group.append(card);
    const proof=document.createElement('section');
    proof.innerHTML='<img alt="'+names[i]+'"><div><b>图 '+formats[i]+'　'+names[i]+'</b><button>编辑</button><button></button></div>';
+   if(!available(i))for(const b of proof.querySelectorAll('button'))b.disabled=true;
    proof.querySelector('button').onclick=()=>{$('proof').close();open(i)};
    proof.querySelector('button:last-child').onclick=()=>pass(projects[i]);
    proofs[i]=proof;$('proofs').append(proof);
@@ -74,6 +80,7 @@ export function bookUI({book,get,save,saveLibrary,browserOnly,open,refresh,backu
  };
  $('scope').onchange=()=>{templates();sync()};
  function apply(t,all){
+  if(all&&!confirm('将模板应用到全部 '+projects.length+' 个项目？各图可分别撤销。'))return;
   for(const p of all?projects:[get()]){backup(p);applyTemplate(p,t,all)}
   $('presets').close();refresh();
  }
@@ -94,15 +101,15 @@ export function bookUI({book,get,save,saveLibrary,browserOnly,open,refresh,backu
    const btn=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;row.append(b)};
    btn(t.scope==='surface'?'选中物体':'当前图',()=>apply(scoped,false));
    btn(t.scope==='surface'?'所有模型':'全部项目',()=>apply(scoped,true));
-   if(!cameras.includes(t)&&!(browserOnly&&publishedTemplate(t.id)))btn('更新模板',()=>{
+   if(!cameras.includes(t)&&!publishedTemplate(t.id))btn('更新模板',()=>{
     const next=capture(get(),t.scope,t.name,t.id);
     if(t.scope==='both'&&type==='surface')next.light=t.light;
     if(t.scope==='both'&&type==='light')next.byKind=t.byKind;
     const index=library.indexOf(t);
     library[index]=next;
     if(saveLibrary()===false){library[index]=t;$('hint').textContent='模板更新失败，请导出 JSON。';return}
-    for(const p of projects){backup(p);updateTemplate(p,t,next)}
-    templates();refresh();$('hint').textContent='已同步关联项目，保留单独调过的参数。';
+    backup(get());updateTemplate(get(),t,next);
+    templates();refresh();$('hint').textContent='已更新模板和当前图，其他项目保持不变。';
    });
    $('templates').append(row);
   }
@@ -143,7 +150,7 @@ export function bookUI({book,get,save,saveLibrary,browserOnly,open,refresh,backu
    const i=p.id,stamp=picture(p);
    if(stamps[i]!==stamp){
     if(stamps[i])p.approved=false;
-    stamps[i]=stamp;queue.add(i);
+    stamps[i]=stamp;if(available(i))queue.add(i);
     proofs[i].querySelector('img').removeAttribute('src');
     clearTimeout(timer);timer=setTimeout(renderQueue,380);
    }
@@ -168,7 +175,7 @@ export function bookUI({book,get,save,saveLibrary,browserOnly,open,refresh,backu
    const t=library.find(t=>t.id===option.value);
    option.disabled=!!t?.byKind&&!materialFor(t,o.kind);
   }
-  $('stats').textContent=s.objects.filter(o=>o.visible).reduce((n,o)=>n+(faces[keys.indexOf(o.kind)]||12),0).toLocaleString('en-US')+' 个可见三角面';
+  $('stats').textContent=s.objects.filter(o=>o.visible).reduce((n,o)=>n+(modelFor(s,o).faces),0).toLocaleString('en-US')+' 个可见三角面';
   $('tone').value=s.tone||'original';
   document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===$('engine').value));
   $('lightWidget').hidden=$('engine').value==='mesh';

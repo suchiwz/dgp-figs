@@ -1,5 +1,5 @@
 import {measure} from './tools.js';
-import {settings} from './projects.js';
+import {modelFor,settings} from './projects.js';
 import {rgb} from './draw.js';
 const resolve=`
 @group(0) @binding(0) var src:texture_2d<f32>;
@@ -59,7 +59,7 @@ export async function createStudio(v,data,canvas,failed){
  const device=await adapter.requestDevice(),queue=device.queue;
  const ctx=canvas.getContext('webgpu'),format=navigator.gpu.getPreferredCanvasFormat();
  ctx.configure({device,format,alphaMode:'premultiplied'});
- const code=await (await fetch('bunny/studio.wgsl',{cache:'no-cache'})).text();
+ const code=await (await fetch('studio/studio.wgsl',{cache:'no-cache'})).text();
  const shader=device.createShaderModule({code}),post=device.createShaderModule({code:resolve});
  for(const m of [shader,post]){
   const errors=(await m.getCompilationInfo()).messages.filter(x=>x.type==='error');
@@ -158,7 +158,7 @@ export async function createStudio(v,data,canvas,failed){
     depthStencilAttachment:{view:lit?depth:maps[k],depthClearValue:1,depthLoadOp:'clear',depthStoreOp:'store'}});
    pass.setPipeline(pipe);pass.setBindGroup(0,groups[k]);
    const mesh=(key,j)=>{const m=meshes[key];pass.setVertexBuffer(0,m.buf);pass.draw(m.count,1,0,j)};
-   s.objects.forEach((o,j)=>{if(o.visible&&(lit||(s.global.shadow&&o.cast)))mesh(o.kind,j)});
+   s.objects.forEach((o,j)=>{if(o.visible&&(lit||(s.global.shadow&&o.cast)))mesh(modelFor(s,o).path,j)});
    if(lit&&floor)mesh('floor',5);
    pass.end();
   });

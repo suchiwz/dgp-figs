@@ -63,9 +63,9 @@ export function validateProfile(p){
   name:x=>typeof x==='string'&&x.trim().length>0&&x.length<=60,data:x=>object(x)||Array.isArray(x)},'dgp-figs v1');
  const {scope,data}=p;
  if(scope==='chapter'){
-  check(Array.isArray(data)&&[3,formats.length].includes(data.length),'chapter');
+  check(Array.isArray(data)&&data.length>0&&data.length<=formats.length,'chapter');
   data.forEach(validateScene);
-  check(formats.slice(0,data.length).every(f=>data.some(x=>x.figure===f)),'figure');
+  check(new Set(data.map(x=>x.figure)).size===data.length,'figure');
  }else if(scope==='scene')validateScene(data);
  else record(data,{surface:material,light:lighting,camera,imaging:{...imaging,...output}}[scope],scope,scope!=='camera');
  return p;

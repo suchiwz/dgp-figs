@@ -1,4 +1,3 @@
-const meshKinds=new Set(['platform',...['10','9'].flatMap(n=>require('../WebUI/chapters/'+n+'.json').items.flatMap(p=>p.objects.map(o=>o.kind)))]);
 const path = require('node:path');
 const os = require('node:os');
 const fs = require('node:fs/promises');
@@ -6,14 +5,15 @@ const {spawn} = require('node:child_process');
 const web = path.resolve(__dirname,'../WebUI');
 const blender = process.env.BLENDER_PATH || 'C:/Program Files/Blender Foundation/Blender 5.1/blender.exe';
 let busy=false;
-module.exports=async(req,res)=>{
+module.exports=figures=>async(req,res)=>{
  const host=req.get('host');
  if(req.get('origin')!=='http://'+host||!req.is('application/json'))return res.sendStatus(403);
  const c=req.body;
  const vector=v=>Array.isArray(v)&&v.length===3&&v.every(a=>Number.isFinite(a)&&Math.abs(a)<10000);
- const project=Array.isArray(c?.objects);
+ const figure=figures.find(p=>p.figure===c?.figure);
+ const project=figure&&Array.isArray(c?.objects)&&c.objects.length===figure.objects.length;
  const range=(v,a,b)=>Number.isFinite(v)&&v>=a&&v<=b;
- const valid=o=>o&&meshKinds.has(o.kind)&&
+ const valid=(o,i)=>o&&o.kind===figure.objects[i].kind&&
    vector(o.position)&&range(o.height,.01,10)&&range(o.yaw,-360,360)&&range(o.scale,.1,4)&&
    [o.color,o.ink].every(x=>typeof x==='string'&&/^#[a-f0-9]{6}$/i.test(x))&&
    [o.rough,o.spec,o.opacity].every(x=>range(x,0,1))&&range(o.width,.05,10)&&
@@ -39,9 +39,10 @@ module.exports=async(req,res)=>{
   const size=c.size;
   tmp=await fs.mkdtemp(path.join(os.tmpdir(),'dgp-cycles-'));
   const cfg=path.join(tmp,'view.json');
-  const view={...c,width:Math.round(size*Math.min(1,c.aspect)),height:Math.round(size/Math.max(1,c.aspect))};
+  const objects=c.objects.map(o=>({...o,model:figure.assets[o.kind].path}));
+  const view={...c,objects,width:Math.round(size*Math.min(1,c.aspect)),height:Math.round(size/Math.max(1,c.aspect))};
   const file=path.join(tmp,'bunny');
-  const args=['-b','--factory-startup','--disable-autoexec','-t','18','--python-exit-code','1','-P',path.join(__dirname,'studio/project.py'),'--',path.join(web,'bunny'),file,cfg];
+  const args=['-b','--factory-startup','--disable-autoexec','-t','18','--python-exit-code','1','-P',path.join(__dirname,'studio/project.py'),'--',web,file,cfg];
   async function run(device){
   await fs.writeFile(cfg,JSON.stringify({...view,device}));
   if(res.destroyed)return;

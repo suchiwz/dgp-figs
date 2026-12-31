@@ -30,18 +30,18 @@ jobs:
       - name: Build the static site
         run: npm run build
       - name: Verify the Pages entry point and viewer
-        working-directory: .pages/dgp-figs
+        working-directory: .pages/site
         run: |
           test -s release.txt
           grep -Fq "$(cat release.txt)" index.html
           grep -Fq 'data-pages' index.html
           test -s ui/mesh_viewer_panel.js
-          test -s bunny/studio.wgsl
-          test -s chapters/meshes/9.json
+          test -s studio/studio.wgsl
+          test -s chapters/index.json
           test ! -e projects
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: .pages/dgp-figs
+          path: .pages/site
 
   deploy:
     needs: build

@@ -154,7 +154,6 @@ def material(ob,o):
  ob.visible_shadow=g['shadow'] and o['cast']
  reach=smooth_controls(o)[1]
  if ob.visible_shadow and reach:short_shadow_filter(n,link,b,o,reach)
-chapter9=None
 for o in cfg['objects']:
  if not o['visible']:continue
  if o['kind']=='platform':
@@ -162,10 +161,7 @@ for o in cfg['objects']:
   ob=bpy.context.object;ob.dimensions=(2.5,13,.16)
   bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
  else:
-  if o['kind'].startswith('ch9_'):
-   if chapter9 is None:chapter9=json.loads((root.parent/'chapters'/'meshes'/'9.json').read_text())
-   data=chapter9[o['kind']]
-  else:data=json.loads((root/('bunny_'+o['kind']+'.json')).read_text())
+  data=json.loads((root/o['model']).read_text(encoding='utf8'))
   verts=data['vertices'];t=data['triIndices']
   lo,hi=[Vector([f(v[j] for v in verts) for j in range(3)]) for f in (min,max)]
   center=Vector(((lo.x+hi.x)/2,(lo.y+hi.y)/2,lo.z))

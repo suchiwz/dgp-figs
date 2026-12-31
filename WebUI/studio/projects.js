@@ -1,27 +1,22 @@
 import {switchTone} from './tones.js';
 import {lightRig,reflectionPanels} from './lighting.js';
-import chapter from '../chapters/10.json' with {type:'json'};
-import ninth from '../chapters/9.json' with {type:'json'};
-// Preserve existing workspace IDs. Presentation order is independent of storage.
-export const figures=[...chapter.items,...ninth.items];
-export const chapters=[{title:'第九章',items:ninth.items},{title:'第十章',items:chapter.items}];
-export const formats=figures.map(p=>p.figure);
+import presets from '../presets.json' with {type:'json'};
+import {figures,formats} from './manifest.js';
+export {figures,formats,chapters,modelFor} from './manifest.js';
 export const names=figures.map(p=>p.title);
 export const files=figures.map(p=>p.file);
-export const chapterEdition=chapter.edition;
-export const defaultTone=chapter.defaultTone;
-export const libraryDefaults=chapter.library.toSorted((a,b)=>Number(b.id===defaultTone)-Number(a.id===defaultTone));
-export const bunnyKeys=['100','010','001','0001'];
-const extra=ninth.items.flatMap(item=>item.objects);
-export const keys=[...bunnyKeys,...extra.map(o=>o.kind)];
-export const faces=[70678,7068,706,70,...extra.map(o=>o.faces)];
+export const defaultTone=presets.defaultTone;
+export const libraryDefaults=presets.library.toSorted((a,b)=>Number(b.id===defaultTone)-Number(a.id===defaultTone));
 export const groupName=s=>s.global.paper?'对比网格':'Bunny 网格';
-export function defaults(id,tone=defaultTone){
- const {objects,global,camera,ortho,ground,aspect,fov,roll}=structuredClone(figures[id]);
- const t=chapter.library.find(t=>t.id==='base');
- const scene={id,defaultTone,...(global.paper?{}:{edition:chapterEdition}),ground,aspect,ortho,camera,fov,roll,selected:0,tone:'original',exportRatio:'original',
+export function defaults(id,tone=figures[id].render.tone??defaultTone){
+ const {objects,render,global,camera,ortho,ground,aspect,fov,roll}=structuredClone(figures[id]);
+ const t=libraryDefaults.find(t=>t.id==='base');
+ const scene={id,defaultTone,...(figures[id].edition?{edition:figures[id].edition}:{}),ground,aspect,ortho,camera,fov,roll,selected:0,tone:'original',exportRatio:'original',
   envId:t.id,global:{...t.light,...global},objects:objects.map(o=>o.kind==='platform'?o:{...(t.byKind[o.kind]||t.byKind['100']),matId:t.id,...o})};
  switchTone(scene,tone);
+ // Explicit figure settings take precedence over the studio palette.
+ Object.assign(scene.global,render.global);
+ for(const o of scene.objects)Object.assign(o,render.materials?.[o.kind]);
  return scene;
 }
 // Legacy chapter 9 placed each result at the centre of a labelled cell.
@@ -54,6 +49,6 @@ function wireFrame(s,aspect){
 export function settings(s,v,aspect=v.canvas?.clientWidth/v.canvas?.clientHeight||s.aspect){
  const distance=v.cameraDistance*viewScale(s,aspect);
  const back=v.rotateByQuat([0,0,1],v.viewQuat);
- return {tone:s.tone,reflectors:reflectionPanels(s.global),lights:lightRig(s.global),fov:s.fov||31,objects:s.objects.map(o=>({...o,...wireFrame(s,aspect)})),global:s.global,ortho:s.ortho,ground:s.ground,aspect,span:distance,
+ return {figure:formats[s.id],tone:s.tone,reflectors:reflectionPanels(s.global),lights:lightRig(s.global),fov:s.fov||31,objects:s.objects.map(o=>({...o,...wireFrame(s,aspect)})),global:s.global,ortho:s.ortho,ground:s.ground,aspect,span:distance,
    eye:back.map((k,i)=>v.cameraPan[i]+k*(s.ortho?25:distance)),back,up:cameraAxes(s,v).up};
 }

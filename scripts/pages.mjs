@@ -2,12 +2,14 @@ import {cpSync,copyFileSync,readFileSync,writeFileSync,mkdirSync,readdirSync} fr
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
+import {chapters,figures,modelPaths,manifestErrors} from '../WebUI/studio/manifest.js';
+if(manifestErrors.length)throw Error(manifestErrors.join('\n'));
 const root=fileURLToPath(new URL('../',import.meta.url));
-const out=join(root,'.pages','dgp-figs');
+const out=join(root,'.pages','site');
 const vendor=join(root,'vendor','USTC-DGP');
 mkdirSync(out,{recursive:true});
 // Only publish the client, chapter defaults and viewer dependencies.
-for(const file of ['book.css','studio-ui.css','chapters','bunny'])
+for(const file of ['book.css','studio-ui.css','studio','presets.json'])
  cpSync(join(root,'WebUI',file),join(out,file),{recursive:true});
 for(const file of ['style.css','ui','core'])
  cpSync(join(vendor,'WebUI',file),join(out,file),{recursive:true});
@@ -19,16 +21,30 @@ function versioned(path){
  const digest=createHash('sha256').update(readFileSync(join(out,path))).digest('hex').slice(0,12);
  return path+'?v='+digest;
 }
-for(const dir of ['bunny','chapters']){
- for(const file of readdirSync(join(out,dir))){
-  if(!file.endsWith(dir==='bunny'?'.js':'.json'))continue;
-  const path='./'+dir+'/'+file;
-  imports[path]=versioned(path);
+const configs=['chapters/index.json'];
+for(const {chapter,items} of chapters){
+ configs.push('chapters/'+chapter+'/chapter.json');
+ for(const {figure} of items)configs.push('chapters/'+chapter+'/figures/'+figure+'/project.json');
+}
+// Publish only registered projects. A source archive or unlisted experiment
+// beside a project must not appear on the public site.
+for(const path of [...configs,...modelPaths]){
+ cpSync(join(root,'WebUI',path),join(out,path));
+}
+for(const {figure,assets} of figures){
+ for(const {path,faces} of Object.values(assets)){
+  if(path==='platform')continue;
+  const mesh=JSON.parse(readFileSync(join(out,path),'utf8'));
+  if(!mesh.vertices?.length||mesh.triIndices?.length!==3*faces)
+   throw Error('Invalid mesh: '+figure+' / '+path);
  }
+}
+for(const path of ['presets.json',...configs,...readdirSync(join(out,'studio')).filter(f=>f.endsWith('.js')).map(f=>'studio/'+f)]){
+ imports['./'+path]=versioned('./'+path);
 }
 const template=page.replace('<html lang=', '<html data-pages lang=')
  .replace(/href="([^"]+\.css)"/g,(_,path)=>'href="'+versioned(path)+'"')
- .replace('<script type="module" src="bunny/editor.js">',
+ .replace('<script type="module" src="studio/editor.js">',
   '<script type="importmap">'+JSON.stringify({imports})+'</script>\n'+
   `<script type="module">
 const url=new URL(location.href);
@@ -41,9 +57,11 @@ if(/^[a-f0-9]{16}$/.test(latest)&&latest!=='__RELEASE__'&&url.searchParams.get('
  url.searchParams.set('v',latest);
  location.replace(url);
 }else{
- await import('${imports['./bunny/editor.js']}');
+ await import('${imports['./studio/editor.js']}');
 }`);
-const release=createHash('sha256').update(template).digest('hex').slice(0,16);
+const hash=createHash('sha256').update(template);
+for(const path of ['studio/studio.wgsl',...modelPaths])hash.update(versioned(path));
+const release=hash.digest('hex').slice(0,16);
 const html=template.replace('__RELEASE__',release);
 writeFileSync(join(out,'release.txt'),release+'\n');
 writeFileSync(join(out,'index.html'),html);

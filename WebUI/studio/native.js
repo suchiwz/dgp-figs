@@ -1,4 +1,4 @@
-import {settings} from './projects.js';
+import {modelFor,settings} from './projects.js';
 import {rgb} from './draw.js';
 
 // Use USTC's own GPU buffers, material program, line extraction and drawing.
@@ -8,10 +8,10 @@ export function meshRenderer(viewer,indexed){
  const perspective=viewer.perspective.bind(viewer),lookAt=viewer.lookAt.bind(viewer);
  viewer.chooseLodIndex=()=>0;
  return (s,flags)=>{
-  const next=JSON.stringify(s.objects.map(o=>[o.kind,o.position,o.scale,o.height,o.yaw,o.color]));
+  const next=JSON.stringify(s.objects.map(o=>[modelFor(s,o).path,o.position,o.scale,o.height,o.yaw,o.color]));
   if(next!==signature){
    const objects=s.objects.map(o=>{
-    const {pts,indices}=indexed[o.kind],a=o.yaw*Math.PI/180,c=Math.cos(a),d=Math.sin(a);
+    const {pts,indices}=indexed[modelFor(s,o).path],a=o.yaw*Math.PI/180,c=Math.cos(a),d=Math.sin(a);
     const k=o.scale*(o.kind==='platform'?1:o.height),[X,Y,Z]=o.position;
     const positions=pts.flatMap(([x,y,z])=>[X+k*(c*x+d*z),Y+k*y,Z+k*(c*z-d*x)]);
     // The studio box is wound inward. Mesh Viewer deliberately paints back faces black.

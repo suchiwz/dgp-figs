@@ -1,3 +1,5 @@
 projects/workspace.json*
 *.log
 .pages/
+
+projects/**/*.json*

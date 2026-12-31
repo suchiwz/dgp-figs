@@ -1,12 +1,12 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DGP 教材图片</title>
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="bunny/studio.css"><link rel="stylesheet" href="book.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="studio/studio.css"><link rel="stylesheet" href="book.css">
 <link rel="stylesheet" href="studio-ui.css">
 <script>document.documentElement.dataset.theme=localStorage.getItem('studio-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')</script>
 <body><div id="warning" role="alert" hidden></div>
 <main>
 <aside id="catalog"><h3><span>DGP 教材图片</span><button class="fold" aria-controls="catalog" aria-label="折叠项目栏"></button></h3><div id="figures"></div>
-<div id="progress"><div><span>验收进度</span><b id="count"></b></div><progress max="8" value="0"></progress><button id="review">统一验收</button></div></aside>
+<div id="progress"><div><span>验收进度</span><b id="count"></b></div><progress max="1" value="0"></progress><button id="review">统一验收</button></div></aside>
 <aside id="left"><h3><span>模型结构 <small id="total"></small></span><button class="fold" aria-controls="left" aria-label="折叠模型栏"></button></h3><div id="tree"></div><div id="selection"><button id="isolate">独显所选</button><button id="showAll">全部显示</button></div><div id="stats"></div></aside>
 <article><div id="tools">
 <div id="modes"><button data-mode="gpu">WebGPU</button><button data-mode="mesh">Mesh Viewer</button></div>
@@ -56,4 +56,4 @@
 <label id="shadowOption" hidden>保留地面投影<input type="checkbox" id="keepShadow"></label>
 <div class="actions"><output id="dimensions"></output><button type="button" id="dismiss">取消</button><button id="confirm">导出</button></div>
 </form></dialog>
-<script type="module" src="bunny/editor.js"></script></body></html>
+<script type="module" src="studio/editor.js"></script></body></html>

@@ -1,17 +1,22 @@
-import {openPages} from '../WebUI/bunny/pages.js';
-import {makeProfile,applyProfile,validateProfile,labels} from '../WebUI/bunny/profiles.js';
-import {lightRig,kelvin,reflectionPanels} from '../WebUI/bunny/lighting.js';
+import {openPages} from '../WebUI/studio/pages.js';
+import {makeProfile,applyProfile,validateProfile,labels} from '../WebUI/studio/profiles.js';
+import {lightRig,kelvin,reflectionPanels} from '../WebUI/studio/lighting.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newBook,upgradePalette,resetLighting,capture,applyTemplate,updateTemplate,picture} from '../WebUI/bunny/book.js';
-import {switchTone} from '../WebUI/bunny/tones.js';
-import {readFileSync} from 'node:fs';
-import {formats,defaults,figures,chapters} from '../WebUI/bunny/projects.js';
+import {newBook,upgradePalette,resetLighting,capture,applyTemplate,updateTemplate,picture} from '../WebUI/studio/book.js';
+import {switchTone} from '../WebUI/studio/tones.js';
+import {readFileSync,writeFileSync,existsSync,mkdtempSync,rmSync,cpSync} from 'node:fs';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {tmpdir} from 'node:os';
+import {workspace} from '../scripts/workspace.mjs';
+import {resolveModels,modelPaths} from '../WebUI/studio/manifest.js';
+import {formats,defaults,figures,chapters} from '../WebUI/studio/projects.js';
 
 test('Independent project cameras, named meshes and shared base',()=>{
  const {projects:p}=newBook();
- assert.deepEqual(formats,['10.1','10.7','10.8','9.1','9.2','9.3','9.4','9.5']);
- assert.deepEqual(p.map(s=>s.objects.length),[4,4,5,4,3,2,5,2]);
+ assert.deepEqual(formats.slice(0,8),['10.1','10.7','10.8','9.1','9.2','9.3','9.4','9.5']);
+ assert.deepEqual(p.slice(0,8).map(s=>s.objects.length),[4,4,5,4,3,2,5,2]);
  assert.equal(p[0].objects[0].kind,p[1].objects[3].kind);
  assert.equal(p[0].objects[0].matId,p[1].objects[3].matId);
  p[0].camera.pan[0]=12;
@@ -163,9 +168,9 @@ test('A portable gold scene can return to the original warm palette',()=>{
  }
 });
 
-test('All figures start with the white-background satin preset and original wire weights',()=>{
+test('The eight initial figures start with the white-background satin preset and original wire weights',()=>{
  const {projects,library}=newBook();
- for(const scene of projects){
+ for(const scene of projects.slice(0,8)){
   const warm=defaults(scene.id,'original');
   assert.equal(scene.tone,'satin');
   assert.equal(scene.envId,'satin');
@@ -209,11 +214,12 @@ test('The warm starter migrates only once and preserves custom palettes and came
 });
 
 test('The denoising figures use the 16 result grids in PDF order and valid topology',()=>{
- const data=JSON.parse(readFileSync(new URL('../WebUI/chapters/meshes/9.json',import.meta.url)));
- assert.deepEqual(chapters[0].items.map(p=>p.figure),['9.1','9.2','9.3','9.4','9.5']);
+ const original=['9.1','9.2','9.3','9.4','9.5'].map(f=>figures[formats.indexOf(f)]);
+ const data=Object.fromEntries(original.flatMap(p=>Object.entries(p.assets).map(([kind,{path}])=>[kind,JSON.parse(readFileSync(new URL('../WebUI/'+path,import.meta.url)))])));
+ assert.deepEqual(original.map(p=>p.figure),['9.1','9.2','9.3','9.4','9.5']);
  const fields=['noisy light medium over','noisy uniform cotangent','noisy filtered','noisy k5 k20 k100 k500','noisy optimized'];
  assert.equal(Object.keys(data).length,16);
- for(const [i,p] of chapters[0].items.entries()){
+ for(const [i,p] of original.entries()){
   assert.deepEqual(p.objects.map(o=>o.kind.split('_').at(-1)),fields[i].split(' '));
   assert.equal(p.annotations,undefined);
   assert.equal(defaults(formats.indexOf(p.figure)).global.shadow,true);
@@ -232,7 +238,7 @@ test('Upgrading an existing workspace and importing a legacy backup preserve unr
  book.projects[0].camera.pan[0]=1.23;
  const before=structuredClone(book.projects);
  upgradePalette(book);upgradePalette(book);
- assert.equal(book.projects.length,8);
+ assert.equal(book.projects.length,formats.length);
  assert.deepEqual(book.projects.slice(0,3),before);
  const p=makeProfile('chapter','backup',book.projects[0],book.projects);
  p.data=p.data.slice(0,3);
@@ -380,4 +386,73 @@ test('Pages still opens published projects if storage is unavailable',()=>{
  const {book,saveLibrary}=openPages(()=>{},store);
  assert.deepEqual(book,newBook());
  assert.equal(saveLibrary(),false);
+});
+
+test('Figure-local meshes override only their own chapter asset',()=>{
+ const chapter=chapters.find(c=>c.chapter===10),[a,b]=figures;
+ assert.ok(modelPaths.length>=20);
+ const local={...a,models:{'100':{file:'example.json',faces:12}}};
+ const own=resolveModels(chapter,local);
+ assert.equal(own['100'].path,'chapters/10/figures/10.1/models/example.json');
+ assert.equal(b.assets['100'].path,'chapters/10/models/bunny_100.json');
+ assert.deepEqual(own['010'],b.assets['010']);
+ local.models['100'].file='../private.json';
+ assert.throws(()=>resolveModels(chapter,local));
+});
+test('Restoring a chapter only returns the listed projects, independent of order',()=>{
+ const {projects}=newBook();
+ const nine=projects.filter(p=>formats[p.id].startsWith('9.'));
+ const profile=makeProfile('chapter','nine',nine[0],nine.toReversed());
+ const result=applyProfile(profile,projects,0,true);
+ assert.deepEqual(result.map(p=>formats[p.id]),nine.map(p=>formats[p.id]));
+});
+function scratch(t){
+ const dir=mkdtempSync(join(tmpdir(),'dgp-test-'));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ return dir;
+}
+test('Per-figure saves and conflicts do not write sibling projects or the library',t=>{
+ const dir=scratch(t),{put,state}=workspace(dir);
+ const a=structuredClone(state.projects[0]),b=structuredClone(state.projects[3]);
+ a.camera.pan[0]=12;b.global.exposure=.5;
+ assert.equal(put('10.1',{revision:0,value:a}).status,200);
+ assert.equal(existsSync(join(dir,'9')),false);
+ assert.equal(existsSync(join(dir,'library.json')),false);
+ assert.equal(put('10.1',{revision:0,value:a}).status,409);
+ assert.equal(put('9.1',{revision:0,value:b}).status,200);
+ assert.equal(put('9.1',{revision:1,value:a}).status,400);
+ assert.equal(put('../9.1',{revision:0,value:b}).status,400);
+ const reloaded=workspace(dir).state;
+ assert.equal(reloaded.projects[0].camera.pan[0],12);
+ assert.equal(reloaded.projects[3].global.exposure,.5);
+ assert.equal(reloaded.revisions['9.2'],0);
+ assert.deepEqual(reloaded.projects[4],defaults(4));
+});
+test('v1 workspace migration preserves the original file and never replays over edits',t=>{
+ const dir=scratch(t),old=newBook();
+ old.projects[1].approved=true;
+ old.projects[0].camera.yaw=.125;
+ old.library.push(capture(old.projects[0],'camera','view','unique'));
+ const file=join(dir,'workspace.json'),snapshot=JSON.stringify(old);
+ writeFileSync(file,snapshot);
+ const {state,put}=workspace(dir);
+ assert.equal(state.projects[1].approved,true);
+ assert.equal(state.projects[0].camera.yaw,.125);
+ assert.equal(state.library.at(-1).id,'unique');
+ state.projects[0].camera.yaw=.5;
+ assert.equal(put('10.1',{revision:0,value:state.projects[0]}).status,200);
+ assert.equal(workspace(dir).state.projects[0].camera.yaw,.5);
+ assert.equal(readFileSync(file,'utf8'),snapshot);
+});
+
+test('A missing project is reported without hiding healthy sibling figures',async t=>{
+ const dir=scratch(t);
+ cpSync(new URL('../WebUI/chapters/',import.meta.url),join(dir,'chapters'),{
+  recursive:true,filter:path=>!path.endsWith('models')&&!path.endsWith('9.2')
+ });
+ cpSync(new URL('../WebUI/studio/manifest.js',import.meta.url),join(dir,'studio','manifest.mjs'));
+ const catalog=await import(pathToFileURL(join(dir,'studio','manifest.mjs')));
+ assert.deepEqual(catalog.formats,formats.filter(f=>f!=='9.2'));
+ assert.equal(catalog.manifestErrors.length,1);
+ assert.match(catalog.manifestErrors[0],/9[.]2/);
 });

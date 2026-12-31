@@ -1,5 +1,5 @@
 import {switchTone} from './tones.js';
-import {chapterEdition,restoreFloor,defaultTone,defaults,formats,libraryDefaults} from './projects.js';
+import {figures,restoreFloor,defaultTone,defaults,formats,libraryDefaults} from './projects.js';
 const env='reflection panelAngle panelSpread keyOn fillOn rimOn bg environment ambient exposure direction elevation intensity softness keyColor fill fillAz fillEl fillSize fillColor rim rimAz rimEl rimSize rimColor shadow'.split(' ');
 const mat='color ink rough spec metal coat coatRough opacity width'.split(' ');
 const extract=(obj,keys)=>Object.fromEntries(keys.map(key=>[key,obj[key]]));
@@ -20,7 +20,7 @@ export function capture(s,scope,name,id=crypto.randomUUID()){
 }
 export function materialFor(t,kind){
  if(t.byKind?.[kind])return t.byKind[kind];
- if(kind.startsWith('ch9_')&&t.byKind?.['100']){
+ if(kind!=='platform'&&t.byKind?.['100']){
   const {width,opacity,...surface}=t.byKind['100'];
   return surface;
  }
@@ -72,7 +72,8 @@ export function upgradePalette(book){
    restoreFloor(s);
    s.approved=false;
   }
-  const outdated=formats[s.id].startsWith('10.')&&s.edition!==chapterEdition;
+  const chapterEdition=figures[s.id].edition;
+  const outdated=chapterEdition&&s.edition!==chapterEdition;
   if(outdated){
    s.edition=chapterEdition;
    if(formats[s.id]==='10.8'){
@@ -125,25 +126,35 @@ export function picture(s){
  scene.objects=s.objects.map(({matId,...o})=>o);
  return JSON.stringify(scene);
 }
+// Each figure and the library have independent revisions and write queues.
 export function storage(book,notify){
- let saved=JSON.stringify([book.projects,book.library]),pending,writing=false,timer;
- async function flush(){
-  if(writing||!pending)return;
-  writing=true;
-  const json=pending;pending=null;
-  try{
-   const [projects,library]=JSON.parse(json);
-   const res=await fetch('/api/book',{method:'PUT',headers:{'Content-Type':'application/json'},keepalive:json.length<48000,body:JSON.stringify({projects,library,revision:book.revision})});
-   if(!res.ok)throw Error(res.status===409?'版本冲突，请刷新':'保存失败');
-   book.revision=(await res.json()).revision;
-   saved=json;notify();
-  }catch(err){notify(err.message);pending=null}
-  finally{writing=false;if(pending)flush()}
- }
- window.addEventListener('pagehide',flush);
- return ()=>{
-  const json=JSON.stringify([book.projects,book.library]);
-  if(json===saved&&!writing){pending=null;notify();return}
-  pending=json;clearTimeout(timer);timer=setTimeout(flush,180);
- };
+ const errors=new Map();
+ const queues=[...formats,'library'].map((key,id)=>{
+  const current=()=>JSON.stringify(key==='library'?book.library:book.projects[id]);
+  let saved=current(),writing=false,timer;
+  async function flush(){
+   if(writing)return;
+   const json=current();
+   if(json===saved)return;
+   writing=true;
+   try{
+    const res=await fetch('/api/book/'+key,{method:'PUT',headers:{'Content-Type':'application/json'},
+     keepalive:json.length<48000,body:JSON.stringify({value:JSON.parse(json),revision:book.revisions[key]})});
+    if(!res.ok)throw Error(res.status===409?'版本冲突，请刷新':'保存失败');
+    book.revisions[key]=(await res.json()).revision;
+    saved=json;errors.delete(key);
+   }catch(error){errors.set(key,key+' '+error.message)}
+   finally{
+    writing=false;
+    notify([...book.issues,...errors.values()].join(' · '));
+    if(json!==current())flush();
+   }
+  }
+  return {flush,schedule(){
+   clearTimeout(timer);
+   if(!writing&&current()!==saved)timer=setTimeout(flush,180);
+  }};
+ });
+ window.addEventListener('pagehide',()=>queues.forEach(q=>q.flush()));
+ return ()=>queues.forEach(q=>q.schedule());
 }

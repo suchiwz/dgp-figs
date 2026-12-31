@@ -1,5 +1,6 @@
 import {extractGeometry} from '../ui/mesh_viewer_geometry.js';
-import {bunnyKeys,settings} from './projects.js';
+import {modelPaths} from './manifest.js';
+import {modelFor,settings} from './projects.js';
 const vs=`#version 300 es
 layout(location=0) in vec3 pos;
 layout(location=1) in vec3 normal;
@@ -83,12 +84,16 @@ export async function renderer(v,geometry={},indexed={}){
   for(const a of vertices)a.forEach((x,j)=>{lo[j]=Math.min(lo[j],x);hi[j]=Math.max(hi[j],x)});
   build(k,vertices.map(([x,y,z])=>[x-(lo[0]+hi[0])/2,z-lo[2],(lo[1]+hi[1])/2-y].map(t=>t/(hi[2]-lo[2]))),triIndices);
  }
- await Promise.all([
-  ...bunnyKeys.map(async k=>mesh(k,await (await fetch('bunny/bunny_'+k+'.json',{cache:'no-cache'})).json())),
-  fetch('chapters/meshes/9.json',{cache:'no-cache'}).then(r=>r.json()).then(data=>{
-   for(const [k,payload] of Object.entries(data))mesh(k,payload);
-  })
- ]);
+ await Promise.all(modelPaths.map(async path=>{
+  try{
+   const response=await fetch(path,{cache:'no-cache'});
+   if(!response.ok)throw Error(response.status);
+   mesh(path,await response.json());
+  }catch(error){
+   delete indexed[path];delete geometry[path];
+   console.error('无法加载模型',path,error);
+  }
+ }));
  build('platform',Array.from({length:8},(_,i)=>[(i&1?1:-1)*1.25,(i&2?1:-1)*.08,(i&4?1:-1)*6.5]),[0,1,3,0,3,2,4,6,7,4,7,5,0,4,5,0,5,1,2,3,7,2,7,6,0,2,6,0,6,4,1,5,7,1,7,3]);
  return function draw(scene,point=null,output=null){
   const c=v.canvas,ratio=Math.min(2,devicePixelRatio);
@@ -107,7 +112,7 @@ export async function renderer(v,geometry={},indexed={}){
   for(const k of ['ambient','intensity'])gl.uniform1f(u[k],g[k]);
   objects.forEach((o,i)=>{
    if(!o.visible)return;
-   const m=meshes[o.kind];
+   const m=meshes[modelFor(scene,o).path];
    gl.bindVertexArray(m.vao);gl.uniform1f(u.pick,point?(i+1)*32:0);
    gl.uniform3fv(u.offset,o.position);gl.uniform1f(u.angle,o.yaw*rad);gl.uniform1f(u.scale,o.scale*(o.kind==='platform'?1:o.height));
    gl.uniform3fv(u.color,rgb(o.color));gl.uniform3fv(u.ink,rgb(o.ink));

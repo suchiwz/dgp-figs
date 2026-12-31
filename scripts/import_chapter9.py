@@ -2,7 +2,7 @@
 from pathlib import Path
 import io
 import json
-import sys
+import argparse
 import zipfile
 import numpy as np
 
@@ -20,12 +20,21 @@ rows = [
     ('l0', 'L₀ 边响应稀疏化', '8.4.1_l0', ['noisy','optimized'],
      ['带噪输入','L₀ 优化输出'], 2742/1070, .35, .89, .5, 41, 20),
 ]
-out = Path(__file__).resolve().parents[1]/'WebUI'/'chapters'
-(out/'meshes').mkdir(exist_ok=True)
-items = []
-meshes = {}
-with zipfile.ZipFile(sys.argv[1]) as archive:
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('archive')
+parser.add_argument('--figure', choices=[f'9.{n}' for n in range(1, len(rows)+1)])
+parser.add_argument('--output', type=Path, default=Path(__file__).resolve().parents[1]/'WebUI'/'chapters'/'9')
+parser.add_argument('--reset-config', action='store_true', help='replace existing scene settings')
+args = parser.parse_args()
+count = 0
+with zipfile.ZipFile(args.archive) as archive:
     for number,(stem,title,group,fields,labels,aspect,width,height,cy,az,el) in enumerate(rows,1):
+        figure = f'9.{number}'
+        if args.figure and args.figure != figure:
+            continue
+        folder = args.output/'figures'/figure
+        (folder/'models').mkdir(parents=True, exist_ok=True)
+        models = {}
         src = np.load(io.BytesIO(archive.read(f'fig{group}/mesh_data.npz')), allow_pickle=False)
         faces = src['faces']
         yaw, elev = np.radians([az,el])
@@ -44,7 +53,10 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
             if not (np.isfinite(v).all() and faces.min()>=0 and faces.max()<len(v)):
                 raise ValueError(group)
             key = f'ch9_{stem}_{k}'
-            meshes[key] = dict(vertices=src[k].tolist(),triIndices=faces.flatten().tolist())
+            models[key] = dict(file=k+'.json',faces=len(faces))
+            mesh = dict(vertices=src[k].tolist(),triIndices=faces.flatten().tolist())
+            (folder/'models'/(k+'.json')).write_text(json.dumps(mesh,separators=(',',':'))+'\n',encoding='utf8')
+            count += 1
             origin = (v.min(0)+v.max(0))/2
             origin[1] = v[:,1].min()
             cx = (i+.5)/len(fields)
@@ -65,10 +77,11 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
         # Reclaim the former label margin and leave room for the penumbra.
         pan_y = [.23, .22, -.05, .22, -.025][number-1]
         distance = [3.16, 3.0, 3.15, 3.32, 3.25][number-1]
-        items.append(dict(figure=f'9.{number}',title=title,file=f'fig_9_{number}_{stem}',objects=objects,
+        project = dict(figure=figure,title=title,file=f'fig_9_{number}_{stem}',objects=objects,
             legacyBottoms=previous,aspect=aspect,ground=ground,ortho=True,roll=0,fov=31,
             camera=dict(pan=[0,pan_y,0],distance=distance,yaw=yaw,pitch=-elev),
-            **{'global':dict(cyclesSamples=128,samples=32,res=1,size=2400,textbook=True,paper=True)}))
-(out/'9.json').write_text(json.dumps(dict(chapter=9,items=items),ensure_ascii=False,indent=2)+'\n',encoding='utf8')
-(out/'meshes'/'9.json').write_text(json.dumps(meshes,separators=(',',':'))+'\n',encoding='utf8')
-print(len(items),'figures,',len(meshes),'mesh instances')
+            **{'global':dict(cyclesSamples=128,samples=32,res=1,size=2400,textbook=True,paper=True)},models=models)
+        config = folder/'project.json'
+        if args.reset_config or not config.exists():
+            config.write_text(json.dumps(project,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+print(count,'mesh instances')

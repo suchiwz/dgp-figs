@@ -1,0 +1,145 @@
+{
+  "library": [
+    {
+      "id": "base",
+      "name": "暖灰摄影棚",
+      "scope": "both",
+      "light": {
+        "bg": "#ffffff",
+        "environment": "#a4a4ae",
+        "ambient": 0.85,
+        "exposure": -0.19,
+        "direction": -69,
+        "elevation": 66,
+        "intensity": 1,
+        "softness": 0.125,
+        "keyColor": "#ffffff",
+        "fill": 0.82,
+        "fillAz": -63.435,
+        "fillEl": 28.216,
+        "fillSize": 0.76,
+        "fillColor": "#ffffff",
+        "rim": 1.02,
+        "rimAz": 174.29,
+        "rimEl": 44.858,
+        "rimSize": 0.6,
+        "rimColor": "#ffffff",
+        "shadow": true,
+        "ao": 1.12
+      },
+      "byKind": {
+        "100": {
+          "color": "#e6dcd3",
+          "ink": "#4f4945",
+          "rough": 0.32,
+          "spec": 0.48,
+          "metal": 0,
+          "coat": 0.078,
+          "opacity": 0.32,
+          "width": 1.1
+        },
+        "010": {
+          "color": "#e6dcd3",
+          "ink": "#4f4945",
+          "rough": 0.33,
+          "spec": 0.46,
+          "metal": 0,
+          "coat": 0.07,
+          "opacity": 0.64,
+          "width": 1.1
+        },
+        "001": {
+          "color": "#e6dcd3",
+          "ink": "#4f4945",
+          "rough": 0.3,
+          "spec": 0.48,
+          "metal": 0,
+          "coat": 0.085,
+          "opacity": 0.82,
+          "width": 1.1
+        },
+        "0001": {
+          "color": "#e6dcd3",
+          "ink": "#4f4945",
+          "rough": 0.32,
+          "spec": 0.32,
+          "metal": 0,
+          "coat": 0.04,
+          "opacity": 0.9,
+          "width": 1.1
+        }
+      }
+    },
+    {
+      "id": "satin",
+      "name": "白底缎金",
+      "scope": "both",
+      "light": {
+        "bg": "#ffffff",
+        "environment": "#a29889",
+        "ambient": 0.39,
+        "exposure": -0.22,
+        "direction": 12,
+        "elevation": 56,
+        "intensity": 1.47,
+        "softness": 0.59,
+        "keyColor": "#fafcff",
+        "fill": 0.26,
+        "fillAz": -63.435,
+        "fillEl": 28.216,
+        "fillSize": 0.76,
+        "fillColor": "#fff8ec",
+        "rim": 0.46,
+        "rimAz": 174.29,
+        "rimEl": 44.858,
+        "rimSize": 0.6,
+        "rimColor": "#fff6dd",
+        "shadow": true,
+        "ao": 1.12
+      },
+      "byKind": {
+        "100": {
+          "color": "#f8db88",
+          "ink": "#39280e",
+          "rough": 0.37,
+          "spec": 0.86,
+          "metal": 0.015,
+          "coat": 0.48,
+          "opacity": 0.32,
+          "width": 1.1
+        },
+        "010": {
+          "color": "#f8db88",
+          "ink": "#39280e",
+          "rough": 0.37,
+          "spec": 0.86,
+          "metal": 0.015,
+          "coat": 0.48,
+          "opacity": 0.64,
+          "width": 1.1
+        },
+        "001": {
+          "color": "#f8db88",
+          "ink": "#39280e",
+          "rough": 0.37,
+          "spec": 0.86,
+          "metal": 0.015,
+          "coat": 0.48,
+          "opacity": 0.82,
+          "width": 1.1
+        },
+        "0001": {
+          "color": "#f8db88",
+          "ink": "#39280e",
+          "rough": 0.37,
+          "spec": 0.86,
+          "metal": 0.015,
+          "coat": 0.48,
+          "opacity": 0.9,
+          "width": 1.1
+        }
+      }
+    }
+  ],
+  "defaultTone": "satin"
+}
