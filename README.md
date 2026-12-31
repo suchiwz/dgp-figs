@@ -51,7 +51,7 @@ node server.cjs
 | [9.4](https://suchiwz.github.io/dgp-figs/#9.4) | Laplacian 谱截断 | 带噪、K = 5、20、100、500 |
 | [9.5](https://suchiwz.github.io/dgp-figs/#9.5) | L₀ 边响应稀疏化 | 带噪、优化结果 |
 
-视窗的「标注」按钮控制子图文字或箭头，导出时会按最终分辨率绘制。图 9.5 按教材保留无标注版式。切换到暖灰陶瓷可对照教材色调。总图题和正文由教材排版保留。旧版三个项目的备份只会还原第十章。
+第九章画面只包含网格模型及地面投影，文字与箭头交给教材排版。透明 PNG 可选择保留地面投影。切换到暖灰陶瓷可对照教材色调。总图题和正文由教材排版保留。旧版三个项目的备份只会还原第十章。
 
 [第九章项目定义](WebUI/chapters/9.json) 和 [模型数据](WebUI/chapters/meshes/9.json) 已随项目提供。只有重新生成数据时才需要 Python、NumPy 和原始数据包。运行 `python scripts/import_chapter9.py chapter4_render_mesh_data.zip` 读取各组 NPZ，不执行压缩包内的脚本。
 

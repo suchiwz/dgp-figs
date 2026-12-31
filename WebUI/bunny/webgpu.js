@@ -146,7 +146,7 @@ export async function createStudio(v,data,canvas,failed){
   values.set([0,s.ground-.002,0,1],152);
   queue.writeBuffer(lens,0,new Float32Array([(ortho?span:2*Math.tan(s.fov*rad*.5))/h,+ortho,g.shadow&&!s.diagnostic?1:0,i,g.contact??1,g.radius??.36,0,0]));
   queue.writeBuffer(uniform,0,values);
-  return !g.paper&&(ortho||g.studio)&&g.shadow&&(ortho?back[1]>.0001:eye[1]>s.ground)&&(!s.transparent||s.keepShadow);
+  return (ortho||g.studio||g.paper)&&g.shadow&&(ortho?back[1]>.0001:eye[1]>s.ground)&&(!s.transparent||s.keepShadow);
  }
  const attachment=(view,loadOp='clear',clearValue=[0,0,0,0])=>({view,loadOp,storeOp:'store',clearValue});
  function sample(s,w,h,i,last){

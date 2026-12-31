@@ -188,7 +188,7 @@ for o in cfg['objects']:
  material(ob,o)
 # Parallel rays can point upward even if the nominal camera is above the floor.
 floor_visible=z.z>.0001 if cfg['ortho'] else cam.location.z>cfg['ground']
-if (cfg['ortho'] or studio) and g['shadow'] and not g.get('paper'):
+if (cfg['ortho'] or studio or g.get('paper')) and g['shadow']:
  bpy.ops.mesh.primitive_plane_add(size=120,location=(0,0,cfg['ground']-.002))
  if (studio or textbook) and not (cfg.get('transparent') and cfg.get('keepShadow')) and not g.get('overview') and g['bg']=='#ffffff':
   floor=bpy.context.object

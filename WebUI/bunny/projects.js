@@ -23,6 +23,21 @@ export function defaults(id,tone=defaultTone){
  switchTone(scene,tone);
  return scene;
 }
+// Legacy chapter 9 placed each result at the centre of a labelled cell.
+// Only translate unedited heights and an unedited camera from that layout.
+export function restoreFloor(s,moveObjects=true,moveView=true){
+ const ref=figures[s.id];
+ if(!ref.legacyBottoms)return;
+ s.ground=ref.ground;
+ if(moveObjects)s.objects.forEach((o,i)=>{
+  if(o.position[1]===ref.legacyBottoms[i])o.position[1]=ref.ground;
+ });
+ const c=s.camera;
+ if(moveView&&c.distance===3&&c.pan.every(x=>x===0)&&c.yaw===ref.camera.yaw&&c.pitch===ref.camera.pitch){
+  s.camera=structuredClone(ref.camera);
+ }
+ delete s.showLabels;
+}
 export function viewScale(s,aspect){
  return Math.max(1,s.aspect/aspect);
 }

@@ -6,7 +6,7 @@ import sys
 import zipfile
 import numpy as np
 
-# PDF page order, aspect (including the subcaptions), projected width and height
+# PDF page order, aspect, projected width and height
 # available to each experiment. All outputs of an experiment share one scale.
 rows = [
     ('smoothing', '光滑强度对比', '8.1_smoothing', ['noisy','light','medium','over'],
@@ -56,14 +56,18 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
                 height=round(np.ptp(v[:,1])*scale,8),scale=1,yaw=0,visible=True,wire=True,
                 smooth=number in (2,4),normalFilter=0,normalBlend=.22 if number==1 and i>0 else 0,
                 shadowReach=0,cast=True,width=.86,opacity=.31 if number in (3,5) else .22,coatRough=.23))
-        annotations = {}
-        if number in (1,2,4):
-            captions = [f'({chr(97+i)}) {label}' for i,label in enumerate(labels)] if number==1 else labels
-            annotations = dict(captions=captions,baseline=.933,fontsize=.0215 if number==1 else .019)
-        if number==3: annotations = dict(arrow=True)
+        # Use one floor per comparison. The mesh loader anchors each mesh at its
+        # minimum Z. Translate the instances without altering their scale.
+        previous = [o['position'][1] for o in objects]
+        ground = min(previous)
+        for o in objects:
+            o['position'][1] = ground
+        # Reclaim the former label margin and leave room for the penumbra.
+        pan_y = [.23, .22, -.05, .22, -.025][number-1]
+        distance = [3.16, 3.0, 3.15, 3.32, 3.25][number-1]
         items.append(dict(figure=f'9.{number}',title=title,file=f'fig_9_{number}_{stem}',objects=objects,
-            annotations=annotations,aspect=aspect,ground=-2,ortho=True,roll=0,fov=31,
-            camera=dict(pan=[0,0,0],distance=span,yaw=yaw,pitch=-elev),
+            legacyBottoms=previous,aspect=aspect,ground=ground,ortho=True,roll=0,fov=31,
+            camera=dict(pan=[0,pan_y,0],distance=distance,yaw=yaw,pitch=-elev),
             **{'global':dict(cyclesSamples=128,samples=32,res=1,size=2400,textbook=True,paper=True)}))
 (out/'9.json').write_text(json.dumps(dict(chapter=9,items=items),ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 (out/'meshes'/'9.json').write_text(json.dumps(meshes,separators=(',',':'))+'\n',encoding='utf8')

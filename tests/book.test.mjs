@@ -214,9 +214,9 @@ test('The denoising figures use the 16 result grids in PDF order and valid topol
  assert.equal(Object.keys(data).length,16);
  for(const [i,p] of chapters[0].items.entries()){
   assert.deepEqual(p.objects.map(o=>o.kind.split('_').at(-1)),fields[i].split(' '));
-  const {annotations:a}=p;
-  if(a.captions)assert.equal(a.captions.length,p.objects.length);
-  assert.equal(!!a.arrow,i===2);
+  assert.equal(p.annotations,undefined);
+  assert.equal(defaults(formats.indexOf(p.figure)).global.shadow,true);
+  assert.ok(p.objects.every(o=>o.position[1]===p.ground&&o.cast));
   for(const o of p.objects){
    const {vertices,triIndices}=data[o.kind];
    assert.equal(triIndices.length,3*o.faces);
@@ -239,14 +239,40 @@ test('Upgrading an existing workspace and importing a legacy backup preserve unr
  p.data[1]=p.data[0];
  assert.throws(()=>validateProfile(p));
 });
-test('Chapter 9 labels and the fifth spectral mesh survive a portable round trip',()=>{
+test('Chapter 9 exports omit labels and preserve the fifth spectral mesh',()=>{
  const {projects}=newBook();
  const i=formats.indexOf('9.4'),s=projects[i];
- s.showLabels=false;s.objects[4].visible=false;
+ s.objects[4].visible=false;
  const p=makeProfile('scene','spectral',s,projects);
  const [restored]=applyProfile(p,newBook().projects,i);
- assert.equal(restored.showLabels,false);
+ assert.ok(!Object.hasOwn(p.data,"showLabels"));
  assert.equal(restored.objects[4].kind,'ch9_spectral_k500');
  assert.equal(restored.objects[4].visible,false);
- assert.equal(figures[i].annotations.captions[4],'K = 500');
+
+});
+
+test('Legacy chapter 9 layouts migrate to the floor once and ignore obsolete captions',()=>{
+ const book=newBook();
+ const i=formats.indexOf('9.4'),s=book.projects[i],ref=figures[i];
+ s.ground=-2;s.approved=true;s.showLabels=true;
+ s.camera.distance=3;s.camera.pan=[0,0,0];
+ s.objects.forEach((o,j)=>o.position[1]=ref.legacyBottoms[j]);
+ const file=makeProfile('scene','legacy',s,book.projects);
+ file.data.showLabels=true;
+ const [imported]=applyProfile(file,book.projects,i);
+ assert.deepEqual(imported.camera,ref.camera);
+ assert.ok(imported.objects.every(o=>o.position[1]===ref.ground));
+ assert.ok(!Object.hasOwn(imported,'showLabels'));
+ s.objects[1].position[1]+=.32;s.camera.pan[0]=.7;
+ const custom=s.objects[1].position[1];
+ upgradePalette(book);
+ assert.equal(s.ground,ref.ground);
+ assert.equal(s.objects[2].position[1],ref.ground);
+ assert.equal(s.objects[1].position[1],custom);
+ assert.equal(s.camera.pan[0],.7);
+ assert.equal(s.approved,false);
+ assert.equal(s.showLabels,undefined);
+ const copy=structuredClone(book);
+ upgradePalette(book);
+ assert.deepEqual(book,copy);
 });
