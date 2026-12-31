@@ -1,6 +1,6 @@
 # DGP 教材图片 · 数字几何处理
 
-[打开在线工作台](https://suchiwz.github.io/dgp-figs/) · [查看章节工程](WebUI/chapters) · [构建与部署记录](https://github.com/suchiwz/dgp-figs/actions/workflows/pages.yml) · [AI 协作指南](agent.md)
+[打开在线工作台](https://suchiwz.github.io/dgp-figs/) · [查看章节工程](WebUI/chapters) · [构建与部署记录](https://github.com/suchiwz/dgp-figs/actions/workflows/pages.yml) · [AI 协作指南](AGENTS.md)
 
 这是一套供《数字几何处理》教材作者共同使用的三维插图工程。**请各章作者把负责章节的原始三维数据提交到对应章节目录，并用仓库内的渲染工程制作插图。** 同一套材质、灯光和导出工具让各章的插图风格一致。保留原始数据和场景配置，其他作者就能复现结果、比较不同方法，或在排版变化后重新出图。
 
