@@ -1,3 +1,4 @@
+import {openPages} from '../WebUI/bunny/pages.js';
 import {makeProfile,applyProfile,validateProfile,labels} from '../WebUI/bunny/profiles.js';
 import {lightRig,kelvin,reflectionPanels} from '../WebUI/bunny/lighting.js';
 import test from 'node:test';
@@ -328,4 +329,55 @@ test('One gold and three warm bunnies upgrade independently even after the old m
   upgradePalette(book);
   assert.equal(a.objects[2].color,'#e6dcd3');
  }
+});
+
+function browserStore(previous){
+ const data=new Map([['dgp-figs:workspace:v1',JSON.stringify(previous)]]);
+ return {data,getItem:key=>data.get(key)??null,setItem:(key,value)=>data.set(key,value)};
+}
+test('Pages ignores old project state and opens saved profiles only on demand',()=>{
+ const old=newBook(),s=old.projects[0];
+ s.camera.pan[0]=20;
+ s.objects[1].color='#ffffff';
+ s.global.exposure=1.7;
+ old.library.push(capture(s,'camera','Saved camera','cam'));
+ const profile=makeProfile('scene','Saved scene',s,old.projects);
+ old.library.push({id:'saved',scope:'package',profile});
+ const store=browserStore(old);
+ const {book,saveLibrary}=openPages(()=>{},store);
+ assert.deepEqual(book.projects,newBook().projects);
+ assert.deepEqual(book.library.at(-1).profile,profile);
+ assert.equal(book.library.at(-2).view.camera.pan[0],20);
+ book.projects[0].camera.pan[0]=5;
+ assert.equal(store.data.size,1);
+ assert.deepEqual(openPages(()=>{},store).book.projects,newBook().projects);
+ book.library.push(capture(book.projects[0],'camera','New camera','second'));
+ assert.equal(saveLibrary(),true);
+ assert.deepEqual(JSON.parse(store.getItem('dgp-figs:library:v2')).map(e=>e.id),['cam','saved','second']);
+ const fresh=openPages(()=>{},store);
+ assert.deepEqual(fresh.book.projects,newBook().projects);
+ assert.equal(fresh.book.library.at(-1).view.camera.pan[0],5);
+ fresh.book.library=newBook().library;
+ assert.equal(fresh.saveLibrary(),true);
+ assert.deepEqual(openPages(()=>{},store).book,newBook());
+});
+test('Pages separates edited factory presets and merges explicit saves from other tabs',()=>{
+ const old=newBook();
+ old.library[0].name='Earlier';
+ const store=browserStore(old);
+ const a=openPages(()=>{},store),b=openPages(()=>{},store);
+ assert.equal(a.book.library[0].name,newBook().library[0].name);
+ assert.match(a.book.library.at(-1).name,/Earlier/);
+ for(const [tab,id] of [[a,'first'],[b,'second']]){
+  tab.book.library.push(capture(tab.book.projects[0],'light',id,id));
+  assert.equal(tab.saveLibrary(),true);
+ }
+ const saved=openPages(()=>{},store).book.library;
+ assert.deepEqual(saved.slice(-2).map(t=>t.id),['first','second']);
+});
+test('Pages still opens published projects if storage is unavailable',()=>{
+ const store={getItem(){throw new Error('blocked')}};
+ const {book,saveLibrary}=openPages(()=>{},store);
+ assert.deepEqual(book,newBook());
+ assert.equal(saveLibrary(),false);
 });

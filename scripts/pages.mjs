@@ -26,11 +26,26 @@ for(const dir of ['bunny','chapters']){
   imports[path]=versioned(path);
  }
 }
-const html=page.replace('<html lang=', '<html data-pages lang=')
+const template=page.replace('<html lang=', '<html data-pages lang=')
  .replace(/href="([^"]+\.css)"/g,(_,path)=>'href="'+versioned(path)+'"')
  .replace('<script type="module" src="bunny/editor.js">',
   '<script type="importmap">'+JSON.stringify({imports})+'</script>\n'+
-  '<script type="module" src="'+imports['./bunny/editor.js']+'">');
+  `<script type="module">
+const url=new URL(location.href);
+let latest;
+try{
+ const response=await fetch('./release.txt?t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(3000)});
+ if(response.ok)latest=(await response.text()).trim();
+}catch{}
+if(/^[a-f0-9]{16}$/.test(latest)&&latest!=='__RELEASE__'&&url.searchParams.get('v')!==latest){
+ url.searchParams.set('v',latest);
+ location.replace(url);
+}else{
+ await import('${imports['./bunny/editor.js']}');
+}`);
+const release=createHash('sha256').update(template).digest('hex').slice(0,16);
+const html=template.replace('__RELEASE__',release);
+writeFileSync(join(out,'release.txt'),release+'\n');
 writeFileSync(join(out,'index.html'),html);
 writeFileSync(join(out,'.nojekyll'),'');
 console.log(out);

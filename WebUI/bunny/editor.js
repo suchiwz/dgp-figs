@@ -1,7 +1,8 @@
 import {profileUI} from './profile-ui.js';
 import {setupTools,sections} from './tools.js';
 import {meshRenderer} from './native.js';
-import {newBook,upgradePalette,storage,resetLighting,browserKey} from './book.js';
+import {openPages} from './pages.js';
+import {newBook,upgradePalette,storage,resetLighting} from './book.js';
 import {bookUI} from './catalog.js';
 import {MeshViewerPanel} from '../ui/mesh_viewer_panel.js';
 import {satin} from './tones.js';
@@ -14,11 +15,21 @@ const v=new MeshViewerPanel(),storeKey='dgp-figs-view';
 const paths={mesh:'M2 5L10 1L18 5L18 15L10 19L2 15Z M2 5L10 10L18 5M10 10V19M2 15L10 10L18 15',eye:'M1 10Q10 -2 19 10Q10 22 1 10ZM7 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',off:'M2 2L18 18M1 10Q10 -2 19 10Q10 22 1 10Z',folder:'M1 4H8L10 6H19V17H1Z'};
 const icon=k=>'<svg viewBox="0 0 20 20"><path d="'+paths[k]+'"/></svg>';
 const browserOnly=document.documentElement.hasAttribute('data-pages');
-if(browserOnly)$('exportEngine').querySelector('[value=cycles]').remove();
-const state=browserOnly?JSON.parse(localStorage.getItem(browserKey)||'{}'):await (await fetch('/api/book')).json();
-const book=state.projects?state:newBook();
-const saveBook=storage(book,error=>{$('warning').hidden=!error;$('warning').textContent=error||''},browserOnly);
-if(state.projects)upgradePalette(book);
+const notify=error=>{$('warning').hidden=!error;$('warning').textContent=error||''};
+let book,saveBook,saveLibrary;
+if(browserOnly){
+ $('exportEngine').querySelector('[value=cycles]').remove();
+ $('engine').value='gpu';
+ ({book,saveLibrary}=openPages(notify));
+ saveBook=()=>{};
+ // A browser back/forward snapshot may contain a previous session's edits.
+ window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
+}else{
+ const state=await (await fetch('/api/book')).json();
+ book=state.projects?state:newBook();
+ saveLibrary=saveBook=storage(book,notify);
+ if(state.projects)upgradePalette(book);
+}
 const projects=book.projects;
 const gradeDefaults={contrast:1,saturation:1,highlight:0,contact:1,radius:.36};
 function fillDefaults(scene){
@@ -33,7 +44,7 @@ const passes=['渲染图','世界法线','基础色','粗糙度'];
 let syncBook=()=>{},nativeDraw,s,draw,tab='object',request,busy=false,ready=false;
 let active=formats.indexOf('9.1'),gpu=null,lamp=0,paintBall=()=>{},syncLights=()=>{};
 const isGPU=()=>$('engine').value==='gpu'&&gpu;
-try{
+if(!browserOnly)try{
  const view=JSON.parse(localStorage.getItem(storeKey));
  if(projects[view?.active]){active=view.active;$('engine').value=view.engine;$('device').value=view.device}
 }catch{}
@@ -54,7 +65,9 @@ const persist=()=>{
  s.camera={pan:[...v.cameraPan],yaw:v.orbitYaw,pitch:v.orbitPitch,distance:v.cameraDistance};
  $('undo').disabled=!history[s.id].length;
  $('redo').disabled=!future[s.id].length;
- syncBook();saveBook();
+ syncBook();
+ if(browserOnly)return;
+ saveBook();
  try{localStorage.setItem(storeKey,JSON.stringify({active:s.id,engine:$('engine').value,device:$('device').value}))}
  catch{console.warn('无法保存项目')}
 };
@@ -637,7 +650,7 @@ async function init(){
  }
  if(!mini)$('exportEngine').querySelector('[value=gpu]').disabled=true;
  ready=true;install();
- profileUI(book,()=>s,snapshot,()=>project(s.id),saveBook,browserOnly,ids=>{
+ profileUI(book,()=>s,snapshot,()=>project(s.id),saveLibrary,browserOnly,ids=>{
   const activeId=s.id;
   for(const id of ids){
    snapshot(projects[id]);
@@ -649,7 +662,7 @@ async function init(){
   project(activeId);
  });
  $('manageProfiles').disabled=false;
- syncBook=bookUI({book,get:()=>s,save:saveBook,open:project,refresh:()=>{restoreCamera(s.camera);tree();inspect();persist();update()},backup:snapshot,preview});
+ syncBook=bookUI({book,get:()=>s,save:saveBook,saveLibrary,browserOnly,open:project,refresh:()=>{restoreCamera(s.camera);tree();inspect();persist();update()},backup:snapshot,preview});
 
  window.addEventListener('hashchange',()=>{
   const id=linkedProject();
