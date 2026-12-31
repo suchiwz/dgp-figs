@@ -58,7 +58,8 @@
 <label id="gpuOptions">本机 GPU 采样<select id="gpuSamples"><option>48</option><option selected>96</option><option>128</option><option>256</option></select></label>
 <div id="offline" hidden><label>Cycles 设备<select id="device"><option value="AUTO">GPU 自动选择</option><option value="OPTIX">OptiX</option><option value="CUDA">CUDA</option><option>HIP</option><option>ONEAPI</option><option>METAL</option><option value="CPU">CPU</option></select></label><label>最大采样<input type="number" id="cyclesSamples" min="32" max="256" step="1" required></label>
 <div class="bridge"><div id="bridgeHint">使用本机 Blender 渲染，需启动 <code>node server.cjs</code>。<a target="_blank" rel="noopener" href="https://github.com/suchiwz/dgp-figs#cycles">连接说明 ↗</a></div>
-<button id="testCycles" type="button">Cycles 试渲 · 800 px</button></div></div>
+<button id="testCycles" type="button">Cycles 试渲 · 800 px</button>
+<button type="button" id="localSession" hidden>在本机打开当前方案 ↗</button></div></div>
 <label>取景范围<select id="ratio"><option value="frame">相机取景框</option><option value="view">整个视窗</option><option value="original">恢复原画幅</option><option value="1.7777777778">16∶9</option><option value="1.3333333333">4∶3</option><option value="1">1∶1</option><option value="0.5625">9∶16</option></select></label>
 <label>长边 px<select id="quality"><option>1600</option><option>2400</option><option>3600</option></select></label>
 <label>透明背景<input type="checkbox" id="transparent"></label>

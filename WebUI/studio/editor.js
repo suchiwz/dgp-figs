@@ -1,6 +1,7 @@
 import {frameOf,validFrame,outputSize} from './framing.js';
 import {showGate,installGate,syncGate} from './gate.js';
 import {cycles,installExport} from './png.js';
+import {applyProfile} from './profiles.js';
 import {profileUI} from './profile-ui.js';
 import {setupTools,sections} from './tools.js';
 import {meshRenderer} from './native.js';
@@ -18,7 +19,8 @@ const $=id=>document.getElementById(id);
 const v=new MeshViewerPanel(),storeKey='dgp-figs-view';
 const paths={mesh:'M2 5L10 1L18 5L18 15L10 19L2 15Z M2 5L10 10L18 5M10 10V19M2 15L10 10L18 15',eye:'M1 10Q10 -2 19 10Q10 22 1 10ZM7 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',off:'M2 2L18 18M1 10Q10 -2 19 10Q10 22 1 10Z',folder:'M1 4H8L10 6H19V17H1Z'};
 const icon=k=>'<svg viewBox="0 0 20 20"><path d="'+paths[k]+'"/></svg>';
-const browserOnly=document.documentElement.hasAttribute('data-pages');
+const localSession=location.search==='?session=cycles'&&!document.documentElement.hasAttribute('data-pages');
+const browserOnly=localSession||document.documentElement.hasAttribute('data-pages');
 const notify=error=>{$('warning').hidden=!error;$('warning').textContent=error||''};
 let book,saveBook,saveLibrary;
 if(browserOnly){
@@ -38,6 +40,19 @@ if(browserOnly){
 if(browserOnly)book.issues=manifestErrors;
 if(book.issues.length)notify(book.issues.join(' · '));
 const projects=book.projects;
+let sessionFigure;
+if(localSession){
+ try{
+  if(location.hash.length>64000)throw Error();
+  const {profile,device}=JSON.parse(decodeURIComponent(location.hash.slice(1)));
+  const id=formats.indexOf(profile.data.figure);
+  if(profile.scope!=='scene'||id<0)throw Error();
+  [projects[id]]=applyProfile(profile,projects,id);
+  $('device').value=device;
+  sessionFigure=id;
+ }catch{notify('临时方案已失效，请从网页版重新打开。')}
+ window.history.replaceState(null,'',location.pathname+location.search+'#'+(formats[sessionFigure]||''));
+}
 const gradeDefaults={contrast:1,saturation:1,highlight:0,contact:1,radius:.36};
 function fillDefaults(scene){
  for(const [k,x] of Object.entries(gradeDefaults))scene.global[k]??=x;
@@ -653,5 +668,10 @@ async function init(){
   if(id>=0&&id!==active)project(id);
  });
  project(active);
+ if(sessionFigure===active){
+  $('save').click();
+  $('exportEngine').value='cycles';
+  $('exportEngine').dispatchEvent(new Event('change',{bubbles:true}));
+ }
 }
 init().catch(e=>{console.error(e);$('status').textContent=e.message});

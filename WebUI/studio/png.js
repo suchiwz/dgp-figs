@@ -1,3 +1,5 @@
+import {makeProfile} from './profiles.js';
+const onPages=document.documentElement.hasAttribute('data-pages');
 import {settings} from './projects.js';
 import {frameOf,originalFrame,fitRatio,outputSize,validFrame,viewport} from './framing.js';
 import {showGate} from './gate.js';
@@ -6,14 +8,21 @@ const $=id=>document.getElementById(id);
 export async function cycles(scene,v,out,signal,preview=false){
  const config={...settings(scene,v,out.aspect,out.frame),device:$('device').value||'AUTO',
   transparent:out.transparent,keepShadow:out.keepShadow,preview,size:preview?800:scene.global.size};
- const pages=document.documentElement.hasAttribute('data-pages');
+
  let res;
  try{
-  res=await fetch(pages?'http://127.0.0.1:3010/cycles':'/cycles',{method:'POST',credentials:'omit',signal,
-   headers:{'Content-Type':'application/json','X-DGP-Render':'1'},body:JSON.stringify(config)});
+  const url=onPages?'http://127.0.0.1:3010/cycles':'/cycles';
+  const post=(body,signal)=>fetch(url,{method:'POST',credentials:'omit',signal,
+   headers:{'Content-Type':'application/json','X-DGP-Render':'1'},body:JSON.stringify(body)});
+  if(onPages){
+   // Bound the permission/connection wait separately from the Blender job.
+   const probe=await post({probe:true},AbortSignal.any([signal,AbortSignal.timeout(15000)]));
+   if(probe.status!==204)throw Error('Unavailable');
+  }
+  res=await post(config,signal);
  }catch(e){
   if(signal.aborted)throw e;
-  throw Error('无法连接 Cycles，请在本机启动新版 node server.cjs 并允许访问 127.0.0.1:3010。');
+  throw Error('未连上本机服务。请启动新版 node server.cjs 并允许本地访问，或选择「在本机打开当前方案」。');
  }
  if(!res.ok)throw Error(({400:'参数或模型不匹配，请同步本机仓库并重启服务。',403:'请更新并重启本机服务。',409:'渲染设备正忙，请稍后重试。',422:'该 GPU 后端不可用，请换一个设备或选择 CPU。'})[res.status]||'Cycles 渲染失败，请检查 Blender 路径和服务日志。');
  const backend=res.headers.get('X-Cycles-Device'),hardware=decodeURIComponent(res.headers.get('X-Cycles-Hardware')||'');
@@ -71,7 +80,7 @@ export function installExport({get,v,mini,enqueue,setJobCamera,draw,display,snap
   try{
    if(trial){
     test.textContent='取消试渲';$('confirm').disabled=true;
-    label.textContent='正在本机运行 Cycles · 8 采样…';
+    label.textContent=onPages?'正在连接本机并试渲，请允许浏览器访问本机…':'正在本机运行 Cycles · 8 采样…';
     const {blob,info}=await cycles(scene,v,small,signal,true);
     const img=await createImageBitmap(blob);
     try{done(img)}finally{img.close()}
@@ -101,6 +110,26 @@ export function installExport({get,v,mini,enqueue,setJobCamera,draw,display,snap
   }else if(!['cyclesSamples','gpuSamples'].includes(e.target.id))refresh();
  };
  test.onclick=()=>refresh(!$('confirm').disabled);
+ $('localSession').hidden=!onPages;
+ if(onPages)$('bridgeHint').prepend('请允许浏览器访问本机。');
+ else $('bridgeHint').textContent=location.search==='?session=cycles'?'本机临时方案 · 不写入工作区，刷新后清除。':'使用本机 Blender 渲染。';
+ $('localSession').onclick=()=>{
+  if(!$('exportForm').reportValidity())return;
+  const draft=structuredClone(get()),out=options();
+  if(!validFrame(out.frame))return;
+  draft.camera.crop=out.frame;
+  draft.global.size=+$('quality').value;
+  draft.global.cyclesSamples=+$('cyclesSamples').value;
+  draft.exportTransparent=out.transparent;draft.exportShadow=out.keepShadow;
+  try{
+   const profile=makeProfile('scene','Pages',draft);
+   const payload=encodeURIComponent(JSON.stringify({profile,device:$('device').value}));
+   // Transfer in the fragment only. The local user must explicitly start rendering.
+   cancel();
+   window.open('http://127.0.0.1:3010/?session=cycles#'+payload,'_blank','noopener,noreferrer');
+   label.textContent='请在本机临时页面中确认取景，再选择试渲或导出。';
+  }catch(e){label.textContent=e.message}
+ };
  $('save').onclick=()=>{
   const s=get();
   $('keepShadow').checked=!!s.exportShadow;

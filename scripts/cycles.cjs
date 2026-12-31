@@ -10,6 +10,7 @@ module.exports=figures=>async(req,res)=>{
  const host=req.get('host');
  if((!res.locals.pagesRender&&req.get('origin')!=='http://'+host)||!req.is('application/json'))return res.sendStatus(403);
  const c=req.body;
+ if(res.locals.pagesRender&&c?.probe===true)return res.sendStatus(204);
  const vector=v=>Array.isArray(v)&&v.length===3&&v.every(a=>Number.isFinite(a)&&Math.abs(a)<10000);
  const figure=figures.find(p=>p.figure===c?.figure);
  const project=figure&&Array.isArray(c?.objects)&&c.objects.length===figure.objects.length;
