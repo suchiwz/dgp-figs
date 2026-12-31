@@ -1,3 +1,4 @@
+import {switchTone} from './tones.js';
 import {formats,defaults} from './projects.js';
 
 export const labels={scene:'整套渲染方案',surface:'所选物体材质',light:'灯光与环境',camera:'相机',imaging:'成像与导出',chapter:'全部项目备份'};
@@ -78,7 +79,14 @@ export function applyProfile(p,projects,selected,all=false,includeCamera=true){
   const d=p.scope==='chapter'?p.data.find(x=>x.figure===id):p.data;
   const full=['chapter','scene'].includes(p.scope);
   if(full){
-   s.tone=d.tone;delete s.tones;
+   // Retain the target's own warm preset when loading a gold scene.
+   // Only copy the cache so a missing platform keeps its material.
+   if(s.tone!==d.tone){
+    const previous=structuredClone(s);
+    switchTone(previous,d.tone);
+    s.tones=previous.tones;
+    s.tone=d.tone;
+   }
    for(const o of s.objects){
     const config=d.objects[o.kind];if(!config)continue;
     Object.assign(o,config.material);delete o.matId;
