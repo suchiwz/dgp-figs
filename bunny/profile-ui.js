@@ -21,9 +21,9 @@ export function profileUI(book,get,backup,refresh,save,local){
   $('profileCamera').hidden=kind!=='scene';
   $('profileApply').disabled=kind==='chapter'||(!p&&kind!=='surface');
   $('profileApply').textContent=kind==='surface'?'应用到选中物体':'应用到当前图';
-  $('profileAll').textContent=kind==='chapter'?'恢复全部项目':kind==='surface'?'应用到所有兔子':'应用到全部项目';
+  $('profileAll').textContent=kind==='chapter'?'恢复全部项目':kind==='surface'?'应用到所有模型':'应用到全部项目';
   $('profileDelete').hidden=!stored();
-  $('profileInfo').textContent=kind==='chapter'?'按图号恢复机位、灯光、材质、成像、位置和可见性。':kind==='scene'?'批量应用按模型档位匹配材质，保留各图布局。仅还原到原图时恢复物体位置和可见性。':kind==='surface'?'批量应用保留展示台。包含网格线、平滑着色和阴影设置。':'仅更改所选类别的参数。';
+  $('profileInfo').textContent=kind==='chapter'?'按图号恢复机位、灯光、材质、成像、位置和可见性。':kind==='scene'?'批量应用优先匹配同类网格，跨章复用主体材质，保留各图布局。仅还原到原图时恢复物体位置和可见性。':kind==='surface'?'批量应用保留展示台。包含网格线、平滑着色和阴影设置。':'仅更改所选类别的参数。';
   note(p?(loaded?'已读取文件，尚未应用。':'已选择保存的方案。'):'');
  }
  function rebuild(id=''){

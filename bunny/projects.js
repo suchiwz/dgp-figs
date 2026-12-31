@@ -1,18 +1,25 @@
 import {switchTone} from './tones.js';
 import {lightRig,reflectionPanels} from './lighting.js';
 import chapter from '../chapters/10.json' with {type:'json'};
-export const formats=chapter.items.map(p=>p.figure);
-export const names=chapter.items.map(p=>p.title);
-export const files=chapter.items.map(p=>p.file);
+import ninth from '../chapters/9.json' with {type:'json'};
+// Preserve existing workspace IDs. Presentation order is independent of storage.
+export const figures=[...chapter.items,...ninth.items];
+export const chapters=[{title:'第九章',items:ninth.items},{title:'第十章',items:chapter.items}];
+export const formats=figures.map(p=>p.figure);
+export const names=figures.map(p=>p.title);
+export const files=figures.map(p=>p.file);
 export const defaultTone=chapter.defaultTone;
 export const libraryDefaults=chapter.library.toSorted((a,b)=>Number(b.id===defaultTone)-Number(a.id===defaultTone));
-export const keys=['100','010','001','0001'];
-export const faces=[70678,7068,706,70];
+export const bunnyKeys=['100','010','001','0001'];
+const extra=ninth.items.flatMap(item=>item.objects);
+export const keys=[...bunnyKeys,...extra.map(o=>o.kind)];
+export const faces=[70678,7068,706,70,...extra.map(o=>o.faces)];
+export const groupName=s=>s.global.paper?'对比网格':'Bunny 网格';
 export function defaults(id,tone=defaultTone){
- const {objects,global,camera,ortho,ground,aspect,fov,roll}=structuredClone(chapter.items[id]);
+ const {objects,global,camera,ortho,ground,aspect,fov,roll}=structuredClone(figures[id]);
  const t=chapter.library.find(t=>t.id==='base');
  const scene={id,defaultTone,ground,aspect,ortho,camera,fov,roll,selected:0,tone:'original',exportRatio:'original',
-  envId:t.id,global:{...t.light,...global},objects:objects.map(o=>t.byKind[o.kind]?{...t.byKind[o.kind],matId:t.id,...o}:o)};
+  envId:t.id,global:{...t.light,...global},objects:objects.map(o=>o.kind==='platform'?o:{...(t.byKind[o.kind]||t.byKind['100']),matId:t.id,...o})};
  switchTone(scene,tone);
  return scene;
 }

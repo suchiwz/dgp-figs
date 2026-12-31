@@ -1,3 +1,4 @@
+import {annotate,annotated,annotatedURL} from './annotations.js';
 import {profileUI} from './profile-ui.js';
 import {setupTools,sections} from './tools.js';
 import {meshRenderer} from './native.js';
@@ -8,7 +9,7 @@ import {satin} from './tones.js';
 import {lightBall,kelvin,reflectorDefaults} from './lighting.js';
 import {createStudio} from './webgpu.js';
 import {renderer} from './draw.js';
-import {defaults,files,names,keys,faces,cameraAxes,viewScale,settings} from './projects.js';
+import {groupName,formats,defaults,files,names,keys,faces,cameraAxes,viewScale,settings} from './projects.js';
 const $=id=>document.getElementById(id);
 const v=new MeshViewerPanel(),storeKey='dgp-figs-view';
 const paths={mesh:'M2 5L10 1L18 5L18 15L10 19L2 15Z M2 5L10 10L18 5M10 10V19M2 15L10 10L18 15',eye:'M1 10Q10 -2 19 10Q10 22 1 10ZM7 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',off:'M2 2L18 18M1 10Q10 -2 19 10Q10 22 1 10Z',folder:'M1 4H8L10 6H19V17H1Z'};
@@ -31,12 +32,14 @@ projects.forEach(fillDefaults);
 let diagnostic=0;
 const passes=['渲染图','世界法线','基础色','粗糙度'];
 let syncBook=()=>{},nativeDraw,s,draw,tab='object',request,busy=false,ready=false;
-let active=0,gpu=null,lamp=0,paintBall=()=>{},syncLights=()=>{};
+let active=formats.indexOf('9.1'),gpu=null,lamp=0,paintBall=()=>{},syncLights=()=>{};
 const isGPU=()=>$('engine').value==='gpu'&&gpu;
 try{
  const view=JSON.parse(localStorage.getItem(storeKey));
  if(projects[view?.active]){active=view.active;$('engine').value=view.engine;$('device').value=view.device}
 }catch{}
+const linkedProject=()=>formats.indexOf(location.hash.slice(1));
+if(linkedProject()>=0)active=linkedProject();
 const history=projects.map(()=>[]),future=projects.map(()=>[]);
 function travel(back){
  const prev=(back?history:future)[s.id].pop();
@@ -62,6 +65,16 @@ function restoreCamera(c){
 }
 function display(drag=false){
  if(!ready)return;
+ const overlay=$('annotations');
+ $('subcaptions').hidden=!annotated(s);
+ $('subcaptions').setAttribute('aria-pressed',String(s.showLabels!==false));
+ overlay.hidden=!annotated(s)||s.showLabels===false;
+ if(!overlay.hidden){
+  const ratio=Math.min(2,devicePixelRatio);
+  overlay.width=Math.round(v.canvas.clientWidth*ratio);
+  overlay.height=Math.round(v.canvas.clientHeight*ratio);
+  annotate(overlay.getContext('2d'),s);
+ }
  $('gpuCanvas').hidden=!isGPU();
  $('passNotice').hidden=!isGPU()||!diagnostic;
  $('beauty').textContent=passes[diagnostic]+' · 返回渲染图';
@@ -103,7 +116,7 @@ async function exportCycles(output){
   if(!res.ok)throw Error(res.status===409?'设备忙，请稍后重试':'导出失败，请检查本地 Blender 服务');
   const blob=await res.blob();
   if(ctl.signal.aborted)return;
-  if(output.transparent)savePNG(blob,scene);
+  if(output.transparent&&!annotated(scene))savePNG(blob,scene);
   else{
    const image=await createImageBitmap(blob);
    try{if(!ctl.signal.aborted)download(image,output,scene)}finally{image.close()}
@@ -125,7 +138,7 @@ function download(img,output,scene=s){
  if(img===v.canvas)draw(s,null,output);
  if(!output.transparent){ctx.fillStyle=scene.global.bg;ctx.fillRect(0,0,c.width,c.height)}ctx.drawImage(img,0,0);
  // Fade the shadow catcher's low-alpha noise on otherwise empty pixels.
- if(output.transparent&&output.keepShadow&&img!==v.canvas){
+ if(output.transparent&&output.keepShadow&&!scene.global.paper&&img!==v.canvas){
   const frame=ctx.getImageData(0,0,c.width,c.height),pixels=frame.data;
   for(let i=3;i<pixels.length;i+=4){
    if(pixels[i]>=20)continue;
@@ -135,6 +148,7 @@ function download(img,output,scene=s){
   ctx.putImageData(frame,0,0);
  }
  if(img===v.canvas)display();
+ annotate(ctx,scene);
  c.toBlob(blob=>savePNG(blob,scene),'image/png');
 }
 function savePNG(blob,scene){
@@ -144,6 +158,7 @@ function savePNG(blob,scene){
 }
 function project(id){
  s=projects[id];active=id;
+ if(linkedProject()!==id)window.history.replaceState(null,'','#'+formats[id]);
  restoreCamera(s.camera);
  $('projects').value=id;$('tone').value=s.tone||'original';
  tree();inspect();persist();update();
@@ -151,8 +166,9 @@ function project(id){
 function tree(){
  const row=(o,i)=>'<div class="item '+(i===s.selected?'active ':'')+(!o.visible?'muted':'')+'"><button data-select="'+i+'">'+icon('mesh')+o.name+'</button><button data-eye="'+i+'" title="'+(o.visible?'隐藏':'显示')+o.name+'">'+icon(o.visible?'eye':'off')+'</button></div>';
  const group=(title,body)=>'<details '+(s.closed?.includes(title)?'':'open')+'><summary>'+icon('folder')+title+'</summary>'+body+'</details>';
- const other=s.objects[4]?group('场景',row(s.objects[4],4)):'';
- $('tree').innerHTML=group('Bunny 网格',s.objects.slice(0,4).map(row).join(''))+other;
+ const rows=platform=>s.objects.map((o,i)=>(o.kind==='platform')===platform?row(o,i):'').join('');
+ const other=rows(true);
+ $('tree').innerHTML=group(groupName(s),rows(false))+(other?group('场景',other):'');
  $('total').textContent=s.objects.length;
  $('focus').disabled=!current().visible;
  $('showAll').disabled=s.objects.every(o=>o.visible);
@@ -162,7 +178,7 @@ function tree(){
  });
 }
 function select(i){
- const group=i===4?'场景':'Bunny 网格';
+ const group=s.objects[i].kind==='platform'?'场景':groupName(s);
  s.closed=s.closed?.filter(name=>name!==group);
  s.selected=i;tab='object';tree();inspect();persist()}
 const rad=Math.PI/180;
@@ -448,6 +464,7 @@ function buildPanel(){
 }
 function install(){
  setupTools();
+ $('subcaptions').onclick=()=>{snapshot();s.showLabels=s.showLabels===false;persist();update()};
  $('undo').onclick=()=>travel(true);
  $('redo').onclick=()=>travel(false);
  $('imaging').onclick=()=>{tab='imaging';inspect();update()};
@@ -499,7 +516,7 @@ function install(){
   const offline=$('exportEngine').value==='cycles';
   $('gpuOptions').hidden=$('exportEngine').value!=='gpu';
   $('offline').hidden=$('cyclesSamples').disabled=!offline;
-  $('shadowOption').hidden=!$('transparent').checked||$('exportEngine').value==='gl'||!s.global.shadow||!(s.ortho||s.global.studio);
+  $('shadowOption').hidden=!$('transparent').checked||$('exportEngine').value==='gl'||s.global.paper||!s.global.shadow||!(s.ortho||s.global.studio);
  }
  $('transparent').onchange=$('exportEngine').onchange=shadowOption;
  $('save').onclick=()=>{
@@ -624,10 +641,10 @@ async function init(){
   const c=scene.camera,w=1100,h=Math.round(w/scene.aspect);
   setJobCamera(c);
   let result;
-  if(mini)await mini.save(scene,{w,h,limit:12},img=>result=img.toDataURL());
+  if(mini)await mini.save(scene,{w,h,limit:12},img=>result=annotatedURL(img,scene));
   else{
    const prev=s.camera;restoreCamera(c);draw(scene,null,{w,h});
-   result=v.canvas.toDataURL();restoreCamera(prev);display();
+   result=annotatedURL(v.canvas,scene);restoreCamera(prev);display();
   }
   return result;
  }
@@ -637,6 +654,10 @@ async function init(){
  $('manageProfiles').disabled=false;
  syncBook=bookUI({book,get:()=>s,save:saveBook,open:project,refresh:()=>{restoreCamera(s.camera);tree();inspect();persist();update()},backup:snapshot,preview});
 
+ window.addEventListener('hashchange',()=>{
+  const id=linkedProject();
+  if(id>=0&&id!==active)project(id);
+ });
  project(active);
 }
 init().catch(e=>{console.error(e);$('status').textContent=e.message});

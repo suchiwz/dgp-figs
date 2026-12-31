@@ -8,7 +8,7 @@ export function toneDefaults(s,tone){
   const light=pick(satin.light,lightFields.filter(k=>k in satin.light));
   const stand={color:'#958368',ink:'#453b30',rough:.51,metal:.12,spec:.34,coat:.045};
   return {envId:satin.id,light,materials:s.objects.map(o=>o.kind==='platform'?stand:
-   pick({...satin.byKind[o.kind],matId:satin.id},materialFields.filter(k=>k!=='coatRough')))};
+   pick({...(satin.byKind[o.kind]||satin.byKind['100']),matId:satin.id},materialFields.filter(k=>k!=='coatRough')))};
  }
  const amber=tone==='gold';
  const light={bg:amber?'#aeafaa':'#d8d9d4',environment:amber?'#aaaaa3':'#bcbcb8',

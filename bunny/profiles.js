@@ -44,7 +44,7 @@ function sceneData(s,scope){
  if(scope==='camera')return view;
  if(scope==='light')return light;
  if(scope==='imaging')return image;
- return {figure:formats[s.id],tone:s.tone||'original',view,light,image,
+ return {figure:formats[s.id],...(s.global.paper?{showLabels:s.showLabels!==false}:{}),tone:s.tone||'original',view,light,image,
   objects:Object.fromEntries(s.objects.map(o=>[o.kind,{material:m(o),layout:pick(o,layout)}]))};
 }
 export function makeProfile(scope,name,s,projects){
@@ -52,7 +52,7 @@ export function makeProfile(scope,name,s,projects){
  return validateProfile(structuredClone({format:'dgp-figs',version:1,scope,name,data}));
 }
 function validateScene(data){
- record(data,{figure:oneOf(...formats),tone:oneOf('original','satin','gold','champagne'),view:group(camera,'view'),
+ record(data,{...(Object.hasOwn(data||{},'showLabels')?{showLabels:bool}:{}),figure:oneOf(...formats),tone:oneOf('original','satin','gold','champagne'),view:group(camera,'view'),
   light:group(lighting,'light'),image:group({...imaging,...output},'image'),objects:object},'scene');
  const expected=defaults(formats.indexOf(data.figure)).objects.map(o=>o.kind);
  check(Object.keys(data.objects).length===expected.length,'objects');
@@ -63,9 +63,9 @@ export function validateProfile(p){
   name:x=>typeof x==='string'&&x.trim().length>0&&x.length<=60,data:x=>object(x)||Array.isArray(x)},'dgp-figs v1');
  const {scope,data}=p;
  if(scope==='chapter'){
-  check(Array.isArray(data)&&data.length===formats.length,'chapter');
+  check(Array.isArray(data)&&[3,formats.length].includes(data.length),'chapter');
   data.forEach(validateScene);
-  check(new Set(data.map(x=>x.figure)).size===formats.length,'figure');
+  check(formats.slice(0,data.length).every(f=>data.some(x=>x.figure===f)),'figure');
  }else if(scope==='scene')validateScene(data);
  else record(data,{surface:material,light:lighting,camera,imaging:{...imaging,...output}}[scope],scope,scope!=='camera');
  return p;
@@ -77,6 +77,7 @@ export function applyProfile(p,projects,selected,all=false,includeCamera=true){
   if(p.scope!=='chapter'&&!all&&original.id!==selected)continue;
   const s=structuredClone(original),id=formats[s.id];
   const d=p.scope==='chapter'?p.data.find(x=>x.figure===id):p.data;
+  if(!d)continue; // A v1 backup of the three chapter 10 figures leaves chapter 9 intact.
   const full=['chapter','scene'].includes(p.scope);
   if(full){
    // Retain the target's own warm preset when loading a gold scene.
@@ -87,8 +88,17 @@ export function applyProfile(p,projects,selected,all=false,includeCamera=true){
     s.tones=previous.tones;
     s.tone=d.tone;
    }
+   if(s.global.paper&&id===d.figure)s.showLabels=d.showLabels??true;
+   const primary=(d.objects['100']||Object.values(d.objects)[0]).material;
    for(const o of s.objects){
-    const config=d.objects[o.kind];if(!config)continue;
+    const config=d.objects[o.kind];
+    if(!config){
+     if(o.kind!=='platform'){
+      for(const k of ['color','ink','rough','metal','spec','coat','coatRough'])o[k]=primary[k];
+      delete o.matId;
+     }
+     continue;
+    }
     Object.assign(o,config.material);delete o.matId;
     if(p.scope==='chapter'||(!all&&id===d.figure))Object.assign(o,structuredClone(config.layout));
    }

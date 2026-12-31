@@ -18,6 +18,13 @@ export function capture(s,scope,name,id=crypto.randomUUID()){
  if(scope==='both')item.byKind=Object.fromEntries(s.objects.filter(o=>o.kind!=='platform').map(o=>[o.kind,extract(o,mat)]));
  return item;
 }
+export function materialFor(t,kind){
+ if(t.byKind?.[kind])return t.byKind[kind];
+ if(kind.startsWith('ch9_')&&t.byKind?.['100']){
+  const {width,opacity,...surface}=t.byKind['100'];
+  return surface;
+ }
+}
 export function applyTemplate(s,item,allObjects=false){
  if(item.view){
   Object.assign(s,structuredClone(item.view));s.cameraId=item.id;return;
@@ -28,7 +35,7 @@ export function applyTemplate(s,item,allObjects=false){
   s.envId=item.id;
  }
  s.objects.forEach((o,j)=>{
-  const material=item.byKind?.[o.kind]??(item.material&&(allObjects?o.kind!=='platform':j===s.selected)?item.material:null);
+  const material=materialFor(item,o.kind)??(item.material&&(allObjects?o.kind!=='platform':j===s.selected)?item.material:null);
   if(material){Object.assign(o,material);o.matId=item.id}
  });
 
@@ -44,7 +51,7 @@ export function updateTemplate(s,old,next){
   merge(s.camera.pan,old.view.camera.pan,next.view.camera.pan);
  }
  if(s.envId===old.id&&next.light)merge(s.global,old.light,extract(next.light,env));
- for(const o of s.objects)if(o.matId===old.id)merge(o,old.material||old.byKind?.[o.kind],next.material||next.byKind?.[o.kind]);
+ for(const o of s.objects)if(o.matId===old.id)merge(o,old.material||materialFor(old,o.kind),next.material||materialFor(next,o.kind));
 }
 export function newBook(){
  const projects=formats.map((_,i)=>defaults(i));
@@ -52,6 +59,7 @@ export function newBook(){
 }
 // Upgrade the old warm starter once. Explicit palette choices on later visits win.
 export function upgradePalette(book){
+ for(let id=book.projects.length;id<formats.length;id++)book.projects.push(defaults(id));
  const preset=libraryDefaults.find(t=>t.id===defaultTone);
  const same=(a,b,keys)=>keys.every(k=>a[k]===b[k]);
  // Early local workspaces assigned a UUID to the built-in satin preset.
