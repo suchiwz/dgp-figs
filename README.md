@@ -82,20 +82,14 @@ node server.cjs
 
 ## 发布 GitHub Pages
 
-仓库使用 gh-pages 分支根目录发布。main 保存源码，推送 main 不会自动重新构建站点。初始化子模块后，首次发布到现有分支前，在空的构建目录克隆发布分支。
+每次推送或合并到 `main` 后，[Publish DGP Figures](https://github.com/suchiwz/dgp-figs/actions/workflows/pages.yml) 会自动运行。工作流检出仓库固定的 USTC-DGP 子模块版本，使用 Node.js 24 测试、构建并检查静态文件，全部通过后部署到 [DGP 教材图片](https://suchiwz.github.io/dgp-figs/)。测试或构建失败时，线上继续使用上一次成功发布的版本。
+
+仓库的 Settings → Pages → Source 选择 GitHub Actions。无需再推送 `gh-pages`。如需重新发布当前版本，在上述工作流中点击 Run workflow 并选择 `main`。更新上游依赖时，需将子模块指针的变更提交到主干。
+
+在本地复现构建时，在源码根目录运行以下命令。静态文件写入 `.pages/dgp-figs/`，不包含 `projects` 工作区。
 
 ```sh
-git clone --single-branch -b gh-pages https://github.com/suchiwz/dgp-figs.git .pages/dgp-figs
-```
-
-后续发布在源码根目录执行以下步骤。提交前检查文件清单，移除已弃用的静态文件。构建只复制前端、章节默认值、教材网格及上游查看器依赖，不复制 projects 工作区。
-
-```sh
-git -C .pages/dgp-figs pull --ff-only
+git submodule update --init
 node --test tests/book.test.mjs
 node scripts/pages.mjs
-git -C .pages/dgp-figs status --short
-git -C .pages/dgp-figs add --all
-git -C .pages/dgp-figs commit -m "Publish DGP Figures"
-git -C .pages/dgp-figs push origin HEAD:gh-pages
 ```
