@@ -1,9 +1,10 @@
+import {publishedTemplate} from './pages.js';
 import {chapters,defaults,names,formats,keys,faces} from './projects.js';
 import {materialFor,capture,applyTemplate,updateTemplate,picture} from './book.js';
 import {switchTone} from './tones.js';
 const $=id=>document.getElementById(id);
 const icons={save:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',review:'M9 12l2 2 5-5M5 4h14v16H5z',library:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'};
-export function bookUI({book,get,save,open,refresh,backup,preview}){
+export function bookUI({book,get,save,saveLibrary,browserOnly,open,refresh,backup,preview}){
  const {projects,library}=book;
  for(const [id,d] of Object.entries(icons))$(id).insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>');
  for(const button of document.querySelectorAll('.fold')){
@@ -93,12 +94,15 @@ export function bookUI({book,get,save,open,refresh,backup,preview}){
    const btn=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;row.append(b)};
    btn(t.scope==='surface'?'选中物体':'当前图',()=>apply(scoped,false));
    btn(t.scope==='surface'?'所有模型':'全部项目',()=>apply(scoped,true));
-   if(!cameras.includes(t))btn('更新模板',()=>{
+   if(!cameras.includes(t)&&!(browserOnly&&publishedTemplate(t.id)))btn('更新模板',()=>{
     const next=capture(get(),t.scope,t.name,t.id);
     if(t.scope==='both'&&type==='surface')next.light=t.light;
     if(t.scope==='both'&&type==='light')next.byKind=t.byKind;
+    const index=library.indexOf(t);
+    library[index]=next;
+    if(saveLibrary()===false){library[index]=t;$('hint').textContent='模板更新失败，请导出 JSON。';return}
     for(const p of projects){backup(p);updateTemplate(p,t,next)}
-    Object.assign(t,next);refresh();$('hint').textContent='已同步关联项目，保留单独调过的参数。';
+    templates();refresh();$('hint').textContent='已同步关联项目，保留单独调过的参数。';
    });
    $('templates').append(row);
   }
@@ -107,7 +111,9 @@ export function bookUI({book,get,save,open,refresh,backup,preview}){
   const name=$('presetName').value.trim();
   if(!name||[...library,...cameras].some(t=>t.name===name)){$('hint').textContent='请输入未使用的名称';return}
   const t=capture(get(),$('scope').value,name);
-  library.push(t);templates();sync();$('presetName').value='';$('hint').textContent='模板已保存，可应用到当前图或全部项目。';save();
+  library.push(t);
+  if(saveLibrary()===false){library.pop();$('hint').textContent='模板保存失败，请导出 JSON。';return}
+  templates();sync();$('presetName').value='';$('hint').textContent='模板已保存，可应用到当前图或全部项目。';
  };
  for(const id of ['preset','materialPreset','cameraPreset'])$(id).onchange=()=>{
   const t=[...cameras,...library].find(t=>t.id===$(id).value),s=get();

@@ -1,14 +1,14 @@
 import {makeProfile,applyProfile,validateProfile,labels} from './profiles.js';
 import {chapters,formats} from './projects.js';
 
-export function profileUI(book,get,backup,refresh,save,local,restore){
+export function profileUI(book,get,backup,refresh,save,browserOnly,restore){
  const $=id=>document.getElementById(id);
  const dialog=$('profiles'),list=$('savedProfiles'),scope=$('profileType'),name=$('profileName');
  const note=text=>$('profileStatus').textContent=text;
  const entries=()=>book.library.filter(t=>t.scope==='package');
  const stored=()=>entries().find(t=>t.id===list.value)?.profile;
  for(const [key,label] of Object.entries(labels))scope.add(new Option(label,key));
- $('profileLocation').textContent=local?'仅保存在当前浏览器。换设备前请导出 JSON。':'方案保存在本机工作区。可导出 JSON 与网页版互通。';
+ $('profileLocation').textContent=browserOnly?'每次打开均使用发布版。临时调整在刷新后清除，点击「另存方案」可在此浏览器保留。':'方案保存在本机工作区。可导出 JSON 与网页版互通。';
  let loaded=null;
  function current(){
   return loaded||stored()||makeProfile(scope.value,name.value.trim()||'图 '+formats[get().id]+' '+labels[scope.value],get(),book.projects);
@@ -72,12 +72,15 @@ export function profileUI(book,get,backup,refresh,save,local,restore){
   const id=crypto.randomUUID();
   if(JSON.stringify(book).length+JSON.stringify(p).length>900000)throw Error('方案库已满，请先导出并移除旧方案。');
   book.library.push({id,scope:'package',profile:p});
-  rebuild(id);save();note('已加入方案库。');
+  if(save()===false){book.library.pop();note('保存失败，请导出 JSON。');return}
+  rebuild(id);note('已加入方案库。');
  });
  $('profileDelete').onclick=()=>{
   const index=book.library.findIndex(t=>t.id===list.value&&t.scope==='package');
   if(index<0||!confirm('从方案库移除「'+stored().name+'」？已应用的参数保持不变。'))return;
-  book.library.splice(index,1);rebuild();save();
+  const [removed]=book.library.splice(index,1);
+  if(save()===false){book.library.splice(index,0,removed);note('移除失败。');return}
+  rebuild();
  };
  $('exportProfile').onclick=handle(()=>{
   const p=structuredClone(current());p.name=name.value.trim()||p.name;
