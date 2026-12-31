@@ -1,0 +1,58 @@
+<!doctype html><html data-pages lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DGP 教材图片</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="bunny/studio.css"><link rel="stylesheet" href="book.css">
+<link rel="stylesheet" href="studio-ui.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('studio-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')</script>
+<body><div id="warning" role="alert" hidden></div>
+<main>
+<aside id="catalog"><h3><span>DGP 教材图片</span><button class="fold" aria-controls="catalog" aria-label="折叠项目栏"></button></h3><div class="chapter">第十章</div><div id="figures"></div>
+<div id="progress"><div><span>验收进度</span><b id="count"></b></div><progress max="3" value="0"></progress><button id="review">统一验收</button></div></aside>
+<aside id="left"><h3><span>模型结构 <small id="total"></small></span><button class="fold" aria-controls="left" aria-label="折叠模型栏"></button></h3><div id="tree"></div><div id="selection"><button id="isolate">独显所选</button><button id="showAll">全部显示</button></div><div id="stats"></div></aside>
+<article><div id="tools">
+<div id="modes"><button data-mode="gpu">WebGPU</button><button data-mode="mesh">Mesh Viewer</button></div>
+<div id="toolActions"><button id="undo" disabled></button><button id="redo" disabled></button><i></i><button id="guides"></button><button id="expand"></button><button id="theme"></button></div>
+<select id="engine"  hidden><option value="gpu">WebGPU</option><option value="mesh">Mesh Viewer</option></select>
+<select id="projects" hidden></select></div>
+<div id="meshTools" hidden><label><input id="points" type="checkbox">顶点</label><label><input id="edges" type="checkbox">边线</label><label><input id="faces" type="checkbox" checked>面</label></div>
+<div id="passNotice" hidden><button id="beauty"></button></div><nav><button id="fit" title="重置视角" aria-label="重置视角"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button><button id="focus" title="聚焦所选 (F)" aria-label="聚焦所选"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg></button></nav>
+<div id="workspace"><div id="frame"><canvas id="gpuCanvas" hidden></canvas><div id="grid" hidden></div></div></div>
+<div id="lightWidget"><button id="editLamp">主光</button><canvas width="192" height="192" id="lightBall" tabindex="0" aria-label="主光方向" title="左右调整方位，上下调整仰角，按住 Shift 微调"></canvas><button id="resetLight" title="重置主光方向" aria-label="重置主光方向"></button><output id="angles"></output></div>
+<div class="foot"><span id="status" role="status">载入中…</span><span id="elapsed"></span><button id="render" hidden>取消</button></div></article>
+<aside id="right"><section id="settings"><h3>渲染控制 <button id="pass">标记通过</button></h3>
+</section><div id="tabs"><button class="active" id="object">材质</button><button id="global">灯光</button><button id="camera">相机</button><button id="imaging">成像</button></div><div id="workControls"><div id="meshHint" hidden>Mesh Viewer 仅检查几何。<button id="useGpu">预览材质与灯光</button></div><div id="panelPresets">
+<label data-panel="global">配色<select id="tone"><option value="original">暖灰陶瓷</option><option value="gold">亮金 · 深灰底</option><option value="champagne">香槟金 · 浅灰底</option><option value="satin">缎金 · 白底</option></select></label>
+<div class="presetRow"><select aria-label="环境模板" data-panel="global" id="preset"></select>
+<select aria-label="材质模板" data-panel="object" id="materialPreset"></select>
+<select aria-label="相机模板" data-panel="camera" id="cameraPreset"></select>
+<button id="library">预设库</button></div></div><div id="meter" hidden><div>亮度分布 <output id="levels"></output></div><canvas id="histogram" width="560" height="128"></canvas></div>
+<div id="inspector"></div></div><div class="exportAction"><button id="manageProfiles" disabled>方案管理</button><button id="save" disabled>导出 PNG</button></div></aside>
+</main>
+<dialog id="profiles">
+<div class="dialogHead"><h2>方案管理</h2><button data-close>关闭</button></div>
+<p id="profileLocation"></p>
+<label>方案库<select id="savedProfiles"></select></label>
+<label>配置范围<select id="profileType"></select></label>
+<label>方案名称<input id="profileName" maxlength="60" placeholder="使用默认名称"></label>
+<div class="profileButtons"><button id="profileDelete" hidden>移除</button><button id="storeProfile">另存方案</button><button id="importProfile">导入 JSON</button><button id="exportProfile">导出 JSON</button></div>
+<input id="profileFile" type="file" accept=".json,application/json" hidden>
+<details id="jsonEdit"><summary>编辑或粘贴 JSON</summary><textarea aria-label="方案 JSON" id="profileText" spellcheck="false" maxlength="524288"></textarea><button id="readProfile">读取并校验</button></details>
+<p role="status" id="profileStatus"></p>
+<p id="profileInfo"></p><label id="profileCamera">包含相机机位<input type="checkbox" id="withCamera" checked></label>
+<div class="profileButtons"><button id="profileApply">应用到当前图</button><button id="profileAll">应用到全部项目</button></div>
+</dialog>
+<dialog id="presets"><div class="dialogHead"><h2 id="libraryTitle">预设库</h2><button data-close>关闭</button></div>
+<label>模板类型<select id="scope"><option value="camera">相机</option><option value="both">环境与各档 Bunny 材质</option><option value="light">环境与灯光</option><option value="surface">所选物体材质</option></select></label>
+<label>模板名称<input id="presetName" maxlength="28" placeholder="保存当前设置"></label><button id="createPreset">保存为新模板</button>
+<div id="templates"></div><p id="hint" role="status"></p>
+</dialog>
+<dialog id="proof"><div class="dialogHead"><h2>第十章 · 插图验收</h2><button data-close>返回编辑</button></div><div id="proofs"></div></dialog>
+<dialog id="exportDialog"><form id="exportForm"><h2>导出 PNG</h2>
+<label>渲染内核<select id="exportEngine"><option value="gpu">WebGPU 离线出图</option><option value="cycles">Cycles</option><option value="gl">WebGL 快照</option></select></label>
+<label id="gpuOptions">本机 GPU 采样<select id="gpuSamples"><option>48</option><option selected>96</option><option>128</option><option>256</option></select></label>
+<div id="offline" hidden><label>Cycles 设备<select id="device"><option value="CUDA">CUDA</option><option value="OPTIX">OptiX</option><option value="CPU">CPU</option></select></label><label>最大采样<input type="number" id="cyclesSamples" min="32" max="256" step="1" required></label></div><label>画幅<select id="ratio"><option value="view">当前视窗</option><option value="original">原图比例</option><option value="1.7777777778">16∶9</option><option value="1.3333333333">4∶3</option><option value="1">1∶1</option><option value="0.5625">9∶16</option></select></label>
+<label>长边<select id="quality"><option>1600</option><option>2400</option><option>3600</option></select></label>
+<label>透明背景<input type="checkbox" id="transparent"></label>
+<label id="shadowOption" hidden>保留地面投影<input type="checkbox" id="keepShadow"></label>
+<div class="actions"><output id="dimensions"></output><button type="button" id="dismiss">取消</button><button id="confirm">导出</button></div>
+</form></dialog>
+<script type="module" src="bunny/editor.js"></script></body></html>

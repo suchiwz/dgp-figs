@@ -1,0 +1,93 @@
+import {makeProfile,applyProfile,validateProfile,labels} from './profiles.js';
+import {formats} from './projects.js';
+
+export function profileUI(book,get,backup,refresh,save,local){
+ const $=id=>document.getElementById(id);
+ const dialog=$('profiles'),list=$('savedProfiles'),scope=$('profileType'),name=$('profileName');
+ const note=text=>$('profileStatus').textContent=text;
+ const entries=()=>book.library.filter(t=>t.scope==='package');
+ const stored=()=>entries().find(t=>t.id===list.value)?.profile;
+ for(const [key,label] of Object.entries(labels))scope.add(new Option(label,key));
+ $('profileLocation').textContent=local?'仅保存在当前浏览器。换设备前请导出 JSON。':'方案保存在本机工作区。可导出 JSON 与网页版互通。';
+ let loaded=null;
+ function current(){
+  return loaded||stored()||makeProfile(scope.value,name.value.trim()||'图 '+formats[get().id]+' '+labels[scope.value],get(),book.projects);
+ }
+ function sync(){
+  $('jsonEdit').open=false;
+  const p=loaded||stored(),kind=p?.scope||scope.value;
+  name.value=p?.name||'';
+  scope.disabled=!!p;scope.value=kind;
+  $('profileCamera').hidden=kind!=='scene';
+  $('profileApply').disabled=kind==='chapter'||(!p&&kind!=='surface');
+  $('profileApply').textContent=kind==='surface'?'应用到选中物体':'应用到当前图';
+  $('profileAll').textContent=kind==='chapter'?'恢复全部项目':kind==='surface'?'应用到所有兔子':'应用到全部项目';
+  $('profileDelete').hidden=!stored();
+  $('profileInfo').textContent=kind==='chapter'?'按图号恢复机位、灯光、材质、成像、位置和可见性。':kind==='scene'?'批量应用按模型档位匹配材质，保留各图布局。仅还原到原图时恢复物体位置和可见性。':kind==='surface'?'批量应用保留展示台。包含网格线、平滑着色和阴影设置。':'仅更改所选类别的参数。';
+  note(p?(loaded?'已读取文件，尚未应用。':'已选择保存的方案。'):'');
+ }
+ function rebuild(id=''){
+  loaded=null;
+  list.replaceChildren(new Option('当前设置',''));
+  for(const t of entries())list.add(new Option(t.profile.name+' · '+labels[t.profile.scope],t.id));
+  list.value=id;sync();
+ }
+ $('manageProfiles').onclick=()=>{
+  scope.value='scene';$('withCamera').checked=true;rebuild();dialog.showModal();
+ };
+ list.onchange=()=>{loaded=null;list.querySelector('[value=import]')?.remove();sync()};
+ scope.onchange=sync;
+ function handle(fn){
+  return async()=>{try{await fn()}catch(error){note(error.message)}};
+ }
+ $('importProfile').onclick=()=>$('profileFile').click();
+ async function parse(raw){
+  if(raw.length>512*1024)throw Error('文件超过 512 KB');
+  let p;
+  try{p=JSON.parse(raw.replace(/^\uFEFF/,''))}catch{throw Error('无法解析 JSON，请检查格式。')}
+  loaded=validateProfile(p);list.value='';sync();
+  list.querySelector('[value=import]')?.remove();
+  list.add(new Option('导入 · '+loaded.name,'import'),1);list.value='import';
+ }
+ $('profileFile').onchange=handle(async()=>{
+  const file=$('profileFile').files[0];$('profileFile').value='';
+  if(!file)return;
+  if(file.size>512*1024)throw Error('文件超过 512 KB');
+  await parse(await file.text());
+ });
+ $('readProfile').onclick=handle(async()=>{await parse($('profileText').value);$('jsonEdit').open=false});
+ $('jsonEdit').ontoggle=()=>{if($('jsonEdit').open)$('profileText').value=JSON.stringify(current(),null,2)};
+ $('storeProfile').onclick=handle(()=>{
+  const p=structuredClone(current());
+  if(name.value.trim())p.name=name.value.trim();
+  if(entries().some(e=>e.profile.name===p.name))throw Error('名称已使用，请换一个名称再另存。');
+  const id=crypto.randomUUID();
+  if(JSON.stringify(book).length+JSON.stringify(p).length>900000)throw Error('方案库已满，请先导出并移除旧方案。');
+  book.library.push({id,scope:'package',profile:p});
+  rebuild(id);save();note('已加入方案库。');
+ });
+ $('profileDelete').onclick=()=>{
+  const index=book.library.findIndex(t=>t.id===list.value&&t.scope==='package');
+  if(index<0||!confirm('从方案库移除「'+stored().name+'」？已应用的参数保持不变。'))return;
+  book.library.splice(index,1);rebuild();save();
+ };
+ $('exportProfile').onclick=handle(()=>{
+  const p=structuredClone(current());p.name=name.value.trim()||p.name;
+  const link=document.createElement('a');
+  link.download=p.name.replace(/[^\p{L}\p{N} ._-]/gu,'_')+'.dgp.json';
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+ });
+ function apply(all){
+  const p=current(),changes=applyProfile(p,book.projects,get().id,all,$('withCamera').checked);
+  if(all&&!confirm('将「'+p.name+'」应用到 '+changes.length+' 个项目？各图可分别撤销。'))return;
+  for(const scene of changes){
+   const original=book.projects[scene.id];backup(original);
+   for(const key of Object.keys(original))delete original[key];
+   Object.assign(original,scene);
+  }
+  refresh();dialog.close();
+ }
+ $('profileApply').onclick=handle(()=>apply(false));
+ $('profileAll').onclick=handle(()=>apply(true));
+}

@@ -1,0 +1,509 @@
+{
+  "chapter": 10,
+  "library": [
+    {
+      "id": "base",
+      "name": "暖灰摄影棚",
+      "scope": "both",
+      "light": {
+        "bg": "#ffffff",
+        "environment": "#a4a4ae",
+        "ambient": 0.85,
+        "exposure": -0.19,
+        "direction": -69,
+        "elevation": 66,
+        "intensity": 1,
+        "softness": 0.125,
+        "keyColor": "#ffffff",
+        "fill": 0.82,
+        "fillAz": -63.435,
+        "fillEl": 28.216,
+        "fillSize": 0.76,
+        "fillColor": "#ffffff",
+        "rim": 1.02,
+        "rimAz": 174.29,
+        "rimEl": 44.858,
+        "rimSize": 0.6,
+        "rimColor": "#ffffff",
+        "shadow": true,
+        "ao": 1.12
+      },
+      "byKind": {
+        "100": {
+          "color": "#e6dcd3",
+          "ink": "#4f4945",
+          "rough": 0.32,
+          "spec": 0.48,
+          "metal": 0,
+          "coat": 0.078,
+          "opacity": 0.32,
+          "width": 1.1
+        },
+        "010": {
+          "color": "#e6dcd3",
+          "ink": "#4f4945",
+          "rough": 0.33,
+          "spec": 0.46,
+          "metal": 0,
+          "coat": 0.07,
+          "opacity": 0.64,
+          "width": 1.1
+        },
+        "001": {
+          "color": "#e6dcd3",
+          "ink": "#4f4945",
+          "rough": 0.3,
+          "spec": 0.48,
+          "metal": 0,
+          "coat": 0.085,
+          "opacity": 0.82,
+          "width": 1.1
+        },
+        "0001": {
+          "color": "#e6dcd3",
+          "ink": "#4f4945",
+          "rough": 0.32,
+          "spec": 0.32,
+          "metal": 0,
+          "coat": 0.04,
+          "opacity": 0.9,
+          "width": 1.1
+        }
+      }
+    },
+    {
+      "id": "satin",
+      "name": "白底缎金",
+      "scope": "both",
+      "light": {
+        "bg": "#ffffff",
+        "environment": "#a29889",
+        "ambient": 0.39,
+        "exposure": -0.22,
+        "direction": 12,
+        "elevation": 56,
+        "intensity": 1.47,
+        "softness": 0.59,
+        "keyColor": "#fafcff",
+        "fill": 0.26,
+        "fillAz": -63.435,
+        "fillEl": 28.216,
+        "fillSize": 0.76,
+        "fillColor": "#fff8ec",
+        "rim": 0.46,
+        "rimAz": 174.29,
+        "rimEl": 44.858,
+        "rimSize": 0.6,
+        "rimColor": "#fff6dd",
+        "shadow": true,
+        "ao": 1.12
+      },
+      "byKind": {
+        "100": {
+          "color": "#f8db88",
+          "ink": "#39280e",
+          "rough": 0.37,
+          "spec": 0.86,
+          "metal": 0.015,
+          "coat": 0.48,
+          "opacity": 0.32,
+          "width": 1.1
+        },
+        "010": {
+          "color": "#f8db88",
+          "ink": "#39280e",
+          "rough": 0.37,
+          "spec": 0.86,
+          "metal": 0.015,
+          "coat": 0.48,
+          "opacity": 0.64,
+          "width": 1.1
+        },
+        "001": {
+          "color": "#f8db88",
+          "ink": "#39280e",
+          "rough": 0.37,
+          "spec": 0.86,
+          "metal": 0.015,
+          "coat": 0.48,
+          "opacity": 0.82,
+          "width": 1.1
+        },
+        "0001": {
+          "color": "#f8db88",
+          "ink": "#39280e",
+          "rough": 0.37,
+          "spec": 0.86,
+          "metal": 0.015,
+          "coat": 0.48,
+          "opacity": 0.9,
+          "width": 1.1
+        }
+      }
+    }
+  ],
+  "items": [
+    {
+      "figure": "10.1",
+      "title": "曲面简化",
+      "file": "simplification_sequence",
+      "camera": {
+        "yaw": 0,
+        "pitch": -0.14,
+        "distance": 2.32,
+        "pan": [
+          0,
+          0,
+          0
+        ]
+      },
+      "ortho": true,
+      "ground": -1,
+      "aspect": 4.05763435459568,
+      "fov": 31,
+      "roll": 0,
+      "global": {
+        "cyclesSamples": 128,
+        "samples": 32,
+        "res": 1,
+        "size": 2400,
+        "textbook": true
+      },
+      "objects": [
+        {
+          "kind": "100",
+          "normalFilter": 0,
+          "shadowReach": 0,
+          "name": "原始网格",
+          "visible": true,
+          "wire": true,
+          "cast": true,
+          "smooth": true,
+          "height": 2,
+          "scale": 1,
+          "yaw": 18,
+          "position": [
+            -3.52,
+            -1,
+            0
+          ],
+          "coatRough": 0.23,
+          "normalBlend": 0
+        },
+        {
+          "kind": "010",
+          "normalFilter": 0,
+          "shadowReach": 0,
+          "name": "保留 10%",
+          "visible": true,
+          "wire": true,
+          "cast": true,
+          "smooth": false,
+          "height": 2,
+          "scale": 1,
+          "yaw": 18,
+          "position": [
+            -1,
+            -1,
+            0
+          ],
+          "coatRough": 0.23,
+          "normalBlend": 0
+        },
+        {
+          "kind": "001",
+          "normalFilter": 0.105,
+          "shadowReach": 0.42,
+          "name": "保留 1%",
+          "visible": true,
+          "wire": true,
+          "cast": true,
+          "smooth": false,
+          "height": 2,
+          "scale": 1,
+          "yaw": 18,
+          "position": [
+            1.19,
+            -1,
+            0
+          ],
+          "coatRough": 0.23,
+          "normalBlend": 0.22
+        },
+        {
+          "kind": "0001",
+          "normalFilter": 0.07,
+          "shadowReach": 0.35,
+          "name": "保留 0.1%",
+          "visible": true,
+          "wire": true,
+          "cast": true,
+          "smooth": false,
+          "height": 2,
+          "scale": 1,
+          "yaw": 18,
+          "position": [
+            3.34,
+            -1,
+            0
+          ],
+          "coatRough": 0.23,
+          "normalBlend": 0.18
+        }
+      ]
+    },
+    {
+      "figure": "10.7",
+      "title": "多分辨率层级",
+      "file": "multiresolution_levels",
+      "camera": {
+        "yaw": 0,
+        "pitch": -0.14,
+        "distance": 3.114,
+        "pan": [
+          0,
+          0,
+          0
+        ]
+      },
+      "ortho": true,
+      "ground": -0.57,
+      "aspect": 3.018867924528302,
+      "fov": 31,
+      "roll": 0,
+      "global": {
+        "cyclesSamples": 128,
+        "samples": 32,
+        "res": 1,
+        "size": 2400,
+        "textbook": true
+      },
+      "objects": [
+        {
+          "kind": "0001",
+          "normalFilter": 0.07,
+          "shadowReach": 0.35,
+          "name": "保留 0.1%",
+          "visible": true,
+          "wire": true,
+          "cast": true,
+          "smooth": false,
+          "height": 2,
+          "scale": 1,
+          "yaw": 18,
+          "position": [
+            -3.525000000000001,
+            -0.57,
+            0
+          ],
+          "coatRough": 0.23,
+          "normalBlend": 0.18
+        },
+        {
+          "kind": "001",
+          "normalFilter": 0.105,
+          "shadowReach": 0.42,
+          "name": "保留 1%",
+          "visible": true,
+          "wire": true,
+          "cast": true,
+          "smooth": false,
+          "height": 2,
+          "scale": 1,
+          "yaw": 18,
+          "position": [
+            -1.1750000000000003,
+            -0.57,
+            0
+          ],
+          "coatRough": 0.23,
+          "normalBlend": 0.22
+        },
+        {
+          "kind": "010",
+          "normalFilter": 0,
+          "shadowReach": 0,
+          "name": "保留 10%",
+          "visible": true,
+          "wire": true,
+          "cast": true,
+          "smooth": false,
+          "height": 2,
+          "scale": 1,
+          "yaw": 18,
+          "position": [
+            1.1749999999999998,
+            -0.57,
+            0
+          ],
+          "coatRough": 0.23,
+          "normalBlend": 0
+        },
+        {
+          "kind": "100",
+          "normalFilter": 0,
+          "shadowReach": 0,
+          "name": "原始网格",
+          "visible": true,
+          "wire": true,
+          "cast": true,
+          "smooth": true,
+          "height": 2,
+          "scale": 1,
+          "yaw": 18,
+          "position": [
+            3.525,
+            -0.57,
+            0
+          ],
+          "coatRough": 0.23,
+          "normalBlend": 0
+        }
+      ]
+    },
+    {
+      "figure": "10.8",
+      "title": "视距与细节层次",
+      "file": "lod_distance",
+      "camera": {
+        "yaw": 0.3704226852855754,
+        "pitch": -0.39448794534455295,
+        "distance": 13.6,
+        "pan": [
+          0,
+          0,
+          0
+        ]
+      },
+      "ortho": false,
+      "ground": -0.35,
+      "aspect": 1.0444444444444445,
+      "fov": 31,
+      "roll": 0,
+      "global": {
+        "cyclesSamples": 128,
+        "samples": 32,
+        "res": 1,
+        "exposure": -0.14,
+        "size": 2400,
+        "textbook": true
+      },
+      "objects": [
+        {
+          "kind": "100",
+          "normalFilter": 0,
+          "shadowReach": 0,
+          "name": "原始网格",
+          "visible": true,
+          "wire": true,
+          "width": 0.95,
+          "opacity": 0.22,
+          "cast": true,
+          "smooth": true,
+          "height": 1.8,
+          "scale": 1,
+          "yaw": 0,
+          "position": [
+            0,
+            -0.35,
+            3.3
+          ],
+          "coatRough": 0.23,
+          "normalBlend": 0
+        },
+        {
+          "kind": "010",
+          "normalFilter": 0,
+          "shadowReach": 0,
+          "name": "保留 10%",
+          "visible": true,
+          "wire": true,
+          "width": 0.95,
+          "opacity": 0.38,
+          "cast": true,
+          "smooth": false,
+          "height": 1.8,
+          "scale": 1,
+          "yaw": 0,
+          "position": [
+            0,
+            -0.35,
+            -0.20000000000000018
+          ],
+          "coatRough": 0.23,
+          "normalBlend": 0
+        },
+        {
+          "kind": "001",
+          "normalFilter": 0.105,
+          "shadowReach": 0.42,
+          "name": "保留 1%",
+          "visible": true,
+          "wire": true,
+          "width": 0.95,
+          "opacity": 0.52,
+          "cast": true,
+          "smooth": false,
+          "height": 1.8,
+          "scale": 1,
+          "yaw": 0,
+          "position": [
+            0,
+            -0.35,
+            -3.7
+          ],
+          "coatRough": 0.23,
+          "normalBlend": 0.22
+        },
+        {
+          "kind": "0001",
+          "normalFilter": 0.07,
+          "shadowReach": 0.35,
+          "name": "保留 0.1%",
+          "visible": true,
+          "wire": true,
+          "width": 0.95,
+          "opacity": 0.62,
+          "cast": true,
+          "smooth": false,
+          "height": 1.8,
+          "scale": 1,
+          "yaw": 0,
+          "position": [
+            0,
+            -0.35,
+            -7.2
+          ],
+          "coatRough": 0.23,
+          "normalBlend": 0.18
+        },
+        {
+          "kind": "platform",
+          "normalFilter": 0,
+          "shadowReach": 0,
+          "metal": 0,
+          "coat": 0.035,
+          "name": "展示台",
+          "visible": true,
+          "color": "#cf8f53",
+          "ink": "#4f4945",
+          "rough": 0.8,
+          "spec": 0.39,
+          "wire": false,
+          "width": 0.95,
+          "opacity": 0.42,
+          "cast": true,
+          "smooth": false,
+          "height": 1.8,
+          "scale": 1,
+          "yaw": 0,
+          "position": [
+            0,
+            -0.465,
+            -1.95
+          ]
+        }
+      ]
+    }
+  ]
+}
