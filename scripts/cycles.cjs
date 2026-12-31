@@ -27,7 +27,7 @@ module.exports=figures=>async(req,res)=>{
      !range(c.ground,-10,10)||typeof c.ortho!=='boolean'||c.objects.length>5||
      !c.objects.every(valid))return res.sendStatus(400);
  }
- if(!project||!range(c.global.cyclesSamples,32,256)||!(c.preview===true?c.size===800:[1600,2400,3600].includes(c.size))||
+ if(!project||!range(c.global.cyclesSamples,32,256)||!(c.preview===true?c.size===800:[1600,2400,3600,4800].includes(c.size))||
     ![c.eye,c.back,c.up].every(vector)||
     !Number.isFinite(c.aspect)||c.aspect<.099||c.aspect>12.1)return res.sendStatus(400);
  const requested=c.device??'AUTO';
@@ -52,7 +52,7 @@ module.exports=figures=>async(req,res)=>{
   let log='';
   const collect=x=>{log=(log+x.toString()).slice(-65536)};
   child.stdout.on('data',collect);child.stderr.on('data',collect);
-  timer=setTimeout(stop,240000);
+  timer=setTimeout(stop,size>=4800?600000:240000);
   await new Promise((resolve,reject)=>{
    child.once('error',reject);
    child.once('close',code=>code===0?resolve():reject(Error(log)));

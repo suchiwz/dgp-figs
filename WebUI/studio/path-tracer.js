@@ -44,6 +44,14 @@ async function compile(device){
   device.createComputePipelineAsync({layout:spec,compute:{module,entryPoint}})));
  return {trace,resolve,layout};
 }
+// Shared with the rapid export. Scale only the shadow catcher's faintest alpha.
+export function fadeShadowNoise(pixels){
+ for(let i=3;i<pixels.length;i+=4){
+  if(pixels[i]>=20)continue;
+  const t=Math.max(0,(pixels[i]-6)/14);
+  pixels[i]*=t*t*(3-2*t);
+ }
+}
 const block=192,halo=2,capacity=(block+2*halo)**2;
 export function createTracer(device,data,v){
  let pipeline;
@@ -60,7 +68,8 @@ export function createTracer(device,data,v){
   const params=packScene(scene,view,cameraAxes(scene,v).right,out,nodeCount);
   const canvas=document.createElement('canvas');
   canvas.width=w;canvas.height=h;
-  const ctx=canvas.getContext('2d');
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  if(!ctx)throw Error('无法分配导出画布，请降低分辨率');
   const buffers=[],U=GPUBufferUsage,queue=device.queue;
   function buffer(size,usage,array){
    if((usage&U.STORAGE)&&size>device.limits.maxStorageBufferBindingSize)throw Error('模型超过本机 GPU 缓冲区限制');
@@ -89,7 +98,7 @@ export function createTracer(device,data,v){
    const pixels=buffer(capacity*4,U.STORAGE|U.COPY_SRC);
    const read=buffer(capacity*4,U.COPY_DST|U.MAP_READ);
    const group=device.createBindGroup({layout,entries:buffers.slice(0,6).map((buffer,binding)=>({binding,resource:{buffer}}))});
-   let completed=0,chunk=1;
+   let completed=0,chunk=1,lastPercent=-1;
    for(let y=0;y<h;y+=block)for(let x=0;x<w;x+=block){
     const x0=Math.max(0,x-halo),y0=Math.max(0,y-halo);
     const tw=Math.min(x+block+halo,w)-x0,th=Math.min(y+block+halo,h)-y0;
@@ -115,17 +124,25 @@ export function createTracer(device,data,v){
      if(ms>48)chunk=Math.max(1,chunk>>1);
      else if(ms<14&&chunk<4)chunk*=2;
      start=end;
-     progress?.(Math.floor(100*(completed+area*start/limit)/(w*h))+'% · '+limit+' 采样');
+     const percent=Math.floor(100*(completed+area*start/limit)/(w*h));
+     if(percent!==lastPercent){
+      lastPercent=percent;
+      progress?.(percent+'% · '+limit+' 采样');
+     }
     }
     await read.mapAsync(GPUMapMode.READ,0,tw*th*4);
     const image=new ImageData(new Uint8ClampedArray(read.getMappedRange(0,tw*th*4)),tw,th);
+    // Apply the shadow catcher fade tile by tile, without reading back a
+    // second full canvas for a transparent 4800-pixel export.
+    if(out.transparent&&out.keepShadow)fadeShadowNoise(image.data);
     ctx.putImageData(image,x0,y0,x-x0,y-y0,Math.min(w-x,block),Math.min(h-y,block));
     read.unmap();completed+=area;
    }
    if(signal.aborted)return false;
    await check();
    if(signal.aborted)return false;
-   done(canvas);return true;
+   if(!out.preview)progress?.('正在编码 PNG');
+   await done(canvas);return !signal.aborted;
   }finally{
    for(const b of buffers)b.destroy();
    if(open)await check();

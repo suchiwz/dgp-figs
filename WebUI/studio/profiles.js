@@ -19,7 +19,7 @@ const lighting={keyOn:bool,fillOn:bool,rimOn:bool,keyColor:color,fillColor:color
  exposure:range(-3,3),shadow:bool,bg:color,reflection:range(0,8),panelAngle:angle,panelSpread:range(2,80)};
 const imaging={ao:range(0,2),contact:range(0,2),radius:range(.04,1),highlight:unit,contrast:range(.6,1.4),
  saturation:range(0,2),samples:x=>Number.isInteger(x)&&range(4,96)(x),res:range(.5,1.5),
- size:oneOf(1600,2400,3600),cyclesSamples:x=>Number.isInteger(x)&&range(32,256)(x)};
+ size:oneOf(1600,2400,3600,4800),cyclesSamples:x=>Number.isInteger(x)&&range(32,256)(x)};
 const output={exportRatio:oneOf('original','view','1.7777777778','1.3333333333','1','0.5625'),exportTransparent:bool,
  exportShadow:bool,exportSamples:oneOf(48,96,128,256)};
 const tracing={pathSamples:oneOf(16,32,64,128,256),pathBounces:oneOf(1,2,4,6),pathDenoise:bool};

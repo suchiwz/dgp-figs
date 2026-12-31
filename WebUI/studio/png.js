@@ -1,6 +1,6 @@
 import {makeProfile} from './profiles.js';
 const onPages=document.documentElement.hasAttribute('data-pages');
-import {settings} from './projects.js';
+import {settings,pathDefaults} from './projects.js';
 import {frameOf,originalFrame,fitRatio,outputSize,validFrame,viewport} from './framing.js';
 import {showGate} from './gate.js';
 const $=id=>document.getElementById(id);
@@ -55,7 +55,7 @@ export function installExport({get,v,mini,pathTrace,enqueue,setJobCamera,draw,di
  }
  function cancel(){
   controller?.abort();
-  $('testPath').textContent='路径追踪试渲 · 640 px';
+  $('testPath').textContent='路径追踪试渲 · 1280 px';
   test.textContent='Cycles 试渲 · 800 px';
   $('confirm').disabled=false;
  }
@@ -80,7 +80,9 @@ export function installExport({get,v,mini,pathTrace,enqueue,setJobCamera,draw,di
   }
   controller=new AbortController();
   const {signal}=controller;
-  const small={...out,...outputSize(out.frame,trial?(path?640:800):960),limit:8,signal};
+  const previewSize=trial?(path?1280:800):960;
+  const small={...out,...outputSize(out.frame,previewSize),preview:true,
+   limit:trial&&path?Math.min(32,out.limit):8,signal};
   const done=img=>{if(!signal.aborted)paint(img,small,g.bg)};
   try{
    if(trial&&path){
@@ -93,7 +95,7 @@ export function installExport({get,v,mini,pathTrace,enqueue,setJobCamera,draw,di
      setJobCamera(scene.camera);
      await pathTrace(scene,small,done);
     });
-    if(!signal.aborted)label.textContent='WebGPU 路径追踪 · 8 采样 · '+((performance.now()-started)/1000).toFixed(1)+' s';
+    if(!signal.aborted)label.textContent='WebGPU 路径追踪 · '+small.limit+' 采样 · '+((performance.now()-started)/1000).toFixed(1)+' s';
    }else if(trial){
     test.textContent='取消试渲';$('confirm').disabled=true;
     label.textContent=onPages?'正在连接本机并试渲，请允许浏览器访问本机…':'正在本机运行 Cycles · 8 采样…';
@@ -119,7 +121,7 @@ export function installExport({get,v,mini,pathTrace,enqueue,setJobCamera,draw,di
     label.textContent=(trial&&path?'试渲失败，可切换 WebGPU 快速出图 · ':'')+error.message;
    }
   }finally{
-   if(!signal.aborted){$('testPath').textContent='路径追踪试渲 · 640 px';test.textContent='Cycles 试渲 · 800 px';$('confirm').disabled=false}
+   if(!signal.aborted){$('testPath').textContent='路径追踪试渲 · 1280 px';test.textContent='Cycles 试渲 · 800 px';$('confirm').disabled=false}
   }
  }
  $('exportForm').onchange=e=>{
@@ -154,9 +156,9 @@ export function installExport({get,v,mini,pathTrace,enqueue,setJobCamera,draw,di
   $('keepShadow').checked=!!s.exportShadow;
   $('exportEngine').value=mini&&!$('exportEngine').querySelector('[value=gpu]').disabled?'path':'gl';
   if(!$('device').value)$('device').value='AUTO';
-  $('pathSamples').value=s.pathSamples??64;
-  $('bounces').value=s.pathBounces??2;
-  $('denoise').checked=s.pathDenoise??true;
+  $('pathSamples').value=s.pathSamples??pathDefaults.pathSamples;
+  $('bounces').value=s.pathBounces??pathDefaults.pathBounces;
+  $('denoise').checked=s.pathDenoise??pathDefaults.pathDenoise;
   $('gpuSamples').value=s.exportSamples||96;
   $('cyclesSamples').value=s.global.cyclesSamples??128;
   $('transparent').checked=!!s.exportTransparent;$('quality').value=s.global.size;$('ratio').value='frame';

@@ -6,13 +6,14 @@ import {figures,formats} from './manifest.js';
 export {figures,formats,chapters,modelFor} from './manifest.js';
 export const names=figures.map(p=>p.title);
 export const files=figures.map(p=>p.file);
+export const pathDefaults=Object.freeze({pathSamples:256,pathBounces:6,pathDenoise:true});
 export const defaultTone=presets.defaultTone;
 export const libraryDefaults=presets.library.toSorted((a,b)=>Number(b.id===defaultTone)-Number(a.id===defaultTone));
 export const groupName=s=>s.global.paper?'对比网格':'Bunny 网格';
 export function defaults(id,tone=figures[id].render.tone??defaultTone){
  const {objects,render,global,camera,ortho,ground,aspect,fov,roll}=structuredClone(figures[id]);
  const t=libraryDefaults.find(t=>t.id==='base');
- const scene={id,defaultTone,...(figures[id].edition?{edition:figures[id].edition}:{}),ground,aspect,ortho,camera,fov,roll,selected:0,tone:'original',exportRatio:'original',
+ const scene={id,...pathDefaults,defaultTone,...(figures[id].edition?{edition:figures[id].edition}:{}),ground,aspect,ortho,camera,fov,roll,selected:0,tone:'original',exportRatio:'original',
   envId:t.id,global:{...t.light,...global},objects:objects.map(o=>o.kind==='platform'?o:{...(t.byKind[o.kind]||t.byKind['100']),matId:t.id,...o})};
  switchTone(scene,tone);
  // Explicit figure settings take precedence over the studio palette.

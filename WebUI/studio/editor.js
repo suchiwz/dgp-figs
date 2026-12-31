@@ -12,7 +12,7 @@ import {bookUI} from './catalog.js';
 import {MeshViewerPanel} from '../ui/mesh_viewer_panel.js';
 import {satin} from './tones.js';
 import {lightBall,kelvin,reflectorDefaults} from './lighting.js';
-import {createTracer} from './path-tracer.js';
+import {createTracer,fadeShadowNoise} from './path-tracer.js';
 import {createStudio} from './webgpu.js';
 import {renderer} from './draw.js';
 import {groupName,formats,defaults,files,names,modelFor,chapters,cameraAxes,viewScale} from './projects.js';
@@ -149,18 +149,23 @@ async function exportCycles(output){
  finally{if(request===ctl)request=null}
 }
 function download(img,output,scene=s){
+ // The path tracer has already composited the paper and resolved all tiles.
+ // Encode directly instead of allocating another full-size RGBA canvas.
+ if(output.path){
+  return new Promise((resolve,reject)=>img.toBlob(blob=>{
+   if(!blob){reject(Error('PNG 编码失败，请降低分辨率'));return}
+   if(!output.signal.aborted)savePNG(blob,scene);
+   resolve();
+  },'image/png'));
+ }
  const c=document.createElement('canvas'),ctx=c.getContext('2d');
  c.width=output.w;c.height=output.h;
  if(img===v.canvas)draw(s,null,output);
  if(!output.transparent){ctx.fillStyle=scene.global.bg;ctx.fillRect(0,0,c.width,c.height)}ctx.drawImage(img,0,0);
  // Fade the shadow catcher's low-alpha noise on otherwise empty pixels.
  if(output.transparent&&output.keepShadow&&img!==v.canvas){
-  const frame=ctx.getImageData(0,0,c.width,c.height),pixels=frame.data;
-  for(let i=3;i<pixels.length;i+=4){
-   if(pixels[i]>=20)continue;
-   const t=Math.max(0,(pixels[i]-6)/14);
-   pixels[i]*=t*t*(3-2*t);
-  }
+  const frame=ctx.getImageData(0,0,c.width,c.height);
+  fadeShadowNoise(frame.data);
   ctx.putImageData(frame,0,0);
  }
  if(img===v.canvas)display();

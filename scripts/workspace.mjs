@@ -1,6 +1,7 @@
 import {existsSync,mkdirSync,readFileSync,renameSync,writeFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {newBook,upgradePalette} from '../WebUI/studio/book.js';
+import {pathDefaults} from '../WebUI/studio/projects.js';
 import {figures,formats,legacyOrder as legacy} from '../WebUI/studio/manifest.js';
 
 // Only v1 used positional identity. Never infer a legacy ID from current order.
@@ -56,7 +57,12 @@ export function workspace(root){
    if(key==='library')state.library=value;
    else{
     const id=formats.indexOf(key);
-    state.projects[id]={...value,id};
+    // Previous workspaces had no path options before their first trace.
+    // Upgrade only that old starter size, leaving named profiles and custom budgets intact.
+    if(value.global.size===2400&&Object.keys(pathDefaults).every(k=>value[k]===undefined)){
+     value.global.size=state.projects[id].global.size;
+    }
+    state.projects[id]={...pathDefaults,...value,id};
    }
    state.revisions[key]=revision;
   }catch(error){
