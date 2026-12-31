@@ -1,5 +1,5 @@
 import {switchTone} from './tones.js';
-import {defaultTone,defaults,formats,libraryDefaults} from './projects.js';
+import {restoreFloor,defaultTone,defaults,formats,libraryDefaults} from './projects.js';
 const env='reflection panelAngle panelSpread keyOn fillOn rimOn bg environment ambient exposure direction elevation intensity softness keyColor fill fillAz fillEl fillSize fillColor rim rimAz rimEl rimSize rimColor shadow'.split(' ');
 const mat='color ink rough spec metal coat coatRough opacity width'.split(' ');
 const extract=(obj,keys)=>Object.fromEntries(keys.map(key=>[key,obj[key]]));
@@ -68,6 +68,10 @@ export function upgradePalette(book){
   Object.entries(preset.byKind).every(([k,m])=>t.byKind?.[k]&&same(t.byKind[k],m,Object.keys(m)))));
  if(!saved)book.library.unshift(structuredClone(preset));
  for(const s of book.projects){
+  if(s.global.paper&&s.ground===-2){
+   restoreFloor(s);
+   s.approved=false;
+  }
   if(s.defaultTone===defaultTone)continue;
   s.defaultTone=defaultTone;
   if(s.tone!=='original')continue;

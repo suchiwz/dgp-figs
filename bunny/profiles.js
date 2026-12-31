@@ -1,5 +1,5 @@
 import {switchTone} from './tones.js';
-import {formats,defaults} from './projects.js';
+import {restoreFloor,formats,defaults} from './projects.js';
 
 export const labels={scene:'整套渲染方案',surface:'所选物体材质',light:'灯光与环境',camera:'相机',imaging:'成像与导出',chapter:'全部项目备份'};
 
@@ -44,7 +44,7 @@ function sceneData(s,scope){
  if(scope==='camera')return view;
  if(scope==='light')return light;
  if(scope==='imaging')return image;
- return {figure:formats[s.id],...(s.global.paper?{showLabels:s.showLabels!==false}:{}),tone:s.tone||'original',view,light,image,
+ return {figure:formats[s.id],tone:s.tone||'original',view,light,image,
   objects:Object.fromEntries(s.objects.map(o=>[o.kind,{material:m(o),layout:pick(o,layout)}]))};
 }
 export function makeProfile(scope,name,s,projects){
@@ -88,7 +88,6 @@ export function applyProfile(p,projects,selected,all=false,includeCamera=true){
     s.tones=previous.tones;
     s.tone=d.tone;
    }
-   if(s.global.paper&&id===d.figure)s.showLabels=d.showLabels??true;
    const primary=(d.objects['100']||Object.values(d.objects)[0]).material;
    for(const o of s.objects){
     const config=d.objects[o.kind];
@@ -116,6 +115,9 @@ export function applyProfile(p,projects,selected,all=false,includeCamera=true){
   if(full||p.scope==='imaging'){
    const image=full?d.image:d;
    Object.assign(s.global,pick(image,imaging));Object.assign(s,pick(image,output));
+  }
+  if(full&&id===d.figure&&Object.hasOwn(d,'showLabels')){
+   restoreFloor(s,p.scope==='chapter'||!all,p.scope==='chapter'||includeCamera);
   }
   changes.push(s);
  }

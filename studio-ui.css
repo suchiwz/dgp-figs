@@ -175,6 +175,3 @@ dialog::backdrop{background:#09101e70}
 #proofs section:last-child{grid-area:auto}
 #proofs img{max-height:235px}
 #proofs section>div{flex-wrap:wrap}
-#annotations{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
-#toolActions #subcaptions{font-size:12px;white-space:nowrap}
-#toolActions [hidden]{display:none}
