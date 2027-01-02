@@ -1,0 +1,213 @@
+{
+  "figure": "15.15",
+  "title": "凸起环面的法向对齐与复杂度控制 · 教学实验",
+  "file": "fig_15_15_bumpy_ring",
+  "objects": [
+    {
+      "kind": "ch15_15_6baeaa",
+      "name": "X 轴主导的面片",
+      "faces": 11004,
+      "position": [
+        0.0,
+        0.000309703,
+        -0.0
+      ],
+      "height": 3.7996902969999997,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.75,
+      "opacity": 0.22,
+      "color": "#6baeaa",
+      "ink": "#3C3A37",
+      "rough": 0.37,
+      "spec": 0.86,
+      "metal": 0.015,
+      "coat": 0.48,
+      "coatRough": 0.23,
+      "matId": "satin"
+    },
+    {
+      "kind": "ch15_15_cd927d",
+      "name": "Y 轴主导的面片",
+      "faces": 11004,
+      "position": [
+        0.0014418749999998148,
+        0.0,
+        -0.0
+      ],
+      "height": 3.8,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.75,
+      "opacity": 0.22,
+      "color": "#cd927d",
+      "ink": "#3C3A37",
+      "rough": 0.37,
+      "spec": 0.86,
+      "metal": 0.015,
+      "coat": 0.48,
+      "coatRough": 0.23,
+      "matId": "satin"
+    },
+    {
+      "kind": "ch15_15_f8db88",
+      "name": "Z 轴主导的面片",
+      "faces": 15880,
+      "position": [
+        0.06066584899999983,
+        0.0,
+        -0.0
+      ],
+      "height": 3.8,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.75,
+      "opacity": 0.22,
+      "color": "#f8db88",
+      "ink": "#3C3A37",
+      "rough": 0.37,
+      "spec": 0.86,
+      "metal": 0.015,
+      "coat": 0.48,
+      "coatRough": 0.23,
+      "matId": "satin"
+    }
+  ],
+  "models": {
+    "ch15_15_6baeaa": {
+      "file": "ch15_15_6baeaa.json",
+      "faces": 11004
+    },
+    "ch15_15_cd927d": {
+      "file": "ch15_15_cd927d.json",
+      "faces": 11004
+    },
+    "ch15_15_f8db88": {
+      "file": "ch15_15_f8db88.json",
+      "faces": 15880
+    }
+  },
+  "aspect": 2.28015,
+  "ground": -0.02,
+  "ortho": true,
+  "roll": 0,
+  "fov": 31,
+  "camera": {
+    "pan": [
+      0,
+      1.9,
+      0
+    ],
+    "distance": 4.36,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "render": {
+    "tone": "satin",
+    "materials": {
+      "ch15_15_6baeaa": {
+        "color": "#6baeaa",
+        "ink": "#3C3A37",
+        "rough": 0.37,
+        "spec": 0.86,
+        "metal": 0.015,
+        "coat": 0.48,
+        "coatRough": 0.23,
+        "matId": "satin"
+      },
+      "ch15_15_cd927d": {
+        "color": "#cd927d",
+        "ink": "#3C3A37",
+        "rough": 0.37,
+        "spec": 0.86,
+        "metal": 0.015,
+        "coat": 0.48,
+        "coatRough": 0.23,
+        "matId": "satin"
+      },
+      "ch15_15_f8db88": {
+        "color": "#f8db88",
+        "ink": "#3C3A37",
+        "rough": 0.37,
+        "spec": 0.86,
+        "metal": 0.015,
+        "coat": 0.48,
+        "coatRough": 0.23,
+        "matId": "satin"
+      }
+    },
+    "global": {
+      "bg": "#ffffff",
+      "environment": "#a29889",
+      "ambient": 0.39,
+      "exposure": -0.22,
+      "direction": 12,
+      "elevation": 56,
+      "intensity": 1.47,
+      "softness": 0.59,
+      "keyColor": "#fafcff",
+      "fill": 0.26,
+      "fillAz": -63.435,
+      "fillEl": 28.216,
+      "fillSize": 0.76,
+      "fillColor": "#fff8ec",
+      "rim": 0.46,
+      "rimAz": 174.29,
+      "rimEl": 44.858,
+      "rimSize": 0.6,
+      "rimColor": "#fff6dd",
+      "shadow": true,
+      "ao": 1.12
+    }
+  },
+  "global": {
+    "cyclesSamples": 64,
+    "samples": 32,
+    "res": 1,
+    "size": 2048,
+    "textbook": true,
+    "paper": true,
+    "bg": "#ffffff",
+    "environment": "#a29889",
+    "ambient": 0.39,
+    "exposure": -0.22,
+    "direction": 12,
+    "elevation": 56,
+    "intensity": 1.47,
+    "softness": 0.59,
+    "keyColor": "#fafcff",
+    "fill": 0.26,
+    "fillAz": -63.435,
+    "fillEl": 28.216,
+    "fillSize": 0.76,
+    "fillColor": "#fff8ec",
+    "rim": 0.46,
+    "rimAz": 174.29,
+    "rimEl": 44.858,
+    "rimSize": 0.6,
+    "rimColor": "#fff6dd",
+    "shadow": true,
+    "ao": 1.12
+  }
+}

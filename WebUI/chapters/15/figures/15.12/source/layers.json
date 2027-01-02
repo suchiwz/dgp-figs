@@ -1,0 +1,32 @@
+[
+  {
+    "id": "p00",
+    "key": "side",
+    "label": "侧向面片",
+    "color": "#CD927D"
+  },
+  {
+    "id": "p01",
+    "key": "front",
+    "label": "正背面片",
+    "color": "#6BAEAA"
+  },
+  {
+    "id": "p02",
+    "key": "cap",
+    "label": "上下端面",
+    "color": "#f8db88"
+  },
+  {
+    "id": "p03",
+    "key": "ink",
+    "label": "网格和分区边界",
+    "color": "#45484d"
+  },
+  {
+    "id": "p04",
+    "key": "curve",
+    "label": "表面对应曲线",
+    "color": "#FCF5DA"
+  }
+]

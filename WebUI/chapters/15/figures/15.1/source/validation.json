@@ -1,0 +1,96 @@
+{
+  "figure": "15.1",
+  "source_vertices": 2464,
+  "source_tetrahedra": 12601,
+  "boundary_faces": 1798,
+  "face_id_rule": "2 * axis + (target plane coordinate > 0)",
+  "six_ids_unchanged": true,
+  "color_semantics": "same color identifies the two opposite faces of one coordinate axis",
+  "boundary_partition": [
+    {
+      "id": 0,
+      "direction": "-X",
+      "triangles": 370,
+      "components": 1,
+      "euler": 1,
+      "target_area": 1.0
+    },
+    {
+      "id": 1,
+      "direction": "+X",
+      "triangles": 256,
+      "components": 1,
+      "euler": 1,
+      "target_area": 1.0
+    },
+    {
+      "id": 2,
+      "direction": "-Y",
+      "triangles": 393,
+      "components": 1,
+      "euler": 1,
+      "target_area": 0.9999999999999999
+    },
+    {
+      "id": 3,
+      "direction": "+Y",
+      "triangles": 284,
+      "components": 1,
+      "euler": 1,
+      "target_area": 0.9999999999999999
+    },
+    {
+      "id": 4,
+      "direction": "-Z",
+      "triangles": 179,
+      "components": 1,
+      "euler": 1,
+      "target_area": 1.0
+    },
+    {
+      "id": 5,
+      "direction": "+Z",
+      "triangles": 316,
+      "components": 1,
+      "euler": 1,
+      "target_area": 1.0
+    }
+  ],
+  "min_detJ": 9.999999998759348e-05,
+  "nonpositive": 0,
+  "mapped_volume": 1.0,
+  "cube_plane_error": 0.0,
+  "cutaway": {
+    "retained_tetrahedra": 9863,
+    "removed_tetrahedra": 2738,
+    "exterior_faces": 1472,
+    "interior_exposed_faces": 466,
+    "operation": "remove whole tetrahedra by the sign of their centroids; no invented cross-section triangles"
+  },
+  "loader_roundtrip_max_error": 4.440892098500626e-16,
+  "objects": 5,
+  "total_render_triangles": 43406,
+  "coordinate_convention": {
+    "source": "Z-up unchanged",
+    "project_position": "[world X, world Z, -world Y]",
+    "loader_compensation": "height equals merged mesh Z extent; position restores each mesh bounding-box center and Z minimum",
+    "yaw_radians": 0.85,
+    "pitch_radians": -0.5,
+    "camera_back_native_z_up": [
+      0.6593105826410552,
+      -0.5791896999702103,
+      0.479425538604203
+    ],
+    "camera_right_native_z_up": [
+      0.6599831458849822,
+      0.7512804051402927,
+      0.0
+    ],
+    "visible_cube_faces": [
+      "+X",
+      "-Y",
+      "+Z"
+    ]
+  },
+  "source_sha256": "31fcd20263f18e106cce5040e4e2619f3c22f8fd524f19074a571249317f7ecb"
+}

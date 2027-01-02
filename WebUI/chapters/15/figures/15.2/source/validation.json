@@ -1,43 +1,18 @@
 {
-  "figure": "15.2",
-  "scope": "Original analytic construction, not an algorithm reproduction or scanned model.",
-  "original_npz_sha256": "4fe74d47254bbf4f19e18af8526c70409c7c56d2c614e40924d835983056a0fc",
+  "hexahedra": 4096,
+  "cells_needing_repair": 30,
+  "nonpositive_bernstein_coefficients_before": 65,
+  "min_bernstein_determinant": 6.93796494299272e-07,
+  "checked_bernstein_coefficients": 110592,
+  "min_relative_determinant": 0.017954529194463702,
+  "movable_nodes": 268,
+  "max_displacement_in_median_cells": 0.15052317108119284,
+  "iterations": 450,
+  "removed_octant": 512,
+  "kept_hexes": 3584,
+  "exposed_quads": 192,
+  "max_inverse_sampling_residual": 1.6653345369377348e-16,
   "controls": 64,
-  "control_edges": 144,
-  "parameter_samples": 6859,
-  "hexahedra": 5832,
-  "sampled_vertex_max_difference": 0.0,
-  "minimum_analytic_sampled_Jacobian": 0.812686222222222,
-  "global_determinant_lower_bound": 0.8126862222222222,
-  "global_error_jacobian_frobenius_upper_bound": 0.6081666438293593,
-  "global_injectivity_basis": "F(q)=q+g(q), cube convex, ||Dg||_2 <= ||Dg||_F <= bound < 1.",
-  "meshes": {
-    "parameter_domain": {
-      "vertices": 8,
-      "faces": 12,
-      "min_double_area": 4.0,
-      "indexed_edges_all_incident_to_two_faces": true,
-      "oriented_volume_sum": 8.0
-    },
-    "control_cage": {
-      "vertices": 9248,
-      "faces": 17664,
-      "min_double_area": 7.655400399651524e-05,
-      "indexed_edges_all_incident_to_two_faces": true,
-      "oriented_volume_sum": 0.06624104564941519
-    },
-    "bezier_image": {
-      "vertices": 1946,
-      "faces": 3888,
-      "min_double_area": 0.011165436046188802,
-      "indexed_edges_all_incident_to_two_faces": true,
-      "oriented_volume_sum": 8.001810699588479
-    }
-  },
-  "object_count": 3,
-  "all_objects_share_uniform_physical_scale": 0.72,
-  "no_downloaded_assets": true,
-  "no_external_images": true,
-  "official_renderer_run": false,
-  "render_pending": "Run the unmodified official Cycles renderer and visually check the export."
+  "bezier_mesh_min_bernstein_det": 0.013179083333333322,
+  "bezier_mesh_elements": 512
 }

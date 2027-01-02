@@ -1,0 +1,104 @@
+{
+  "free_controls": 736,
+  "max_interface_error": 4.440892098500626e-16,
+  "min_spline_sample_det": 0.10101343664747246,
+  "spline_samples": 11664,
+  "fit_rms": 0.0031191033310884473,
+  "chi": -4,
+  "genus": 3,
+  "interfaces": 18,
+  "blocks": 16,
+  "external_faces": 60,
+  "block_adjacency": [
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      7
+    ],
+    [
+      2,
+      13
+    ],
+    [
+      3,
+      9
+    ],
+    [
+      4,
+      6
+    ],
+    [
+      4,
+      7
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      11
+    ],
+    [
+      6,
+      14
+    ],
+    [
+      8,
+      10
+    ],
+    [
+      8,
+      11
+    ],
+    [
+      8,
+      9
+    ],
+    [
+      10,
+      15
+    ],
+    [
+      12,
+      14
+    ],
+    [
+      12,
+      15
+    ],
+    [
+      12,
+      13
+    ]
+  ],
+  "harmonic_max_error": 3.1086244689504383e-15,
+  "face_harmonic_max_error": 8.881784197001252e-16,
+  "hex_count": 8192,
+  "hex_corners": 65536,
+  "min_hex_corner_det": 0.0003389323234190453,
+  "min_det_bernstein_coefficient": 0.03175955118177541,
+  "min_hex_bernstein_coefficient": 0.0003389323234190453,
+  "triangle_count": 84192,
+  "panels": [
+    "T components",
+    "block subdivision",
+    "block boundaries",
+    "detail of one T",
+    "dual graph",
+    "harmonic parameter grid",
+    "section after removing top T",
+    "cubic volume"
+  ]
+}

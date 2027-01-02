@@ -1,0 +1,32 @@
+[
+  {
+    "id": "p00",
+    "key": "ceramic",
+    "label": "双柄花瓶与目标域",
+    "color": "#f8db88"
+  },
+  {
+    "id": "p01",
+    "key": "slice",
+    "label": "横截线与外轮廓",
+    "color": "#45484d"
+  },
+  {
+    "id": "p02",
+    "key": "critical",
+    "label": "极值与四个鞍点",
+    "color": "#aa5040"
+  },
+  {
+    "id": "p03",
+    "key": "inside",
+    "label": "内轮廓与下层独有区域",
+    "color": "#6BAEAA"
+  },
+  {
+    "id": "p04",
+    "key": "fitted",
+    "label": "正交逼近与上层独有区域",
+    "color": "#CD927D"
+  }
+]

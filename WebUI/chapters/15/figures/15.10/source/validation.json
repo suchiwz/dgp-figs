@@ -1,0 +1,215 @@
+{
+  "figure": "15.10",
+  "source_file_sha256": {
+    "checkerboard.mtl": "6ac19a831ea1ebf2fe38af369b1c4ca01f31f4c2e5610f4ea2c7cd58ad6a50c4",
+    "checkerboard.png": "03f5a2467c68e94c47433bd9a1e23474dd76183eba6e3f2341704abe1fa2ea23",
+    "kitten_param.obj": "7c5bc9b471afb0a2fcd67f4bdbfdbdc5aae612902da14730a801a76de5c97468",
+    "kitten_poly.obj": "ebe1dd35dc98d8b57c3e9ddd1c74d41736ce3c1a7d0ddc256a681179144c81a9"
+  },
+  "source_vertices_per_mesh": 29399,
+  "source_triangles_per_mesh": 58798,
+  "identical_indexed_faces_up_to_cyclic_rotation": true,
+  "source_closed_two_manifold": true,
+  "euler_characteristic": 0,
+  "genus": 1,
+  "axis_charts": 16,
+  "zero_area_polycube_faces": 0,
+  "no_geometry_edit": "No decimation, voxelization, smoothing, snapping, algorithm re-solve or nonuniform scale.",
+  "normal_color_semantics": "Classify each paired face by the dominant axis of its actual author PolyCube normal. Transfer the same face class to the corresponding curved surface; do not classify by the curved face normal.",
+  "raw_rotation_world_to_storage": [
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      -1
+    ],
+    [
+      0,
+      1,
+      0
+    ]
+  ],
+  "source_to_world": [
+    {
+      "file": "kitten_param.obj",
+      "source_bbox_min": [
+        0.000141,
+        0.000103,
+        0.000372
+      ],
+      "source_bbox_max": [
+        0.489136,
+        0.742872,
+        0.443841
+      ],
+      "source_up_axis": "Y",
+      "source_units": "unspecified author surface units",
+      "source_center": [
+        0.2446385,
+        0.37148749999999997,
+        0.22210649999999998
+      ],
+      "uniform_scale": 3.231152619455039,
+      "rotation_source_to_world": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "translation_source_to_world": [
+        -2.0304363110530916,
+        -0.0003328087198037899,
+        -1.1702851051141865
+      ],
+      "display_height": 2.4,
+      "screen_side": "left"
+    },
+    {
+      "file": "kitten_poly.obj",
+      "source_bbox_min": [
+        -0.000672624587279742,
+        0.0,
+        -0.0001517480462884405
+      ],
+      "source_bbox_max": [
+        32.0,
+        67.00021088477186,
+        28.00000000000001
+      ],
+      "source_up_axis": "Y",
+      "source_units": "author parametric grid units; not physical units",
+      "source_center": [
+        15.99966368770636,
+        33.50010544238593,
+        13.999924125976861
+      ],
+      "uniform_scale": 0.03582078277525965,
+      "rotation_source_to_world": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "translation_source_to_world": [
+        0.6668515035240008,
+        0.0,
+        -0.04886313514553814
+      ],
+      "display_height": 2.4,
+      "screen_side": "right"
+    }
+  ],
+  "object_groups": [
+    {
+      "kind": "ch15_kitten_axis_x",
+      "axis": "x",
+      "color": "#6BAEAA",
+      "source_signed_labels": [
+        0,
+        1
+      ],
+      "faces": 39530,
+      "vertices": 20620,
+      "loader_compensation_position": [
+        -0.1084320831007195,
+        0.0,
+        -0.08041157024321421
+      ],
+      "loader_compensation_height": 2.4,
+      "loader_world_max_error": 4.440892098500626e-16,
+      "model_sha256": "2913ee1ce1328dac99d7014ffa62725f5df95df8d1379821b4df542301080a51"
+    },
+    {
+      "kind": "ch15_kitten_axis_y",
+      "axis": "y",
+      "color": "#CD927D",
+      "source_signed_labels": [
+        2,
+        3
+      ],
+      "faces": 30520,
+      "vertices": 15904,
+      "loader_compensation_position": [
+        -0.07612540363509823,
+        0.0,
+        -0.06955005071291609
+      ],
+      "loader_compensation_height": 2.4,
+      "loader_world_max_error": 2.220446049250313e-16,
+      "model_sha256": "bcbb677322c0f3f1c4ff3475cffd86f5a58e5ec799c9d5f98aa4004dbac8e653"
+    },
+    {
+      "kind": "ch15_kitten_axis_z",
+      "axis": "z",
+      "color": "#f8db88",
+      "source_signed_labels": [
+        4,
+        5
+      ],
+      "faces": 47546,
+      "vertices": 24724,
+      "loader_compensation_position": [
+        -0.07814972075118676,
+        0.0,
+        -0.10748216688900825
+      ],
+      "loader_compensation_height": 2.4,
+      "loader_world_max_error": 2.220446049250313e-16,
+      "model_sha256": "6550df7e0fb0979272f1f8ffe78902d855682b432623190e7a30573ffbf0fe48"
+    }
+  ],
+  "total_render_triangles": 117596,
+  "official_object_limit_pass": true,
+  "projected_bounds_relative_camera": [
+    [
+      -2.210212894888377,
+      -1.251150557306582
+    ],
+    [
+      2.030357453065371,
+      1.2712844550899316
+    ]
+  ],
+  "camera_frame_half_extents": [
+    2.945,
+    1.55
+  ],
+  "camera_fit_pass": true,
+  "dependencies": {
+    "python": "3.11.9",
+    "numpy": "2.4.6"
+  },
+  "studio_snapshot": "b4e2c6b41af35e8fd9428ad3370cfa8389c6a533",
+  "official_manifest_resolveModels": "Passed using the resolveModels function read directly from the pinned official WebUI/studio/manifest.js",
+  "official_model_schema_validation": "All 3 JSON files parsed in Node: finite 3D vertices, in-range integer indices, face counts match project/models declarations, unique kinds and supported filenames",
+  "render_size": 2048,
+  "portable_source_converter": true,
+  "global_size": 2048,
+  "project_sha256": "9661214957546e982c99f6b345bf3b223919092d9eb3923914cf3640c0f8fbd5"
+}

@@ -1,0 +1,301 @@
+{
+  "figure": "15.18",
+  "title": "三孔实体的广义 Polycube 与体样条 · 教学重建",
+  "file": "fig_15_18_gpc",
+  "objects": [
+    {
+      "kind": "ch15_18_6baeaa",
+      "name": "青绿分块与三次体样条",
+      "faces": 12336,
+      "position": [
+        0.13986681099999987,
+        0.002400812,
+        -0.000543419500000003
+      ],
+      "height": 3.555205647,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.75,
+      "opacity": 0.22,
+      "color": "#6baeaa",
+      "ink": "#3C3A37",
+      "rough": 0.37,
+      "spec": 0.86,
+      "metal": 0.015,
+      "coat": 0.48,
+      "coatRough": 0.23,
+      "matId": "satin"
+    },
+    {
+      "kind": "ch15_18_cd927d",
+      "name": "珊瑚红分块",
+      "faces": 4656,
+      "position": [
+        -0.22125882899999993,
+        0.012618784,
+        -0.042651058500000005
+      ],
+      "height": 3.716096824,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.75,
+      "opacity": 0.22,
+      "color": "#cd927d",
+      "ink": "#3C3A37",
+      "rough": 0.37,
+      "spec": 0.86,
+      "metal": 0.015,
+      "coat": 0.48,
+      "coatRough": 0.23,
+      "matId": "satin"
+    },
+    {
+      "kind": "ch15_18_f8db88",
+      "name": "金色分块与剖面",
+      "faces": 3888,
+      "position": [
+        -1.1288912754999998,
+        0.231490423,
+        0.10084750649999996
+      ],
+      "height": 3.568509577,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.75,
+      "opacity": 0.22,
+      "color": "#f8db88",
+      "ink": "#3C3A37",
+      "rough": 0.37,
+      "spec": 0.86,
+      "metal": 0.015,
+      "coat": 0.48,
+      "coatRough": 0.23,
+      "matId": "satin"
+    },
+    {
+      "kind": "ch15_18_ccc6db",
+      "name": "紫灰分块与调和网格",
+      "faces": 25776,
+      "position": [
+        -0.5954860104999997,
+        0.002151743,
+        4.862099999997094e-05
+      ],
+      "height": 3.794485928,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.75,
+      "opacity": 0.22,
+      "color": "#ccc6db",
+      "ink": "#3C3A37",
+      "rough": 0.37,
+      "spec": 0.86,
+      "metal": 0.015,
+      "coat": 0.48,
+      "coatRough": 0.23,
+      "matId": "satin"
+    },
+    {
+      "kind": "ch15_18_45484d",
+      "name": "块边界、邻接与参数线",
+      "faces": 37536,
+      "position": [
+        0.0412423344999997,
+        0.0,
+        -0.0
+      ],
+      "height": 3.787827887,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.75,
+      "opacity": 0.22,
+      "color": "#45484d",
+      "ink": "#3C3A37",
+      "rough": 0.59,
+      "spec": 0.14,
+      "metal": 0,
+      "coat": 0.03,
+      "coatRough": 0.23,
+      "matId": "satin"
+    }
+  ],
+  "models": {
+    "ch15_18_6baeaa": {
+      "file": "ch15_18_6baeaa.json",
+      "faces": 12336
+    },
+    "ch15_18_cd927d": {
+      "file": "ch15_18_cd927d.json",
+      "faces": 4656
+    },
+    "ch15_18_f8db88": {
+      "file": "ch15_18_f8db88.json",
+      "faces": 3888
+    },
+    "ch15_18_ccc6db": {
+      "file": "ch15_18_ccc6db.json",
+      "faces": 25776
+    },
+    "ch15_18_45484d": {
+      "file": "ch15_18_45484d.json",
+      "faces": 37536
+    }
+  },
+  "aspect": 2.0348,
+  "ground": -0.02,
+  "ortho": true,
+  "roll": 0,
+  "fov": 31,
+  "camera": {
+    "pan": [
+      0,
+      1.9,
+      0
+    ],
+    "distance": 4.36,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "render": {
+    "tone": "satin",
+    "materials": {
+      "ch15_18_6baeaa": {
+        "color": "#6baeaa",
+        "ink": "#3C3A37",
+        "rough": 0.37,
+        "spec": 0.86,
+        "metal": 0.015,
+        "coat": 0.48,
+        "coatRough": 0.23,
+        "matId": "satin"
+      },
+      "ch15_18_cd927d": {
+        "color": "#cd927d",
+        "ink": "#3C3A37",
+        "rough": 0.37,
+        "spec": 0.86,
+        "metal": 0.015,
+        "coat": 0.48,
+        "coatRough": 0.23,
+        "matId": "satin"
+      },
+      "ch15_18_f8db88": {
+        "color": "#f8db88",
+        "ink": "#3C3A37",
+        "rough": 0.37,
+        "spec": 0.86,
+        "metal": 0.015,
+        "coat": 0.48,
+        "coatRough": 0.23,
+        "matId": "satin"
+      },
+      "ch15_18_ccc6db": {
+        "color": "#ccc6db",
+        "ink": "#3C3A37",
+        "rough": 0.37,
+        "spec": 0.86,
+        "metal": 0.015,
+        "coat": 0.48,
+        "coatRough": 0.23,
+        "matId": "satin"
+      },
+      "ch15_18_45484d": {
+        "color": "#45484d",
+        "ink": "#3C3A37",
+        "rough": 0.59,
+        "spec": 0.14,
+        "metal": 0,
+        "coat": 0.03,
+        "coatRough": 0.23,
+        "matId": "satin"
+      }
+    },
+    "global": {
+      "bg": "#ffffff",
+      "environment": "#a29889",
+      "ambient": 0.39,
+      "exposure": -0.22,
+      "direction": 12,
+      "elevation": 56,
+      "intensity": 1.47,
+      "softness": 0.59,
+      "keyColor": "#fafcff",
+      "fill": 0.26,
+      "fillAz": -63.435,
+      "fillEl": 28.216,
+      "fillSize": 0.76,
+      "fillColor": "#fff8ec",
+      "rim": 0.46,
+      "rimAz": 174.29,
+      "rimEl": 44.858,
+      "rimSize": 0.6,
+      "rimColor": "#fff6dd",
+      "shadow": true,
+      "ao": 1.12
+    }
+  },
+  "global": {
+    "cyclesSamples": 64,
+    "samples": 32,
+    "res": 1,
+    "size": 2048,
+    "textbook": true,
+    "paper": true,
+    "bg": "#ffffff",
+    "environment": "#a29889",
+    "ambient": 0.39,
+    "exposure": -0.22,
+    "direction": 12,
+    "elevation": 56,
+    "intensity": 1.47,
+    "softness": 0.59,
+    "keyColor": "#fafcff",
+    "fill": 0.26,
+    "fillAz": -63.435,
+    "fillEl": 28.216,
+    "fillSize": 0.76,
+    "fillColor": "#fff8ec",
+    "rim": 0.46,
+    "rimAz": 174.29,
+    "rimEl": 44.858,
+    "rimSize": 0.6,
+    "rimColor": "#fff6dd",
+    "shadow": true,
+    "ao": 1.12
+  }
+}

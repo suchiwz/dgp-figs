@@ -1,0 +1,86 @@
+[
+  {
+    "id": "p00",
+    "key": "part0",
+    "label": "输入小鸭",
+    "color": "#f8db88"
+  },
+  {
+    "id": "p01",
+    "key": "part1",
+    "label": "立方体参数域",
+    "color": "#f8db88"
+  },
+  {
+    "id": "p02",
+    "key": "part2",
+    "label": "六面体外表面",
+    "color": "#ccc6db"
+  },
+  {
+    "id": "p03",
+    "key": "part3",
+    "label": "剖切面",
+    "color": "#f8db88"
+  },
+  {
+    "id": "p04",
+    "key": "part4",
+    "label": "四边形网线",
+    "color": "#45484d"
+  },
+  {
+    "id": "p05",
+    "key": "part5",
+    "label": "六面体外表面",
+    "color": "#ccc6db"
+  },
+  {
+    "id": "p06",
+    "key": "part6",
+    "label": "剖切面",
+    "color": "#f8db88"
+  },
+  {
+    "id": "p07",
+    "key": "part7",
+    "label": "四边形网线",
+    "color": "#45484d"
+  },
+  {
+    "id": "p08",
+    "key": "part8",
+    "label": "参数域与几何像",
+    "color": "#6BAEAA"
+  },
+  {
+    "id": "p09",
+    "key": "part9",
+    "label": "四边形网线",
+    "color": "#45484d"
+  },
+  {
+    "id": "p10",
+    "key": "part10",
+    "label": "控制网",
+    "color": "#45484d"
+  },
+  {
+    "id": "p11",
+    "key": "part11",
+    "label": "控制点",
+    "color": "#CD927D"
+  },
+  {
+    "id": "p12",
+    "key": "part12",
+    "label": "参数域与几何像",
+    "color": "#6BAEAA"
+  },
+  {
+    "id": "p13",
+    "key": "part13",
+    "label": "四边形网线",
+    "color": "#45484d"
+  }
+]

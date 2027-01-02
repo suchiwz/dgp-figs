@@ -1,0 +1,70 @@
+{
+  "input": {
+    "corners": 130,
+    "vertices": 846,
+    "quads": 846,
+    "euler": 0,
+    "genus": 1,
+    "voxels": 908
+  },
+  "simplified": {
+    "corners": 84,
+    "vertices": 860,
+    "quads": 860,
+    "euler": 0,
+    "genus": 1,
+    "voxels": 1006
+  },
+  "candidates": 12,
+  "feasible": 8,
+  "removed": 0,
+  "filled": 98,
+  "relative_voxel_error": 0.10792951541850221,
+  "bound": 0.11,
+  "nonincident_intersections": 0,
+  "relaxation_min_mean": [
+    [
+      -0.10043848162404652,
+      0.8876529739224488
+    ],
+    [
+      0.30709565712852027,
+      0.9053014662984527
+    ],
+    [
+      0.3230977245992622,
+      0.9114934848813058
+    ]
+  ],
+  "refined_min_mean": [
+    [
+      0.3189095639582822,
+      0.954773969597943
+    ],
+    [
+      0.38155733414986337,
+      0.9587953179180041
+    ],
+    [
+      0.4120293170802453,
+      0.9604900965899442
+    ]
+  ],
+  "paired_vertices": 3440,
+  "paired_quads": 3440,
+  "paired_triangles": 6880,
+  "minimum_outward_cosine": 0.878798324308057,
+  "max_vertex_residual": 9.823602348246752e-10,
+  "max_barycenter_residual": 0.08003951463067957,
+  "vertex_displacement_rms": 0.45628193082523366,
+  "map": "Shared oriented triangle indices, piecewise linear in barycentric coordinates",
+  "stage_sequence": [
+    "prealigned",
+    "polycube",
+    "optimized_quads",
+    "segmentation",
+    "surface_map"
+  ],
+  "source": "Original analytic solid and finite candidate search; teaching example, not a paper result",
+  "render_triangles": 50160
+}

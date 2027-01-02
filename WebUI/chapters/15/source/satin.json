@@ -1,0 +1,35 @@
+{
+  "light": {
+    "bg": "#ffffff",
+    "environment": "#a29889",
+    "ambient": 0.39,
+    "exposure": -0.22,
+    "direction": 12,
+    "elevation": 56,
+    "intensity": 1.47,
+    "softness": 0.59,
+    "keyColor": "#fafcff",
+    "fill": 0.26,
+    "fillAz": -63.435,
+    "fillEl": 28.216,
+    "fillSize": 0.76,
+    "fillColor": "#fff8ec",
+    "rim": 0.46,
+    "rimAz": 174.29,
+    "rimEl": 44.858,
+    "rimSize": 0.6,
+    "rimColor": "#fff6dd",
+    "shadow": true,
+    "ao": 1.12
+  },
+  "material": {
+    "color": "#6BAEAA",
+    "ink": "#3C3A37",
+    "rough": 0.37,
+    "spec": 0.86,
+    "metal": 0.015,
+    "coat": 0.48,
+    "coatRough": 0.23,
+    "matId": "satin"
+  }
+}

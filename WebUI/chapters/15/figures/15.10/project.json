@@ -1,0 +1,213 @@
+{
+  "figure": "15.10",
+  "title": "Kitten 的边界面片与 Polycube 域",
+  "file": "fig_15_10_kitten_polycube",
+  "objects": [
+    {
+      "kind": "ch15_kitten_axis_x",
+      "name": "X 轴对应面片（两模型）",
+      "faces": 39530,
+      "position": [
+        -0.1084320831007195,
+        0.0,
+        -0.08041157024321421
+      ],
+      "height": 2.4,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.75,
+      "opacity": 0.22,
+      "coatRough": 0.23,
+      "color": "#6BAEAA",
+      "ink": "#3C3A37",
+      "rough": 0.37,
+      "spec": 0.86,
+      "metal": 0.015,
+      "coat": 0.48,
+      "matId": "satin"
+    },
+    {
+      "kind": "ch15_kitten_axis_y",
+      "name": "Y 轴对应面片（两模型）",
+      "faces": 30520,
+      "position": [
+        -0.07612540363509823,
+        0.0,
+        -0.06955005071291609
+      ],
+      "height": 2.4,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.75,
+      "opacity": 0.22,
+      "coatRough": 0.23,
+      "color": "#CD927D",
+      "ink": "#3C3A37",
+      "rough": 0.37,
+      "spec": 0.86,
+      "metal": 0.015,
+      "coat": 0.48,
+      "matId": "satin"
+    },
+    {
+      "kind": "ch15_kitten_axis_z",
+      "name": "Z 轴对应面片（两模型）",
+      "faces": 47546,
+      "position": [
+        -0.07814972075118676,
+        0.0,
+        -0.10748216688900825
+      ],
+      "height": 2.4,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.75,
+      "opacity": 0.22,
+      "coatRough": 0.23,
+      "color": "#f8db88",
+      "ink": "#3C3A37",
+      "rough": 0.37,
+      "spec": 0.86,
+      "metal": 0.015,
+      "coat": 0.48,
+      "matId": "satin"
+    }
+  ],
+  "aspect": 1.9,
+  "ground": 0,
+  "ortho": true,
+  "roll": 0,
+  "fov": 31,
+  "camera": {
+    "pan": [
+      0.0,
+      1.2,
+      0.0
+    ],
+    "distance": 3.1,
+    "yaw": -0.35,
+    "pitch": -0.12
+  },
+  "models": {
+    "ch15_kitten_axis_x": {
+      "file": "kitten-pair-axis-x.json",
+      "faces": 39530
+    },
+    "ch15_kitten_axis_y": {
+      "file": "kitten-pair-axis-y.json",
+      "faces": 30520
+    },
+    "ch15_kitten_axis_z": {
+      "file": "kitten-pair-axis-z.json",
+      "faces": 47546
+    }
+  },
+  "render": {
+    "tone": "satin",
+    "global": {
+      "bg": "#ffffff",
+      "environment": "#a29889",
+      "ambient": 0.39,
+      "exposure": -0.22,
+      "direction": 12,
+      "elevation": 56,
+      "intensity": 1.47,
+      "softness": 0.59,
+      "keyColor": "#fafcff",
+      "fill": 0.26,
+      "fillAz": -63.435,
+      "fillEl": 28.216,
+      "fillSize": 0.76,
+      "fillColor": "#fff8ec",
+      "rim": 0.46,
+      "rimAz": 174.29,
+      "rimEl": 44.858,
+      "rimSize": 0.6,
+      "rimColor": "#fff6dd",
+      "shadow": true,
+      "ao": 1.12
+    },
+    "materials": {
+      "ch15_kitten_axis_x": {
+        "color": "#6BAEAA",
+        "ink": "#3C3A37",
+        "rough": 0.37,
+        "spec": 0.86,
+        "metal": 0.015,
+        "coat": 0.48,
+        "coatRough": 0.23,
+        "matId": "satin"
+      },
+      "ch15_kitten_axis_y": {
+        "color": "#CD927D",
+        "ink": "#3C3A37",
+        "rough": 0.37,
+        "spec": 0.86,
+        "metal": 0.015,
+        "coat": 0.48,
+        "coatRough": 0.23,
+        "matId": "satin"
+      },
+      "ch15_kitten_axis_z": {
+        "color": "#f8db88",
+        "ink": "#3C3A37",
+        "rough": 0.37,
+        "spec": 0.86,
+        "metal": 0.015,
+        "coat": 0.48,
+        "coatRough": 0.23,
+        "matId": "satin"
+      }
+    }
+  },
+  "global": {
+    "cyclesSamples": 128,
+    "samples": 32,
+    "res": 1,
+    "size": 2048,
+    "textbook": true,
+    "paper": true,
+    "bg": "#ffffff",
+    "environment": "#a29889",
+    "ambient": 0.39,
+    "exposure": -0.22,
+    "direction": 12,
+    "elevation": 56,
+    "intensity": 1.47,
+    "softness": 0.59,
+    "keyColor": "#fafcff",
+    "fill": 0.26,
+    "fillAz": -63.435,
+    "fillEl": 28.216,
+    "fillSize": 0.76,
+    "fillColor": "#fff8ec",
+    "rim": 0.46,
+    "rimAz": 174.29,
+    "rimEl": 44.858,
+    "rimSize": 0.6,
+    "rimColor": "#fff6dd",
+    "shadow": true,
+    "ao": 1.12
+  }
+}

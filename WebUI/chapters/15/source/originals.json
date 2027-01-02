@@ -1,0 +1,12 @@
+{
+  "archive": "https://www.cs.ubc.ca/labs/imager/tr/2013/polycut/downloads/polycut_res.zip",
+  "directory": "polycut_results_parameterizations/",
+  "sha256": {
+    "bunny_param.obj": "5d34b3041faf73120a8b92dc88169559c1ef5ed9a7f9bf5e5ac92257ca371f7f",
+    "bunny_poly.obj": "8b5e976c28ea752e2c5a9fa5ca3efb39f0200e50faff0b1b4b7d441729676a75",
+    "checkerboard.mtl": "6ac19a831ea1ebf2fe38af369b1c4ca01f31f4c2e5610f4ea2c7cd58ad6a50c4",
+    "checkerboard.png": "03f5a2467c68e94c47433bd9a1e23474dd76183eba6e3f2341704abe1fa2ea23",
+    "kitten_param.obj": "7c5bc9b471afb0a2fcd67f4bdbfdbdc5aae612902da14730a801a76de5c97468",
+    "kitten_poly.obj": "ebe1dd35dc98d8b57c3e9ddd1c74d41736ce3c1a7d0ddc256a681179144c81a9"
+  }
+}

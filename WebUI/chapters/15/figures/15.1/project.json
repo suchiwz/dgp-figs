@@ -1,0 +1,247 @@
+{
+  "figure": "15.1",
+  "title": "小鸭的体网格与立方体边界对应",
+  "file": "fig_15_1_duck_volume_map",
+  "objects": [
+    {
+      "kind": "axis_x_gold",
+      "name": "金色：±X 面及剖视外表面",
+      "faces": 2724,
+      "position": [
+        -0.07419036893290332,
+        0.0,
+        0.0498748479458373
+      ],
+      "height": 2.05,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.7,
+      "opacity": 0.35,
+      "coatRough": 0.23,
+      "color": "#f8db88",
+      "ink": "#39280e",
+      "rough": 0.37,
+      "spec": 0.86,
+      "metal": 0.015,
+      "coat": 0.48
+    },
+    {
+      "kind": "axis_y_red",
+      "name": "红色：±Y 面",
+      "faces": 1354,
+      "position": [
+        0.9608575492119855,
+        0.0,
+        -1.0423135592833506
+      ],
+      "height": 1.9423281884666848,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.7,
+      "opacity": 0.35,
+      "coatRough": 0.23,
+      "color": "#d69c8e",
+      "ink": "#39280e",
+      "rough": 0.37,
+      "spec": 0.86,
+      "metal": 0.015,
+      "coat": 0.48
+    },
+    {
+      "kind": "axis_z_green",
+      "name": "绿色：±Z 面",
+      "faces": 990,
+      "position": [
+        1.0170770216420977,
+        0.0,
+        -1.180317866683858
+      ],
+      "height": 2.05,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.7,
+      "opacity": 0.35,
+      "coatRough": 0.23,
+      "color": "#6cc2bf",
+      "ink": "#39280e",
+      "rough": 0.37,
+      "spec": 0.86,
+      "metal": 0.015,
+      "coat": 0.48
+    },
+    {
+      "kind": "cut_interior",
+      "name": "体网格剖面",
+      "faces": 466,
+      "position": [
+        -1.5474692862869863,
+        0.0,
+        2.66079350659765
+      ],
+      "height": 1.1151778165051294,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.7,
+      "opacity": 0.35,
+      "coatRough": 0.23,
+      "color": "#b1ada6",
+      "ink": "#39280e",
+      "rough": 0.5,
+      "spec": 0.35,
+      "metal": 0,
+      "coat": 0.12
+    },
+    {
+      "kind": "mesh_edges",
+      "name": "真实网格边与面区边界",
+      "faces": 37872,
+      "position": [
+        -0.07408449328750377,
+        -0.0022,
+        0.049589258891579835
+      ],
+      "height": 2.0536670375406207,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.7,
+      "opacity": 0.35,
+      "coatRough": 0.23,
+      "color": "#584936",
+      "ink": "#39280e",
+      "rough": 0.6,
+      "spec": 0.1,
+      "metal": 0,
+      "coat": 0
+    }
+  ],
+  "models": {
+    "axis_x_gold": {
+      "file": "axis_x_gold.json",
+      "faces": 2724
+    },
+    "axis_y_red": {
+      "file": "axis_y_red.json",
+      "faces": 1354
+    },
+    "axis_z_green": {
+      "file": "axis_z_green.json",
+      "faces": 990
+    },
+    "cut_interior": {
+      "file": "cut_interior.json",
+      "faces": 466
+    },
+    "mesh_edges": {
+      "file": "mesh_edges.json",
+      "faces": 37872
+    }
+  },
+  "aspect": 3.7,
+  "ground": -0.008,
+  "ortho": true,
+  "roll": 0,
+  "fov": 31,
+  "camera": {
+    "pan": [
+      0,
+      0.96,
+      0
+    ],
+    "distance": 2.8,
+    "yaw": 0.85,
+    "pitch": -0.5
+  },
+  "render": {
+    "tone": "satin",
+    "materials": {
+      "axis_x_gold": {
+        "color": "#f8db88",
+        "ink": "#39280e",
+        "rough": 0.37,
+        "spec": 0.86,
+        "metal": 0.015,
+        "coat": 0.48,
+        "coatRough": 0.23
+      },
+      "axis_y_red": {
+        "color": "#d69c8e",
+        "ink": "#39280e",
+        "rough": 0.37,
+        "spec": 0.86,
+        "metal": 0.015,
+        "coat": 0.48,
+        "coatRough": 0.23
+      },
+      "axis_z_green": {
+        "color": "#6cc2bf",
+        "ink": "#39280e",
+        "rough": 0.37,
+        "spec": 0.86,
+        "metal": 0.015,
+        "coat": 0.48,
+        "coatRough": 0.23
+      },
+      "cut_interior": {
+        "color": "#b1ada6",
+        "ink": "#39280e",
+        "rough": 0.5,
+        "spec": 0.35,
+        "metal": 0,
+        "coat": 0.12,
+        "coatRough": 0.23
+      },
+      "mesh_edges": {
+        "color": "#584936",
+        "ink": "#39280e",
+        "rough": 0.6,
+        "spec": 0.1,
+        "metal": 0,
+        "coat": 0,
+        "coatRough": 0.23
+      }
+    }
+  },
+  "global": {
+    "cyclesSamples": 128,
+    "samples": 32,
+    "res": 1,
+    "size": 2048,
+    "textbook": true,
+    "paper": true
+  }
+}

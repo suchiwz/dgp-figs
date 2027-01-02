@@ -1,0 +1,110 @@
+{
+  "source_precision": "float32",
+  "assemble_only": false,
+  "python": "3.11.9",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "source_volume": "official-duck2.mesh",
+  "boundary_source": "official-duck2_pc.txt",
+  "source_sha256": "b55151fb8c2930caa262d58cb4649004ba65bf4f8f9a9f6da5d82dd7ed9cbf70",
+  "boundary_sha256": "715613836c9a2a314bcac23488b57475450a30e7ab9d66e856b54b3ada13200d",
+  "source_coordinate_rounding_max_error": 1.4883845989022149e-08,
+  "source_tetrahedra_orientation_permutation": [
+    0,
+    2,
+    1,
+    3
+  ],
+  "vertices": 2464,
+  "tetrahedra": 12601,
+  "boundary_vertices": 901,
+  "boundary_triangles": 1798,
+  "harmonic": {
+    "interior_unknown_vertices": 1563,
+    "max_equation_residual": 1.8821749714348357e-16,
+    "min_tet_detJ": -3.4074396703926375,
+    "nonpositive_tets": 3,
+    "stiffness_shape": [
+      2464,
+      2464
+    ],
+    "stiffness_nonzeros": 34390,
+    "stiffness_max_asymmetry": 5.551115123125783e-17,
+    "stiffness_max_row_sum": 2.5673907444456745e-16
+  },
+  "untangling": [
+    {
+      "iteration": 0,
+      "variables": 144,
+      "constraints": 702,
+      "success": false,
+      "message": "Positive directional derivative for linesearch",
+      "iterations": 36,
+      "min_detJ": 9.999997539299247e-05,
+      "nonpositive": 0,
+      "elapsed_seconds": 1.3475396999856457
+    },
+    {
+      "iteration": 1,
+      "variables": 144,
+      "constraints": 702,
+      "success": true,
+      "message": "Optimization terminated successfully",
+      "iterations": 1,
+      "min_detJ": 9.999999999163505e-05,
+      "nonpositive": 0,
+      "elapsed_seconds": 1.3731413000496104
+    },
+    {
+      "iteration": 2,
+      "variables": 93,
+      "constraints": 455,
+      "success": true,
+      "message": "Optimization terminated successfully",
+      "iterations": 1,
+      "min_detJ": 9.999999999163505e-05,
+      "nonpositive": 0,
+      "elapsed_seconds": 1.3945264000212774
+    },
+    {
+      "iteration": 3,
+      "variables": 93,
+      "constraints": 455,
+      "success": true,
+      "message": "Optimization terminated successfully",
+      "iterations": 1,
+      "min_detJ": 9.999999999163505e-05,
+      "nonpositive": 0,
+      "elapsed_seconds": 1.4159110999898985
+    },
+    {
+      "iteration": 4,
+      "variables": 93,
+      "constraints": 455,
+      "success": true,
+      "message": "Optimization terminated successfully",
+      "iterations": 1,
+      "min_detJ": 9.999999999163505e-05,
+      "nonpositive": 0,
+      "elapsed_seconds": 1.4371958000119776
+    }
+  ],
+  "min_detJ": 9.999999999163505e-05,
+  "nonpositive": 0,
+  "boundary_max_error": 0.0,
+  "elapsed_seconds": 1.441997000016272,
+  "scope": "Independent FEM harmonic extension plus local minimum-displacement untangling, fixed supplied boundary; all local Jacobians checked, no general global-injectivity proof",
+  "reference_comparison": {
+    "reference_file": "g6-duck2-volume-map.npz",
+    "reference_sha256": "31fcd20263f18e106cce5040e4e2619f3c22f8fd524f19074a571249317f7ecb",
+    "reference_used_as_solver_input": false,
+    "source_max_abs_error": 0.0,
+    "tetrahedra_exact_equal": true,
+    "boundary_triangles_equal_up_to_order_and_winding": true,
+    "harmonic_max_abs_error": 4.440892098500626e-16,
+    "harmonic_reference_free_equation_residual": 1.97758476261356e-16,
+    "target_max_abs_error": 2.6359858740221398e-11,
+    "target_rms_error": 3.449451497325815e-13,
+    "boundary_max_abs_error": 0.0
+  }
+}

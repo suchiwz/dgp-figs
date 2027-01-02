@@ -1,0 +1,14 @@
+newmtl checkerboard
+   Ka 1.000 1.000 1.000
+   Kd 1.000 1.000 1.000
+   Ks 0.000 0.000 0.000
+   d 1.0
+   illum 2
+   map_Ka checkerboard.png           # the ambient texture map
+   map_Kd checkerboard.png           # the diffuse texture map (most of the time, it will
+newmtl red
+Kd 0.2 0.2 1.0
+newmtl green
+Kd 0.7 0.7 0.7
+newmtl blue
+Kd 1.0 0.2 0.2

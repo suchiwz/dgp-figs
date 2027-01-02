@@ -1,0 +1,183 @@
+{
+  "vertices": 152566,
+  "faces": 305128,
+  "charts": 34,
+  "euler_characteristic": 2,
+  "closed_two_manifold": true,
+  "cyclic_face_correspondence": true,
+  "uv_coordinates": 915384,
+  "uv_faces": 305128,
+  "uv_min": [
+    3.0,
+    3.0
+  ],
+  "uv_max": [
+    40.0,
+    40.0
+  ],
+  "polycube_bbox": [
+    [
+      4.0,
+      2.999999999999999,
+      2.999999999999998
+    ],
+    [
+      40.00000000000001,
+      37.00000000000001,
+      34.00000000000002
+    ]
+  ],
+  "surface_bbox": [
+    [
+      4.5e-05,
+      0.000163,
+      1.7e-05
+    ],
+    [
+      0.623668,
+      0.479162,
+      0.609426
+    ]
+  ],
+  "boundary_segments": 4450,
+  "figure": "15.14",
+  "source_paper_figure": 4,
+  "available_stages": [
+    "c: final PolyCube geometry",
+    "d: final mapped surface with exact indexed correspondence and per-corner UV"
+  ],
+  "missing_stages": [
+    "a: initial/non-monotone chart labelling and turning-point annotations",
+    "b: final discrete/all-monotone chart state before geometric construction; final output is remeshed and cannot establish this intermediate state"
+  ],
+  "source_matching": "Same named author result, same published chart count and same distinctive PolyCube and surface structure. Camera adjusted by rigid rotation; image-level exact screenshot identity is not claimed.",
+  "transforms": [
+    {
+      "role": "polycube",
+      "source_up": "Z",
+      "rotation": [
+        [
+          -0.6906510965605075,
+          -0.7231881240865121,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -0.7231881240865121,
+          0.6906510965605075,
+          0.0
+        ]
+      ],
+      "uniform_scale": 0.07741935483870961,
+      "center_in_up_coordinates": [
+        22.000000000000004,
+        18.50000000000001,
+        -20.000000000000004
+      ],
+      "projected_width": 2.7748187959416732,
+      "translation": [
+        0.943564424627926,
+        -0.23225806451612874,
+        0.1623574295762412
+      ]
+    },
+    {
+      "role": "parameterization",
+      "source_up": "Z",
+      "rotation": [
+        [
+          -0.6906510965605075,
+          -0.7231881240865121,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -0.7231881240865121,
+          0.6906510965605075,
+          0.0
+        ]
+      ],
+      "uniform_scale": 3.9382418047649446,
+      "center_in_up_coordinates": [
+        0.3118565,
+        0.30472150000000003,
+        -0.2396625
+      ],
+      "projected_width": 2.1153632287140196,
+      "translation": [
+        2.8833602101807223,
+        -6.695011068114098e-05,
+        0.2363250248936371
+      ]
+    }
+  ],
+  "display_normalization": "Uniform independent height=2.4 for domain and surface because source units differ; within-model aspect ratios and all original face/vertex data are unchanged.",
+  "uv_grid": {
+    "source": "Exact integer isolines of author per-corner OBJ texture coordinates, barycentrically interpolated on the unchanged triangles; true chart boundary edges included.",
+    "spacing": 1,
+    "segments": 101446,
+    "ribbon_width": 0.0015,
+    "surface_normal_lift": 0.00025,
+    "limitation": "A narrow geometric overlay visualizes existing UV lines; original mapped surface geometry is unchanged. This is not a new parameterization solve."
+  },
+  "objects": [
+    {
+      "kind": "ch15_bunny_polycube",
+      "faces": 305128,
+      "vertices": 152566,
+      "loader_error": 4.440892098500626e-16
+    },
+    {
+      "kind": "ch15_bunny_mapped_axis_0",
+      "faces": 87852,
+      "vertices": 45325,
+      "loader_error": 4.440892098500626e-16
+    },
+    {
+      "kind": "ch15_bunny_mapped_axis_1",
+      "faces": 116556,
+      "vertices": 59802,
+      "loader_error": 4.440892098500626e-16
+    },
+    {
+      "kind": "ch15_bunny_mapped_axis_2",
+      "faces": 100720,
+      "vertices": 51921,
+      "loader_error": 4.440892098500626e-16
+    },
+    {
+      "kind": "ch15_bunny_uv_grid",
+      "faces": 202892,
+      "vertices": 405784,
+      "loader_error": 2.220446049250313e-16
+    }
+  ],
+  "size": 2048,
+  "source_file_sha256": {
+    "bunny_param.obj": "5d34b3041faf73120a8b92dc88169559c1ef5ed9a7f9bf5e5ac92257ca371f7f",
+    "bunny_poly.obj": "8b5e976c28ea752e2c5a9fa5ca3efb39f0200e50faff0b1b4b7d441729676a75",
+    "checkerboard.mtl": "6ac19a831ea1ebf2fe38af369b1c4ca01f31f4c2e5610f4ea2c7cd58ad6a50c4",
+    "checkerboard.png": "03f5a2467c68e94c47433bd9a1e23474dd76183eba6e3f2341704abe1fa2ea23"
+  },
+  "portable_source_converter": true,
+  "global_size": 2048,
+  "camera_revision": {
+    "source_view_yaw": 3.95,
+    "proper_rotations_only": true,
+    "rotation_determinants": [
+      0.9999999999999999,
+      0.9999999999999999
+    ],
+    "hole_on_right": null,
+    "exact_paper_camera_match": false,
+    "note": "Right-facing bunny side and readable 3D domain selected; exact original screenshot camera not claimed."
+  }
+}

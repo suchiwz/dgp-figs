@@ -1,0 +1,7 @@
+# Preserve the exact upstream research files, including their line endings.
+*.obj binary
+*.mesh binary
+*.mtl binary
+*.npz binary
+*.png binary
+official-duck2_pc.txt binary

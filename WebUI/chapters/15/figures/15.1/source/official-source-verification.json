@@ -1,0 +1,23 @@
+{
+  "official_mesh_vertices": 2464,
+  "official_tetrahedra": 12601,
+  "source_max_coordinate_error": 1.4883845989022149e-08,
+  "source_equals_official_coordinates_after_float32_conversion": true,
+  "tetrahedra_equal_up_to_orientation_and_order": true,
+  "boundary_faces_equal_to_official_tet_boundary": true,
+  "labels_rederived_from_official_boundary_coordinates_match_all_faces": true,
+  "label_histogram_from_official_data": [
+    370,
+    256,
+    393,
+    284,
+    179,
+    316
+  ],
+  "this_task": "source recovery, format conversion, exact label reconstruction, scene assembly and verification; no new volume solve",
+  "prior_task": "FEM harmonic extension followed by local fixed-boundary minimum-displacement untangling; target array retained unchanged",
+  "boundary_vertex_count": 901,
+  "target_boundary_max_error": 0.0,
+  "official_boundary_sha256": "715613836c9a2a314bcac23488b57475450a30e7ab9d66e856b54b3ada13200d",
+  "official_mesh_sha256": "b55151fb8c2930caa262d58cb4649004ba65bf4f8f9a9f6da5d82dd7ed9cbf70"
+}

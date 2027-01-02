@@ -1,0 +1,170 @@
+{
+  "source_to_world": [
+    {
+      "file": "kitten_param.obj",
+      "source_bbox_min": [
+        0.000141,
+        0.000103,
+        0.000372
+      ],
+      "source_bbox_max": [
+        0.489136,
+        0.742872,
+        0.443841
+      ],
+      "source_up_axis": "Y",
+      "source_units": "unspecified author surface units",
+      "source_center": [
+        0.2446385,
+        0.37148749999999997,
+        0.22210649999999998
+      ],
+      "uniform_scale": 3.231152619455039,
+      "rotation_source_to_world": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "translation_source_to_world": [
+        -2.0304363110530916,
+        -0.0003328087198037899,
+        -1.1702851051141865
+      ],
+      "display_height": 2.4,
+      "screen_side": "left"
+    },
+    {
+      "file": "kitten_poly.obj",
+      "source_bbox_min": [
+        -0.000672624587279742,
+        0.0,
+        -0.0001517480462884405
+      ],
+      "source_bbox_max": [
+        32.0,
+        67.00021088477186,
+        28.00000000000001
+      ],
+      "source_up_axis": "Y",
+      "source_units": "author parametric grid units; not physical units",
+      "source_center": [
+        15.99966368770636,
+        33.50010544238593,
+        13.999924125976861
+      ],
+      "uniform_scale": 0.03582078277525965,
+      "rotation_source_to_world": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "translation_source_to_world": [
+        0.6668515035240008,
+        0.0,
+        -0.04886313514553814
+      ],
+      "display_height": 2.4,
+      "screen_side": "right"
+    }
+  ],
+  "raw_rotation_world_to_storage": [
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      -1
+    ],
+    [
+      0,
+      1,
+      0
+    ]
+  ],
+  "objects": [
+    {
+      "kind": "ch15_kitten_axis_x",
+      "axis": "x",
+      "color": "#6BAEAA",
+      "source_signed_labels": [
+        0,
+        1
+      ],
+      "faces": 39530,
+      "vertices": 20620,
+      "loader_compensation_position": [
+        -0.1084320831007195,
+        0.0,
+        -0.08041157024321421
+      ],
+      "loader_compensation_height": 2.4,
+      "loader_world_max_error": 4.440892098500626e-16,
+      "model_sha256": "2913ee1ce1328dac99d7014ffa62725f5df95df8d1379821b4df542301080a51"
+    },
+    {
+      "kind": "ch15_kitten_axis_y",
+      "axis": "y",
+      "color": "#CD927D",
+      "source_signed_labels": [
+        2,
+        3
+      ],
+      "faces": 30520,
+      "vertices": 15904,
+      "loader_compensation_position": [
+        -0.07612540363509823,
+        0.0,
+        -0.06955005071291609
+      ],
+      "loader_compensation_height": 2.4,
+      "loader_world_max_error": 2.220446049250313e-16,
+      "model_sha256": "bcbb677322c0f3f1c4ff3475cffd86f5a58e5ec799c9d5f98aa4004dbac8e653"
+    },
+    {
+      "kind": "ch15_kitten_axis_z",
+      "axis": "z",
+      "color": "#f8db88",
+      "source_signed_labels": [
+        4,
+        5
+      ],
+      "faces": 47546,
+      "vertices": 24724,
+      "loader_compensation_position": [
+        -0.07814972075118676,
+        0.0,
+        -0.10748216688900825
+      ],
+      "loader_compensation_height": 2.4,
+      "loader_world_max_error": 2.220446049250313e-16,
+      "model_sha256": "6550df7e0fb0979272f1f8ffe78902d855682b432623190e7a30573ffbf0fe48"
+    }
+  ]
+}

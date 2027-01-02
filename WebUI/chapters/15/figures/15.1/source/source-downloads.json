@@ -1,0 +1,32 @@
+{
+  "G6.zip": {
+    "url": "http://pers.ge.imati.cnr.it/livesu/VOLMAP/G6/G6.zip",
+    "bytes": 1435926,
+    "sha256": "74dce7e7bb8245d6e29edadc1389f80a2e66c9cf5db6a7dd16c4399ebc849319",
+    "members": [
+      "G6/",
+      "G6/duck2.mesh",
+      "G6/maxplanck.mesh",
+      "G6/duck.mesh",
+      "G6/bumpy_sphere.mesh"
+    ],
+    "extracted": [
+      "official-duck2.mesh"
+    ]
+  },
+  "G6_pc.zip": {
+    "url": "http://pers.ge.imati.cnr.it/livesu/VOLMAP/G6/G6_pc.zip",
+    "bytes": 157687,
+    "sha256": "b0181d7d27603cd7e8092c88400eab282fda5c4a49399080e3813dabc1d3291a",
+    "members": [
+      "G6_pc/",
+      "G6_pc/bumpy_sphere_pc.txt",
+      "G6_pc/duck2_pc.txt",
+      "G6_pc/duck_pc.txt",
+      "G6_pc/maxplanck_pc.txt"
+    ],
+    "extracted": [
+      "official-duck2_pc.txt"
+    ]
+  }
+}

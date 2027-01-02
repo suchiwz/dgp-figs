@@ -1,0 +1,301 @@
+{
+  "figure": "15.13",
+  "title": "Kitten 的 Polycube 域与参数化网格 (c, d)",
+  "file": "fig_15_13_polycut_final_stages",
+  "objects": [
+    {
+      "kind": "ch15_kitten_polycube",
+      "name": "polycube",
+      "faces": 58798,
+      "position": [
+        -0.9248939051294007,
+        0.0,
+        0.042880513716003155
+      ],
+      "height": 2.4,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalBlend": 0,
+      "normalFilter": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.75,
+      "opacity": 0.22,
+      "coatRough": 0.23,
+      "color": "#f8db88",
+      "ink": "#39280e",
+      "rough": 0.37,
+      "spec": 0.86,
+      "metal": 0.015,
+      "coat": 0.48,
+      "matId": "satin"
+    },
+    {
+      "kind": "ch15_kitten_mapped_axis_0",
+      "name": "mapped-axis-0",
+      "faces": 19765,
+      "position": [
+        1.0447324247517837,
+        0.013147560008562653,
+        0.06739490989406066
+      ],
+      "height": 2.3868524399914373,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalBlend": 0,
+      "normalFilter": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.75,
+      "opacity": 0.22,
+      "coatRough": 0.23,
+      "color": "#6BAEAA",
+      "ink": "#39280e",
+      "rough": 0.37,
+      "spec": 0.86,
+      "metal": 0.015,
+      "coat": 0.48,
+      "matId": "satin"
+    },
+    {
+      "kind": "ch15_kitten_mapped_axis_1",
+      "name": "mapped-axis-1",
+      "faces": 15260,
+      "position": [
+        1.0365970055501141,
+        2.220446049250313e-16,
+        0.03337663669471591
+      ],
+      "height": 2.3999999999999995,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalBlend": 0,
+      "normalFilter": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.75,
+      "opacity": 0.22,
+      "coatRough": 0.23,
+      "color": "#CD927D",
+      "ink": "#39280e",
+      "rough": 0.37,
+      "spec": 0.86,
+      "metal": 0.015,
+      "coat": 0.48,
+      "matId": "satin"
+    },
+    {
+      "kind": "ch15_kitten_mapped_axis_2",
+      "name": "mapped-axis-2",
+      "faces": 23773,
+      "position": [
+        1.0457351942683917,
+        0.009027840418757371,
+        0.05049732279530644
+      ],
+      "height": 2.3085939235482362,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalBlend": 0,
+      "normalFilter": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.75,
+      "opacity": 0.22,
+      "coatRough": 0.23,
+      "color": "#f8db88",
+      "ink": "#39280e",
+      "rough": 0.37,
+      "spec": 0.86,
+      "metal": 0.015,
+      "coat": 0.48,
+      "matId": "satin"
+    },
+    {
+      "kind": "ch15_kitten_uv_grid",
+      "name": "uv-grid",
+      "faces": 141066,
+      "position": [
+        1.0448275202332244,
+        -0.00024080047460303976,
+        0.050804932511795575
+      ],
+      "height": 2.4006749418323055,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalBlend": 0,
+      "normalFilter": 0,
+      "shadowReach": 0,
+      "cast": false,
+      "width": 0.75,
+      "opacity": 0.22,
+      "coatRough": 0.23,
+      "color": "#655846",
+      "ink": "#39280e",
+      "rough": 0.9,
+      "spec": 0.1,
+      "metal": 0,
+      "coat": 0,
+      "matId": "satin"
+    }
+  ],
+  "aspect": 1.3692863855709825,
+  "ground": 0,
+  "ortho": true,
+  "roll": 0,
+  "fov": 31,
+  "camera": {
+    "pan": [
+      0.09551205483759706,
+      1.2,
+      0
+    ],
+    "distance": 3.05,
+    "yaw": 0,
+    "pitch": -0.15
+  },
+  "models": {
+    "ch15_kitten_polycube": {
+      "file": "kitten-polycube.json",
+      "faces": 58798
+    },
+    "ch15_kitten_mapped_axis_0": {
+      "file": "kitten-mapped-axis-0.json",
+      "faces": 19765
+    },
+    "ch15_kitten_mapped_axis_1": {
+      "file": "kitten-mapped-axis-1.json",
+      "faces": 15260
+    },
+    "ch15_kitten_mapped_axis_2": {
+      "file": "kitten-mapped-axis-2.json",
+      "faces": 23773
+    },
+    "ch15_kitten_uv_grid": {
+      "file": "kitten-uv-grid.json",
+      "faces": 141066
+    }
+  },
+  "render": {
+    "tone": "satin",
+    "materials": {
+      "ch15_kitten_polycube": {
+        "color": "#f8db88",
+        "ink": "#39280e",
+        "rough": 0.37,
+        "spec": 0.86,
+        "metal": 0.015,
+        "coat": 0.48,
+        "coatRough": 0.23,
+        "matId": "satin"
+      },
+      "ch15_kitten_mapped_axis_0": {
+        "color": "#6BAEAA",
+        "ink": "#39280e",
+        "rough": 0.37,
+        "spec": 0.86,
+        "metal": 0.015,
+        "coat": 0.48,
+        "coatRough": 0.23,
+        "matId": "satin"
+      },
+      "ch15_kitten_mapped_axis_1": {
+        "color": "#CD927D",
+        "ink": "#39280e",
+        "rough": 0.37,
+        "spec": 0.86,
+        "metal": 0.015,
+        "coat": 0.48,
+        "coatRough": 0.23,
+        "matId": "satin"
+      },
+      "ch15_kitten_mapped_axis_2": {
+        "color": "#f8db88",
+        "ink": "#39280e",
+        "rough": 0.37,
+        "spec": 0.86,
+        "metal": 0.015,
+        "coat": 0.48,
+        "coatRough": 0.23,
+        "matId": "satin"
+      },
+      "ch15_kitten_uv_grid": {
+        "color": "#655846",
+        "ink": "#39280e",
+        "rough": 0.9,
+        "spec": 0.1,
+        "metal": 0,
+        "coat": 0,
+        "coatRough": 0.23,
+        "matId": "satin"
+      }
+    },
+    "global": {
+      "bg": "#ffffff",
+      "environment": "#a29889",
+      "ambient": 0.39,
+      "exposure": -0.22,
+      "direction": 12,
+      "elevation": 56,
+      "intensity": 1.47,
+      "softness": 0.59,
+      "keyColor": "#fafcff",
+      "fill": 0.26,
+      "fillAz": -63.435,
+      "fillEl": 28.216,
+      "fillSize": 0.76,
+      "fillColor": "#fff8ec",
+      "rim": 0.46,
+      "rimAz": 174.29,
+      "rimEl": 44.858,
+      "rimSize": 0.6,
+      "rimColor": "#fff6dd",
+      "shadow": true,
+      "ao": 1.12
+    }
+  },
+  "global": {
+    "cyclesSamples": 128,
+    "samples": 32,
+    "res": 1,
+    "size": 2048,
+    "textbook": true,
+    "paper": true,
+    "bg": "#ffffff",
+    "environment": "#a29889",
+    "ambient": 0.39,
+    "exposure": -0.22,
+    "direction": 12,
+    "elevation": 56,
+    "intensity": 1.47,
+    "softness": 0.59,
+    "keyColor": "#fafcff",
+    "fill": 0.26,
+    "fillAz": -63.435,
+    "fillEl": 28.216,
+    "fillSize": 0.76,
+    "fillColor": "#fff8ec",
+    "rim": 0.46,
+    "rimAz": 174.29,
+    "rimEl": 44.858,
+    "rimSize": 0.6,
+    "rimColor": "#fff6dd",
+    "shadow": true,
+    "ao": 1.12
+  }
+}

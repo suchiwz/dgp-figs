@@ -1,18 +1,18 @@
 {
   "figure": "15.2",
-  "title": "三次张量积 Bézier 体：参数域、控制网与几何像",
-  "file": "fig_15_2_bezier_volume",
+  "title": "体映射应用 · 小鸭六面体网格与 Bézier 体",
+  "file": "fig_15_2_applications",
   "objects": [
     {
-      "kind": "ch15_bezier_parameter_domain",
-      "name": "参数域",
-      "faces": 12,
+      "kind": "ch15_2_f8db88",
+      "name": "输入小鸭、立方体参数域、剖切面",
+      "faces": 4364,
       "position": [
-        -2.8071293621814104,
-        -0.5889744446850891,
-        2.333443174331316
+        -0.2518327869999999,
+        2.120142452,
+        -4.399249999997856e-05
       ],
-      "height": 1.44,
+      "height": 1.6769543489999998,
       "scale": 1,
       "yaw": 0,
       "visible": true,
@@ -22,105 +22,280 @@
       "normalBlend": 0,
       "shadowReach": 0,
       "cast": true,
-      "width": 0.7,
-      "opacity": 0.2,
-      "coatRough": 0.23
-    },
-    {
-      "kind": "ch15_bezier_control_cage",
-      "name": "64 个控制点与控制网",
-      "faces": 17664,
-      "position": [
-        -0.029013877846426547,
-        -0.7447811070508229,
-        0.015321103420685225
-      ],
-      "height": 1.70368,
-      "scale": 1,
-      "yaw": 0,
-      "visible": true,
-      "wire": false,
-      "smooth": true,
-      "normalFilter": 0,
-      "normalBlend": 0,
-      "shadowReach": 0,
-      "cast": true,
-      "width": 0.7,
-      "opacity": 0.2,
+      "width": 0.75,
+      "opacity": 0.22,
+      "color": "#f8db88",
+      "ink": "#3C3A37",
+      "rough": 0.37,
+      "spec": 0.86,
+      "metal": 0.015,
+      "coat": 0.48,
       "coatRough": 0.23,
-      "color": "#74502d"
+      "matId": "satin"
     },
     {
-      "kind": "ch15_bezier_bezier_image",
-      "name": "Bézier 体的几何像",
-      "faces": 3888,
+      "kind": "ch15_2_ccc6db",
+      "name": "六面体外表面",
+      "faces": 5376,
       "position": [
-        2.807025630609953,
-        -0.6762177317561555,
-        -2.295171449991123
+        2.0234373505,
+        2.150278406,
+        -4.399249999997856e-05
       ],
-      "height": 1.6032,
+      "height": 1.646818395,
       "scale": 1,
       "yaw": 0,
       "visible": true,
       "wire": false,
-      "smooth": true,
+      "smooth": false,
       "normalFilter": 0,
       "normalBlend": 0,
       "shadowReach": 0,
       "cast": true,
-      "width": 0.7,
-      "opacity": 0.2,
-      "coatRough": 0.23
+      "width": 0.75,
+      "opacity": 0.22,
+      "color": "#ccc6db",
+      "ink": "#3C3A37",
+      "rough": 0.37,
+      "spec": 0.86,
+      "metal": 0.015,
+      "coat": 0.48,
+      "coatRough": 0.23,
+      "matId": "satin"
+    },
+    {
+      "kind": "ch15_2_45484d",
+      "name": "四边形网线、控制网",
+      "faces": 79104,
+      "position": [
+        0.34776688,
+        0.026984958,
+        4.189700000001295e-05
+      ],
+      "height": 3.773015042,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.75,
+      "opacity": 0.22,
+      "color": "#45484d",
+      "ink": "#3C3A37",
+      "rough": 0.59,
+      "spec": 0.14,
+      "metal": 0,
+      "coat": 0.03,
+      "coatRough": 0.23,
+      "matId": "satin"
+    },
+    {
+      "kind": "ch15_2_6baeaa",
+      "name": "参数域与几何像",
+      "faces": 1536,
+      "position": [
+        0.06285792299999993,
+        0.054482534,
+        -4.3992500000034074e-05
+      ],
+      "height": 1.658003605,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.75,
+      "opacity": 0.22,
+      "color": "#6baeaa",
+      "ink": "#3C3A37",
+      "rough": 0.37,
+      "spec": 0.86,
+      "metal": 0.015,
+      "coat": 0.48,
+      "coatRough": 0.23,
+      "matId": "satin"
+    },
+    {
+      "kind": "ch15_2_cd927d",
+      "name": "控制点",
+      "faces": 6656,
+      "position": [
+        0.012975451999999998,
+        0.0,
+        -0.0
+      ],
+      "height": 1.766968673,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.75,
+      "opacity": 0.22,
+      "color": "#cd927d",
+      "ink": "#3C3A37",
+      "rough": 0.37,
+      "spec": 0.86,
+      "metal": 0.015,
+      "coat": 0.48,
+      "coatRough": 0.23,
+      "matId": "satin"
     }
   ],
-  "aspect": 3.65,
-  "ground": -0.7797811070508229,
+  "models": {
+    "ch15_2_f8db88": {
+      "file": "ch15_2_f8db88.json",
+      "faces": 4364
+    },
+    "ch15_2_ccc6db": {
+      "file": "ch15_2_ccc6db.json",
+      "faces": 5376
+    },
+    "ch15_2_45484d": {
+      "file": "ch15_2_45484d.json",
+      "faces": 79104
+    },
+    "ch15_2_6baeaa": {
+      "file": "ch15_2_6baeaa.json",
+      "faces": 1536
+    },
+    "ch15_2_cd927d": {
+      "file": "ch15_2_cd927d.json",
+      "faces": 6656
+    }
+  },
+  "aspect": 1.91404,
+  "ground": -0.02,
   "ortho": true,
   "roll": 0,
   "fov": 31,
   "camera": {
     "pan": [
       0,
-      0,
+      1.9,
       0
     ],
-    "distance": 3.2,
-    "yaw": 0.68,
-    "pitch": -0.36
+    "distance": 4.36,
+    "yaw": 0,
+    "pitch": 0
   },
-  "models": {
-    "ch15_bezier_parameter_domain": {
-      "file": "parameter_domain.json",
-      "faces": 12
+  "render": {
+    "tone": "satin",
+    "materials": {
+      "ch15_2_f8db88": {
+        "color": "#f8db88",
+        "ink": "#3C3A37",
+        "rough": 0.37,
+        "spec": 0.86,
+        "metal": 0.015,
+        "coat": 0.48,
+        "coatRough": 0.23,
+        "matId": "satin"
+      },
+      "ch15_2_ccc6db": {
+        "color": "#ccc6db",
+        "ink": "#3C3A37",
+        "rough": 0.37,
+        "spec": 0.86,
+        "metal": 0.015,
+        "coat": 0.48,
+        "coatRough": 0.23,
+        "matId": "satin"
+      },
+      "ch15_2_45484d": {
+        "color": "#45484d",
+        "ink": "#3C3A37",
+        "rough": 0.59,
+        "spec": 0.14,
+        "metal": 0,
+        "coat": 0.03,
+        "coatRough": 0.23,
+        "matId": "satin"
+      },
+      "ch15_2_6baeaa": {
+        "color": "#6baeaa",
+        "ink": "#3C3A37",
+        "rough": 0.37,
+        "spec": 0.86,
+        "metal": 0.015,
+        "coat": 0.48,
+        "coatRough": 0.23,
+        "matId": "satin"
+      },
+      "ch15_2_cd927d": {
+        "color": "#cd927d",
+        "ink": "#3C3A37",
+        "rough": 0.37,
+        "spec": 0.86,
+        "metal": 0.015,
+        "coat": 0.48,
+        "coatRough": 0.23,
+        "matId": "satin"
+      }
     },
-    "ch15_bezier_control_cage": {
-      "file": "control_cage.json",
-      "faces": 17664
-    },
-    "ch15_bezier_bezier_image": {
-      "file": "bezier_image.json",
-      "faces": 3888
+    "global": {
+      "bg": "#ffffff",
+      "environment": "#a29889",
+      "ambient": 0.39,
+      "exposure": -0.22,
+      "direction": 12,
+      "elevation": 56,
+      "intensity": 1.47,
+      "softness": 0.59,
+      "keyColor": "#fafcff",
+      "fill": 0.26,
+      "fillAz": -63.435,
+      "fillEl": 28.216,
+      "fillSize": 0.76,
+      "fillColor": "#fff8ec",
+      "rim": 0.46,
+      "rimAz": 174.29,
+      "rimEl": 44.858,
+      "rimSize": 0.6,
+      "rimColor": "#fff6dd",
+      "shadow": true,
+      "ao": 1.12
     }
   },
   "global": {
-    "cyclesSamples": 128,
+    "cyclesSamples": 64,
     "samples": 32,
     "res": 1,
     "size": 2048,
     "textbook": true,
     "paper": true,
-    "bg": "#ffffff"
-  },
-  "render": {
-    "tone": "satin",
-    "global": {
-      "bg": "#ffffff"
-    },
-    "materials": {
-      "ch15_bezier_control_cage": {
-        "color": "#74502d"
-      }
-    }
+    "bg": "#ffffff",
+    "environment": "#a29889",
+    "ambient": 0.39,
+    "exposure": -0.22,
+    "direction": 12,
+    "elevation": 56,
+    "intensity": 1.47,
+    "softness": 0.59,
+    "keyColor": "#fafcff",
+    "fill": 0.26,
+    "fillAz": -63.435,
+    "fillEl": 28.216,
+    "fillSize": 0.76,
+    "fillColor": "#fff8ec",
+    "rim": 0.46,
+    "rimAz": 174.29,
+    "rimEl": 44.858,
+    "rimSize": 0.6,
+    "rimColor": "#fff6dd",
+    "shadow": true,
+    "ao": 1.12
   }
 }
