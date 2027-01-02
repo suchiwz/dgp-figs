@@ -1,0 +1,205 @@
+{
+  "figure": "15.3",
+  "title": "局部线性变换：保体积、保角缩小与等距反向",
+  "file": "fig_15_3_linear_distortion_3d",
+  "objects": [
+    {
+      "kind": "sphere_cages",
+      "name": "四阶段球面与椭球面：缎金经纬线笼",
+      "faces": 43008,
+      "position": [
+        0.0,
+        -0.7264799999999999,
+        -0.0
+      ],
+      "height": 1.4529599999999998,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": true,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.6,
+      "opacity": 0.3,
+      "coatRough": 0.23,
+      "color": "#f8db88",
+      "ink": "#39280e",
+      "rough": 0.37,
+      "spec": 0.86,
+      "metal": 0.015,
+      "coat": 0.48
+    },
+    {
+      "kind": "directed_x",
+      "name": "红色有向轴：X 及其像",
+      "faces": 384,
+      "position": [
+        0.0,
+        -0.05184,
+        -0.0
+      ],
+      "height": 0.10368,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": true,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.6,
+      "opacity": 0.3,
+      "coatRough": 0.23,
+      "color": "#d58372",
+      "ink": "#39280e",
+      "rough": 0.42,
+      "spec": 0.5,
+      "metal": 0,
+      "coat": 0.25
+    },
+    {
+      "kind": "directed_y",
+      "name": "绿色有向轴：Y 及其像",
+      "faces": 384,
+      "position": [
+        0.0,
+        -0.05184,
+        -0.504
+      ],
+      "height": 0.10368,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": true,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.6,
+      "opacity": 0.3,
+      "coatRough": 0.23,
+      "color": "#6fa88b",
+      "ink": "#39280e",
+      "rough": 0.42,
+      "spec": 0.5,
+      "metal": 0,
+      "coat": 0.25
+    },
+    {
+      "kind": "directed_z",
+      "name": "蓝色有向轴：Z 及其像",
+      "faces": 384,
+      "position": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "height": 1.008,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": true,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.6,
+      "opacity": 0.3,
+      "coatRough": 0.23,
+      "color": "#7eabd0",
+      "ink": "#39280e",
+      "rough": 0.42,
+      "spec": 0.5,
+      "metal": 0,
+      "coat": 0.25
+    }
+  ],
+  "models": {
+    "sphere_cages": {
+      "file": "sphere_cages.json",
+      "faces": 43008
+    },
+    "directed_x": {
+      "file": "directed_x.json",
+      "faces": 384
+    },
+    "directed_y": {
+      "file": "directed_y.json",
+      "faces": 384
+    },
+    "directed_z": {
+      "file": "directed_z.json",
+      "faces": 384
+    }
+  },
+  "aspect": 4.6,
+  "ground": -0.9,
+  "ortho": true,
+  "roll": 0,
+  "fov": 31,
+  "camera": {
+    "pan": [
+      0,
+      0,
+      0
+    ],
+    "distance": 2.65,
+    "yaw": 0.45,
+    "pitch": -0.4
+  },
+  "render": {
+    "tone": "satin",
+    "materials": {
+      "sphere_cages": {
+        "color": "#f8db88",
+        "ink": "#39280e",
+        "rough": 0.37,
+        "spec": 0.86,
+        "metal": 0.015,
+        "coat": 0.48,
+        "coatRough": 0.23
+      },
+      "directed_x": {
+        "color": "#d58372",
+        "ink": "#39280e",
+        "rough": 0.42,
+        "spec": 0.5,
+        "metal": 0,
+        "coat": 0.25,
+        "coatRough": 0.23
+      },
+      "directed_y": {
+        "color": "#6fa88b",
+        "ink": "#39280e",
+        "rough": 0.42,
+        "spec": 0.5,
+        "metal": 0,
+        "coat": 0.25,
+        "coatRough": 0.23
+      },
+      "directed_z": {
+        "color": "#7eabd0",
+        "ink": "#39280e",
+        "rough": 0.42,
+        "spec": 0.5,
+        "metal": 0,
+        "coat": 0.25,
+        "coatRough": 0.23
+      }
+    }
+  },
+  "global": {
+    "cyclesSamples": 128,
+    "samples": 32,
+    "res": 1,
+    "size": 2048,
+    "textbook": true,
+    "paper": true
+  }
+}

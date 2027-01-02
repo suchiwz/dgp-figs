@@ -1,0 +1,188 @@
+{
+  "figure": "15.4",
+  "title": "四面体边权：共用边、对边与内二面角",
+  "file": "fig_15_4_tetrahedral_edge_weight",
+  "objects": [
+    {
+      "kind": "ch15_laplacian_fan_edges",
+      "name": "三四面体扇的其余边",
+      "faces": 1272,
+      "position": [
+        -0.9800747280354591,
+        -0.7863923811586477,
+        0.37482770978387175
+      ],
+      "height": 1.7973999999999999,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": true,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.7,
+      "opacity": 0.2,
+      "coatRough": 0.23
+    },
+    {
+      "kind": "ch15_laplacian_fan_shared_edge",
+      "name": "共用内部边 u-v",
+      "faces": 48,
+      "position": [
+        -1.152074728035459,
+        -0.7476923811586478,
+        0.4006277097838718
+      ],
+      "height": 1.72,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": true,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.7,
+      "opacity": 0.2,
+      "coatRough": 0.23,
+      "color": "#74502d"
+    },
+    {
+      "kind": "ch15_laplacian_single_edges",
+      "name": "选定四面体 T_1 的边框",
+      "faces": 864,
+      "position": [
+        1.003538485020753,
+        -0.7863923811586477,
+        -0.6042757622190313
+      ],
+      "height": 1.7973999999999999,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": true,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.7,
+      "opacity": 0.2,
+      "coatRough": 0.23
+    },
+    {
+      "kind": "ch15_laplacian_single_opposite_edges",
+      "name": "边 u-v 与其对边 r_1-r_2",
+      "faces": 96,
+      "position": [
+        1.003538485020753,
+        -0.7476923811586478,
+        -0.6031886451460617
+      ],
+      "height": 1.72,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": true,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.7,
+      "opacity": 0.2,
+      "coatRough": 0.23,
+      "color": "#74502d"
+    },
+    {
+      "kind": "ch15_laplacian_dihedral_marker",
+      "name": "对边处的内二面角",
+      "faces": 1248,
+      "position": [
+        0.9501976034888571,
+        -0.11589412488955257,
+        -0.5369380546370139
+      ],
+      "height": 0.44012182128353106,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": true,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.7,
+      "opacity": 0.2,
+      "coatRough": 0.23,
+      "color": "#74502d"
+    }
+  ],
+  "aspect": 2.05,
+  "ground": -0.8313923811586478,
+  "ortho": true,
+  "roll": 0,
+  "fov": 31,
+  "camera": {
+    "pan": [
+      0,
+      0,
+      0
+    ],
+    "distance": 2.65,
+    "yaw": 0.3,
+    "pitch": -0.36
+  },
+  "models": {
+    "ch15_laplacian_fan_edges": {
+      "file": "fan_edges.json",
+      "faces": 1272
+    },
+    "ch15_laplacian_fan_shared_edge": {
+      "file": "fan_shared_edge.json",
+      "faces": 48
+    },
+    "ch15_laplacian_single_edges": {
+      "file": "single_edges.json",
+      "faces": 864
+    },
+    "ch15_laplacian_single_opposite_edges": {
+      "file": "single_opposite_edges.json",
+      "faces": 96
+    },
+    "ch15_laplacian_dihedral_marker": {
+      "file": "dihedral_marker.json",
+      "faces": 1248
+    }
+  },
+  "global": {
+    "cyclesSamples": 128,
+    "samples": 32,
+    "res": 1,
+    "size": 2048,
+    "textbook": true,
+    "paper": true,
+    "bg": "#ffffff"
+  },
+  "render": {
+    "tone": "satin",
+    "global": {
+      "bg": "#ffffff"
+    },
+    "materials": {
+      "ch15_laplacian_fan_shared_edge": {
+        "color": "#74502d"
+      },
+      "ch15_laplacian_single_opposite_edges": {
+        "color": "#74502d"
+      },
+      "ch15_laplacian_dihedral_marker": {
+        "color": "#74502d"
+      }
+    }
+  }
+}

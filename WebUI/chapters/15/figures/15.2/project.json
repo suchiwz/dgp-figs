@@ -1,0 +1,126 @@
+{
+  "figure": "15.2",
+  "title": "三次张量积 Bézier 体：参数域、控制网与几何像",
+  "file": "fig_15_2_bezier_volume",
+  "objects": [
+    {
+      "kind": "ch15_bezier_parameter_domain",
+      "name": "参数域",
+      "faces": 12,
+      "position": [
+        -2.8071293621814104,
+        -0.5889744446850891,
+        2.333443174331316
+      ],
+      "height": 1.44,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": false,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.7,
+      "opacity": 0.2,
+      "coatRough": 0.23
+    },
+    {
+      "kind": "ch15_bezier_control_cage",
+      "name": "64 个控制点与控制网",
+      "faces": 17664,
+      "position": [
+        -0.029013877846426547,
+        -0.7447811070508229,
+        0.015321103420685225
+      ],
+      "height": 1.70368,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": true,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.7,
+      "opacity": 0.2,
+      "coatRough": 0.23,
+      "color": "#74502d"
+    },
+    {
+      "kind": "ch15_bezier_bezier_image",
+      "name": "Bézier 体的几何像",
+      "faces": 3888,
+      "position": [
+        2.807025630609953,
+        -0.6762177317561555,
+        -2.295171449991123
+      ],
+      "height": 1.6032,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": true,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.7,
+      "opacity": 0.2,
+      "coatRough": 0.23
+    }
+  ],
+  "aspect": 3.65,
+  "ground": -0.7797811070508229,
+  "ortho": true,
+  "roll": 0,
+  "fov": 31,
+  "camera": {
+    "pan": [
+      0,
+      0,
+      0
+    ],
+    "distance": 3.2,
+    "yaw": 0.68,
+    "pitch": -0.36
+  },
+  "models": {
+    "ch15_bezier_parameter_domain": {
+      "file": "parameter_domain.json",
+      "faces": 12
+    },
+    "ch15_bezier_control_cage": {
+      "file": "control_cage.json",
+      "faces": 17664
+    },
+    "ch15_bezier_bezier_image": {
+      "file": "bezier_image.json",
+      "faces": 3888
+    }
+  },
+  "global": {
+    "cyclesSamples": 128,
+    "samples": 32,
+    "res": 1,
+    "size": 2048,
+    "textbook": true,
+    "paper": true,
+    "bg": "#ffffff"
+  },
+  "render": {
+    "tone": "satin",
+    "global": {
+      "bg": "#ffffff"
+    },
+    "materials": {
+      "ch15_bezier_control_cage": {
+        "color": "#74502d"
+      }
+    }
+  }
+}
