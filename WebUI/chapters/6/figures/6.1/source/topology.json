@@ -1,0 +1,46 @@
+{
+  "triangles": {
+    "vertices": 3745,
+    "used": 3745,
+    "triangles": 7431,
+    "edges": 11175,
+    "boundary": 57,
+    "boundary_above_cut": 0,
+    "nonmanifold": 0,
+    "components": 1,
+    "euler": 1,
+    "misoriented": 0,
+    "vertex_manifold": true,
+    "self_intersection": false,
+    "valid": true
+  },
+  "implicit": {
+    "vertices": 52634,
+    "used": 52634,
+    "triangles": 104999,
+    "edges": 157632,
+    "boundary": 267,
+    "boundary_above_cut": 0,
+    "nonmanifold": 0,
+    "components": 1,
+    "euler": 1,
+    "misoriented": 0,
+    "vertex_manifold": true,
+    "self_intersection": false,
+    "valid": true
+  },
+  "Poisson_scale": 1.12,
+  "closing_radius": 2,
+  "BPA_comparison": {
+    "vertices": 3745,
+    "used": 3637,
+    "triangles": 7011,
+    "edges": 10767,
+    "boundary": 501,
+    "boundary_above_cut": 444,
+    "nonmanifold": 0,
+    "components": 110,
+    "euler": -11,
+    "misoriented": 9
+  }
+}

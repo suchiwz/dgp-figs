@@ -1,0 +1,142 @@
+{
+  "figure": "6.1",
+  "title": "点云与曲面重建",
+  "file": "fig_6_1_surface_reconstruction",
+  "objects": [
+    {
+      "kind": "ch6_points",
+      "name": "输入：点云",
+      "faces": 152000,
+      "position": [
+        -2.58670656,
+        -1.1386,
+        0.13864212
+      ],
+      "height": 2.2492,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": true,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": false,
+      "width": 0.86,
+      "opacity": 0.22,
+      "coatRough": 0.23,
+      "color": "#785723",
+      "rough": 0.58,
+      "metal": 0.02,
+      "spec": 0.16,
+      "coat": 0
+    },
+    {
+      "kind": "ch6_triangles",
+      "name": "输出：三角网格曲面",
+      "faces": 7431,
+      "position": [
+        0.52,
+        -1.124,
+        -0.0
+      ],
+      "height": 2.22,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": true,
+      "smooth": true,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 1.48,
+      "opacity": 0.89,
+      "coatRough": 0.23
+    },
+    {
+      "kind": "ch6_implicit",
+      "name": "输出：隐式曲面",
+      "faces": 104999,
+      "position": [
+        2.66053504,
+        -1.123681,
+        -0.000689535
+      ],
+      "height": 2.22121428,
+      "scale": 1,
+      "yaw": 0,
+      "visible": true,
+      "wire": false,
+      "smooth": true,
+      "normalFilter": 0,
+      "normalBlend": 0,
+      "shadowReach": 0,
+      "cast": true,
+      "width": 0.86,
+      "opacity": 0.22,
+      "coatRough": 0.23
+    }
+  ],
+  "models": {
+    "ch6_points": {
+      "file": "points.json",
+      "faces": 152000
+    },
+    "ch6_triangles": {
+      "file": "triangles.json",
+      "faces": 7431
+    },
+    "ch6_implicit": {
+      "file": "implicit.json",
+      "faces": 104999
+    }
+  },
+  "aspect": 2.8174603174603177,
+  "ground": -1.1406,
+  "ortho": true,
+  "roll": 0,
+  "fov": 31,
+  "camera": {
+    "pan": [
+      0,
+      0,
+      0
+    ],
+    "distance": 2.52,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "global": {
+    "cyclesSamples": 128,
+    "samples": 32,
+    "res": 1,
+    "size": 2048,
+    "textbook": true,
+    "paper": true
+  },
+  "render": {
+    "tone": "satin",
+    "materials": {
+      "ch6_points": {
+        "color": "#785723",
+        "rough": 0.58,
+        "metal": 0.02,
+        "spec": 0.16,
+        "coat": 0
+      },
+      "ch6_triangles": {
+        "spec": 0.53,
+        "rough": 0.43,
+        "coat": 0.16,
+        "coatRough": 0.32
+      },
+      "ch6_implicit": {
+        "spec": 0.53,
+        "rough": 0.43,
+        "coat": 0.16,
+        "coatRough": 0.32
+      }
+    }
+  }
+}
